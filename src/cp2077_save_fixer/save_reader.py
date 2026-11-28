@@ -313,38 +313,6 @@ def fix_torso_dir(src, dst):
     return added
 
 
-def fix_torso_in_place(folder, backup_root):
-    """Patch a save folder where it is: copy it to backup_root/<name> first (kept if already there), patch into a staging
-    folder of the same name, then swap. Returns entries added (0: nothing missing, nothing written)."""
-    import shutil
-    import tempfile
-
-    name = os.path.basename(os.path.normpath(folder))
-    with open(os.path.join(folder, "sav.dat"), "rb") as fh:
-        raw = fh.read()
-    ns = nodes(raw)
-    base, data = decompress(raw)
-    n = next(x for x in ns if x["name"] == CC_NODE)
-    if not restore_fpp_torso(data[n["offset"] - base : n["offset"] - base + n["size"]])[1]:
-        return 0
-    backup = os.path.join(backup_root, name)
-    if not os.path.exists(backup):
-        shutil.copytree(folder, backup)
-    with open(os.path.join(backup, "sav.dat"), "rb") as fh:
-        backed_up = fh.read()
-    if backed_up != raw:
-        raise ValueError(f"{backup} holds a different save; not touching {folder}")
-    stage_root = tempfile.mkdtemp(prefix="fixtorso-")
-    try:
-        staged = os.path.join(stage_root, name)
-        added = fix_torso_dir(folder, staged)
-        for f in os.listdir(staged):
-            shutil.copy2(os.path.join(staged, f), os.path.join(folder, f))
-    finally:
-        shutil.rmtree(stage_root, ignore_errors=True)
-    return added
-
-
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -357,19 +325,7 @@ def main(argv=None):
     f = sub.add_parser("fix-torso", help="copy a save folder to a new folder with V's first-person torso restored")
     f.add_argument("src")
     f.add_argument("dst")
-    fi = sub.add_parser("fix-torso-in-place", help="patch save folders where they are, each backed up first")
-    fi.add_argument("--backup", required=True)
-    fi.add_argument("folders", nargs="+")
     args = ap.parse_args(argv)
-    if args.cmd == "fix-torso-in-place":
-        for folder in args.folders:
-            added = fix_torso_in_place(folder, args.backup)
-            print(
-                f"{os.path.basename(os.path.normpath(folder))}: {added} entries added"
-                if added
-                else f"{os.path.basename(os.path.normpath(folder))}: nothing missing"
-            )
-        return 0
     if args.cmd == "fix-torso":
         added = fix_torso_dir(args.src, args.dst)
         print(f"{args.dst}: {added} first-person torso entries added" if added else "nothing missing; nothing written")

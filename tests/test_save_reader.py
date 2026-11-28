@@ -153,29 +153,3 @@ def test_third_person_torso_entries_in_the_first_person_group_are_replaced_not_d
         ("w__" + tone, "body_tattoo_06"),
         ("female_001", "underpants"),
     ]
-
-
-def test_fix_torso_in_place_backs_up_the_original_first_and_keeps_the_folder_name(tmp_path):
-    import json
-
-    nodes_data = [b"a" * 40, cc_node(body_block([])), b"c" * 70]
-    raw = make_save(nodes_data)
-    ns = sr.nodes(raw)
-    ns[1]["name"] = sr.CC_NODE
-    tpos = struct.unpack_from("<I", raw, len(raw) - 8)[0]
-    raw = raw[:tpos] + sr.node_table_bytes(ns) + struct.pack("<I", tpos) + b"ENOD"
-    saves, backup = tmp_path / "saves", tmp_path / "backup"
-    src = saves / "QuickSave-9"
-    src.mkdir(parents=True)
-    (src / "sav.dat").write_bytes(raw)
-    (src / "metadata.9.json").write_text(
-        json.dumps({"Data": {"metadata": {"name": "QuickSave-9", "fileSize": len(raw)}}}), encoding="utf-8"
-    )
-    assert sr.fix_torso_in_place(str(src), str(backup)) == 2
-    assert (backup / "QuickSave-9" / "sav.dat").read_bytes() == raw
-    new = (src / "sav.dat").read_bytes()
-    assert new != raw
-    m = json.loads((src / "metadata.9.json").read_text(encoding="utf-8"))["Data"]["metadata"]
-    assert m["name"] == "QuickSave-9" and m["fileSize"] == len(new)
-    assert sr.fix_torso_in_place(str(src), str(backup)) == 0  # already fixed: nothing written, the backup kept
-    assert (backup / "QuickSave-9" / "sav.dat").read_bytes() == raw
