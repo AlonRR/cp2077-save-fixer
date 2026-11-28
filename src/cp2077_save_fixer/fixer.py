@@ -1,0 +1,379 @@
+"""Restore V's first-person torso in a Cyberpunk 2077 save, refusing every shape not seen working.
+
+What it knows (measured on game 2.5 saves, saveVersion 277, 28 Nov 2026):
+- a healthy female V's FPP_Body starts with the first-person torso pair (fpp_body_color, fpp_body_color_censored);
+- a broken one lacks that pair, and holds instead nothing, or body scars, or a copy of TPP_Body's third-person torso;
+- the fix puts the pair first, in TPP_Body's skin tone, drops any third-person torso entries and keeps the rest.
+  Adding the pair beside a third-person torso gave a save the game crashed on.
+- a healthy male V stores body_color and body_color_censored in FPP_Body, the same names a broken female save holds,
+  so male saves are refused: this fault was never seen on one.
+
+Anything else is refused, with the reason. Nothing is written in place: a fix goes to a new save folder.
+"""
+
+import json
+import os
+import re
+import shutil
+import struct
+import subprocess
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from cp2077_save_fixer import save_reader as sr
+
+SAVE_VERSIONS = {277}  # game 2.5
+FZLC_AT = 25  # VASC, save version, game version, 13 bytes
+TPP_TORSO = ("body_color", "body_color_censored")
+FPP_TORSO = ("fpp_body_color", "fpp_body_color_censored")
+TPP_HASHES = {"body_color": 0xC09462753272511B, "body_color_censored": 0x54FF86AE95EC2795}
+FPP_HASHES = {"fpp_body_color": 0xCF10E7EA3B92F2B8, "fpp_body_color_censored": 0xFA87785195E2E894}
+EXTRA = re.compile(r"body_(tattoo|scars)_\d+")  # kept as they are; tattoo 06 and scars 02 seen
+UNDERPANTS = ("female_001", "underpants")
+GAME_EXE = "Cyberpunk2077.exe"
+
+
+class Refused(Exception):
+    """The save is not one this tool knows how to fix; the message says why."""
+
+
+# --- the customization node ---
+
+
+@dataclass
+class Diagnosis:
+    state: str  # "healthy" or "broken"
+    tone: str
+    fpp: list = field(default_factory=list)  # FPP_Body's option names
+    summary: str = ""
+
+
+def _body_list(blob):
+    try:
+        _, _, b3, end = sr.cc_blocks(blob)
+    except (struct.error, IndexError, ValueError, UnicodeDecodeError) as e:
+        raise Refused(f"the character customization data does not parse as expected ({e})") from None
+    if end > len(blob):
+        raise Refused("the character customization data runs past its node")
+    return b3
+
+
+def _one(b3, name):
+    hits = [s for s in b3 if s["name"] == name]
+    if len(hits) != 1:
+        raise Refused(f"expected one {name} group in the character customization, found {len(hits)}")
+    return hits[0]
+
+
+def diagnose(blob):
+    """Classify a CharacetrCustomization_Appearances blob as healthy or broken; raise Refused for any other shape."""
+    b3 = _body_list(blob)
+    fpp, tpp = _one(b3, "FPP_Body"), _one(b3, "TPP_Body")
+    every = fpp["entries"] + tpp["entries"]
+    if any("_pma_" in e[1] or e[1].startswith("male_") for e in every):
+        raise Refused(
+            "this is a male V: the fault this tool fixes was only seen on female saves, and a healthy male save "
+            "already stores the third-person torso in its first-person group"
+        )
+    if any("_pwa_" not in e[1] for e in every if e[2] in TPP_TORSO + FPP_TORSO):
+        raise Refused("the torso entries are not the game's female body (t0_000_pwa_...)")
+    body = [e for e in tpp["entries"] if e[2] == "body_color"]
+    if len(body) != 1 or not body[0][1].startswith("t0_000_pwa_base__") or body[0][0] != TPP_HASHES["body_color"]:
+        raise Refused("TPP_Body does not hold exactly one known third-person torso (t0_000_pwa_base__<tone> | body_color)")
+    tone = body[0][1][len("t0_000_pwa_base__") :]
+    opts = [e[2] for e in fpp["entries"]]
+    unknown = [o for o in opts if o not in TPP_TORSO + FPP_TORSO and not EXTRA.fullmatch(o) and o != "underpants"]
+    if unknown:
+        raise Refused(f"FPP_Body holds options this tool has not seen: {', '.join(unknown)}")
+    under = [e for e in fpp["entries"] if e[2] == "underpants"]
+    if len(under) != 1 or (under[0][1], under[0][2]) != UNDERPANTS or opts[-1] != "underpants":
+        raise Refused("FPP_Body does not end with the one female_001 | underpants entry every known save has")
+    has_fpp = [o for o in opts if o in FPP_TORSO]
+    has_tpp = [o for o in opts if o in TPP_TORSO]
+    if has_fpp and has_tpp:
+        raise Refused("FPP_Body holds both the first- and the third-person torso; a save of that shape crashed the game")
+    if has_fpp:
+        if opts[:2] != list(FPP_TORSO):
+            raise Refused("FPP_Body holds only part of the first-person torso pair, or not at its start")
+        return Diagnosis("healthy", tone, opts, "has its first-person torso; nothing to fix")
+    if has_tpp:
+        if opts[:2] != list(TPP_TORSO):
+            raise Refused("FPP_Body holds only part of the third-person torso pair, or not at its start")
+        for e in fpp["entries"][:2]:
+            if e[1] != "t0_000_pwa_base__" + tone:
+                raise Refused(f"FPP_Body's third-person torso is in another skin tone ({e[1]}) than TPP_Body's ({tone})")
+            if e[0] != TPP_HASHES[e[2]]:
+                raise Refused(f"FPP_Body's {e[2]} entry has an unknown hash {e[0]:016x}")
+        what = "holds the third-person torso where the first-person one belongs"
+    else:
+        what = "lacks the first-person torso"
+    return Diagnosis("broken", tone, opts, what)
+
+
+def fix_blob(blob):
+    """The blob with FPP_Body's first-person torso restored. Raises Refused when it is not a known broken shape."""
+    d = diagnose(blob)
+    if d.state != "broken":
+        raise Refused("nothing to fix: " + d.summary)
+    fixed, added = sr.restore_fpp_torso(blob)
+    if added != len(FPP_TORSO):
+        raise Refused("the fix did not add the first-person pair")
+    after = diagnose(fixed)
+    kept = [o for o in d.fpp if o not in TPP_TORSO]
+    if after.state != "healthy" or after.fpp != [*FPP_TORSO, *kept]:
+        raise Refused(f"the fixed FPP_Body came out as {after.fpp}, not as expected")
+    fpp = _one(_body_list(fixed), "FPP_Body")
+    for e in fpp["entries"][:2]:
+        if e[0] != FPP_HASHES[e[2]] or e[1] != "t0_000_pwa_fpp__" + d.tone:
+            raise Refused("the fixed first-person entries are not the known ones")
+    b_old, b_new = sr.cc_blocks(blob), sr.cc_blocks(fixed)
+    same = all(_content(b_old[k]) == _content(b_new[k]) for k in (0, 1))
+    if not same or _content(b_old[2], skip="FPP_Body") != _content(b_new[2], skip="FPP_Body"):
+        raise Refused("the fix changed customization groups other than FPP_Body")
+    if blob[b_old[3] :] != fixed[b_new[3] :]:
+        raise Refused("the fix changed the customization data after its groups")
+    return fixed
+
+
+def _content(sections, skip=None):
+    return [(s["name"], s["entries"], s["pairs"]) for s in sections if s["name"] != skip]
+
+
+# --- the container ---
+
+
+@dataclass
+class Save:
+    raw: bytes
+    base: int
+    data: bytes
+    nodes: list
+    cc_index: int
+    cc_blob: bytes
+
+
+def read_save(raw):
+    """Parse a sav.dat, checking every part of the layout this tool knows; raise Refused on anything else."""
+    if raw[:4] != b"VASC":
+        raise Refused("not a Cyberpunk 2077 save: sav.dat does not start with VASC")
+    if len(raw) < FZLC_AT + 8:
+        raise Refused("sav.dat is too short")
+    version = struct.unpack_from("<I", raw, 4)[0]
+    if version not in SAVE_VERSIONS:
+        raise Refused(f"save version {version} is not one this tool knows (it knows {sorted(SAVE_VERSIONS)}, game 2.5)")
+    if raw[FZLC_AT : FZLC_AT + 4] != b"FZLC":
+        raise Refused("the chunk table (FZLC) is not where game 2.5 puts it")
+    try:
+        table = sr.chunk_table(raw)
+        if not table:
+            raise Refused("the chunk table is empty")
+        if FZLC_AT + 8 + 12 * len(table) > table[0][0]:
+            raise Refused("the chunk table overlaps the first chunk")
+        size = table[0][2]
+        for k, (off, csize, dsize) in enumerate(table):
+            if k + 1 < len(table) and (table[k + 1][0] != off + csize or dsize != size):
+                raise Refused(f"chunk {k} is not followed directly by the next, or is not full size")
+            if k + 1 == len(table) and not 0 < dsize <= size:
+                raise Refused("the last chunk has an unexpected size")
+            if raw[off : off + 4] != b"4ZLX" or struct.unpack_from("<I", raw, off + 4)[0] != dsize:
+                raise Refused(f"chunk {k} lacks its 4ZLX header")
+        end = table[-1][0] + table[-1][1]
+        if raw[-4:] != b"ENOD" or struct.unpack_from("<I", raw, len(raw) - 8)[0] != end:
+            raise Refused("the node table does not follow the last chunk")
+        base, data = sr.decompress(raw)
+        nodes = sr.nodes(raw)
+    except Refused:
+        raise
+    except Exception as e:  # noqa: BLE001 - any parse failure on a stranger's file is a refusal, not a crash
+        raise Refused(f"sav.dat does not parse as a game 2.5 save ({type(e).__name__}: {e})") from None
+    if len(data) != sum(t[2] for t in table):
+        raise Refused("the decompressed data has the wrong length")
+    if sr.node_table_bytes(nodes) != raw[end : len(raw) - 8]:
+        raise Refused("the node table does not re-create byte for byte")
+    for n in nodes:
+        if n["offset"] < base or n["offset"] - base + n["size"] > len(data) or n["size"] < 0:
+            raise Refused(f"node {n['name']} lies outside the data")
+    cc = [n for n in nodes if n["name"] == sr.CC_NODE]
+    if len(cc) != 1:
+        raise Refused(f"expected one {sr.CC_NODE} node, found {len(cc)}")
+    n = cc[0]
+    if n["child"] != -1:
+        raise Refused(f"{sr.CC_NODE} has child nodes")
+    blob = data[n["offset"] - base : n["offset"] - base + n["size"]]
+    return Save(raw, base, data, nodes, n["id"], blob)
+
+
+def verify_data(old, new_nodes, new_data, fixed):
+    """Check a rebuilt save's data and nodes against the original: only the customization node (and the nodes around it,
+    by its change in length) may differ."""
+    t = old.nodes[old.cc_index]
+    lo, hi = t["offset"] - old.base, t["offset"] - old.base + t["size"]
+    delta = len(fixed) - t["size"]
+    if len(new_nodes) != len(old.nodes):
+        raise Refused("the written save has a different number of nodes")
+    for a, b in zip(old.nodes, new_nodes, strict=True):
+        if (a["name"], a["next"], a["child"]) != (b["name"], b["next"], b["child"]):
+            raise Refused(f"node {a['name']} changed its place in the node tree")
+        if a is t:
+            continue
+        a_lo, a_hi = a["offset"] - old.base, a["offset"] - old.base + a["size"]
+        b_lo, b_hi = b["offset"] - old.base, b["offset"] - old.base + b["size"]
+        encloses = a_lo <= lo and a_hi >= hi
+        if encloses:
+            if b_lo != a_lo or b_hi - b_lo != a["size"] + delta:
+                raise Refused(f"node {a['name']}, around the customization node, was not resized as expected")
+            want = old.data[a_lo:lo] + fixed + old.data[hi:a_hi]
+        else:
+            if a_lo >= hi:
+                ok = b_lo == a_lo + delta
+            else:
+                ok = b_lo == a_lo
+            if not ok or b_hi - b_lo != a["size"]:
+                raise Refused(f"node {a['name']} moved or changed size unexpectedly")
+            want = old.data[a_lo:a_hi]
+        if new_data[b_lo:b_hi] != want:
+            raise Refused(f"node {a['name']} changed; only the customization node may")
+    if new_data != old.data[:lo] + fixed + old.data[hi:]:
+        raise Refused("the written save's data is not the original with only the customization node replaced")
+
+
+def verify_rebuilt(raw, new, fixed):
+    """Re-read a rebuilt sav.dat from scratch and check it against the original."""
+    old = read_save(raw)
+    s = read_save(new)
+    if s.raw[:FZLC_AT] != raw[:FZLC_AT]:
+        raise Refused("the written save's header changed")
+    verify_data(old, s.nodes, s.data, fixed)
+    if s.cc_blob != fixed:
+        raise Refused("the written customization node is not the fixed one")
+
+
+# --- folders ---
+
+
+def default_saves_folder():
+    return Path(os.path.expanduser("~")) / "Saved Games" / "CD Projekt Red" / "Cyberpunk 2077"
+
+
+def is_game_running():
+    """True when Cyberpunk2077.exe is running (Windows); False elsewhere, where the game does not run natively."""
+    if sys.platform != "win32":
+        return False
+    out = subprocess.run(
+        ["tasklist", "/FI", f"IMAGENAME eq {GAME_EXE}", "/NH", "/FO", "CSV"], capture_output=True, text=True, check=False
+    ).stdout
+    return GAME_EXE.lower() in out.lower()
+
+
+def _metadata(folder):
+    files = sorted(folder.glob("metadata.*.json"))
+    if len(files) != 1:
+        raise Refused(f"expected one metadata.*.json in {folder.name}, found {len(files)}")
+    try:
+        with open(files[0], encoding="utf-8") as fh:
+            doc = json.load(fh)
+        meta = doc["Data"]["metadata"]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise Refused(f"{files[0].name} does not read as save metadata ({e})") from None
+    return files[0], doc, meta
+
+
+@dataclass
+class Report:
+    folder: Path
+    state: str  # healthy, broken, refused, fixed
+    reason: str = ""
+    destination: Path | None = None
+    tone: str = ""
+    removed: int = 0
+
+    def text(self):
+        if self.state == "fixed":
+            out = f"{self.folder.name}: fixed into {self.destination.name}: 2 first-person torso entries added (skin tone {self.tone})"
+            if self.removed:
+                out += f", {self.removed} third-person torso entries removed from the first-person group"
+            return out + f". {self.folder.name} is unchanged."
+        if self.state == "broken":
+            return f"{self.folder.name}: broken ({self.reason}); fixable"
+        if self.state == "healthy":
+            return f"{self.folder.name}: healthy ({self.reason})"
+        return f"{self.folder.name}: refused: {self.reason}"
+
+
+def _load(folder):
+    folder = Path(folder)
+    sav = folder / "sav.dat"
+    if not sav.is_file():
+        raise Refused(f"{folder.name} has no sav.dat")
+    raw = sav.read_bytes()
+    mf, doc, meta = _metadata(folder)
+    if meta.get("saveVersion") not in SAVE_VERSIONS:
+        raise Refused(f"the metadata's save version {meta.get('saveVersion')} is not one this tool knows")
+    if meta.get("bodyGender") != "Female":
+        raise Refused(f"the metadata says V's body is {meta.get('bodyGender')!r}: only female saves are known (not male)")
+    if meta.get("fileSize") != len(raw):
+        raise Refused(f"the metadata's fileSize ({meta.get('fileSize')}) does not match sav.dat ({len(raw)} bytes)")
+    return raw, mf, doc, read_save(raw)
+
+
+def check_folder(folder):
+    """Read one save folder and report healthy, broken (fixable) or refused. Writes nothing."""
+    folder = Path(folder)
+    try:
+        _, _, _, save = _load(folder)
+        d = diagnose(save.cc_blob)
+    except Refused as e:
+        return Report(folder, "refused", str(e))
+    return Report(folder, d.state, d.summary, tone=d.tone)
+
+
+def next_manual_save(saves):
+    nums = [int(m.group(1)) for p in Path(saves).iterdir() if (m := re.fullmatch(r"ManualSave-(\d+)", p.name))]
+    return Path(saves) / f"ManualSave-{max(nums, default=-1) + 1}"
+
+
+def fix_folder(src, dst=None, game_running=is_game_running):
+    """Write a fixed copy of save folder `src` to a new folder `dst` (default: the next free ManualSave-N beside it).
+
+    `src` is only read. The new save is built in a staging folder, re-read and checked, then renamed into place."""
+    src = Path(src)
+    if game_running():
+        raise Refused("Cyberpunk 2077 is running: close the game first, so it does not write saves while this runs")
+    raw, mf, doc, save = _load(src)
+    d = diagnose(save.cc_blob)
+    if d.state != "broken":
+        raise Refused("nothing to fix: " + d.summary)
+    fixed = fix_blob(save.cc_blob)
+    dst = Path(dst) if dst else next_manual_save(src.parent)
+    if dst.exists():
+        raise Refused(f"{dst} exists; choose a new folder")
+    try:
+        new = sr.rebuild(raw, save.cc_index, fixed)
+        verify_rebuilt(raw, new, fixed)
+    except Refused:
+        raise
+    except Exception as e:  # noqa: BLE001
+        raise Refused(f"rebuilding the save failed ({type(e).__name__}: {e})") from None
+    stage = dst.with_name(f".{dst.name}.partial")
+    if stage.exists():
+        shutil.rmtree(stage)
+    try:
+        stage.mkdir()
+        for f in src.iterdir():
+            if f.is_file() and f.name != "sav.dat" and f != mf:
+                shutil.copy2(f, stage / f.name)
+        (stage / "sav.dat").write_bytes(new)
+        doc["Data"]["metadata"]["name"] = dst.name
+        doc["Data"]["metadata"]["fileSize"] = len(new)
+        with open(stage / mf.name, "w", encoding="utf-8") as fh:
+            json.dump(doc, fh, indent=2)
+        if (stage / "sav.dat").read_bytes() != new:
+            raise Refused("the written sav.dat does not read back as written")
+        verify_rebuilt(raw, (stage / "sav.dat").read_bytes(), fixed)
+        stage.rename(dst)
+    except BaseException:
+        shutil.rmtree(stage, ignore_errors=True)
+        raise
+    removed = sum(1 for o in d.fpp if o in TPP_TORSO)
+    return Report(src, "fixed", d.summary, destination=dst, tone=d.tone, removed=removed)

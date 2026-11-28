@@ -22,6 +22,7 @@ packages = ["src/cp2077_save_fixer"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests"]
 addopts = "-p no:cacheprovider"
 
 [tool.ruff]
