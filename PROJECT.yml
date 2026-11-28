@@ -4,6 +4,6 @@ projects:
   - name:     Cyberpunk 2077 save fixer
     kind:     build
     state:    active
-    next:     "read docs/brief.md: port the save reader, test it on more saves, design the fixer for other users"
-    trackers: [docs/brief.md]
+    next:     "user tests the fix on a broken save of their own; packaging decision; then the release package"
+    trackers: [docs/brief.md, docs/findings.md]
     review:   2026-11-28
