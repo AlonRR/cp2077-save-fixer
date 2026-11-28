@@ -201,8 +201,9 @@ FPP_TORSO = [
 def restore_fpp_torso(blob):
     """Give FPP_Body back its two first-person torso entries, in the skin tone TPP_Body uses. Returns (blob, entries added).
 
-    The hashes and flags are the ones a working female save (ManualSave-37, 28 Nov 2026) holds; they depend on the option, not
-    the tone."""
+    The hashes and flags are the ones working female saves hold, the same for every skin tone seen. Male saves store
+    different entries: this function is for female saves only, and the fixer module refuses the rest.
+    """
     _, _, b3, _ = cc_blocks(blob)
     fpp = next(s for s in b3 if s["name"] == "FPP_Body")
     if any(e[2] == "fpp_body_color" for e in fpp["entries"]):

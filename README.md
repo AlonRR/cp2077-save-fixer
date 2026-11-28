@@ -1,9 +1,58 @@
 # Cyberpunk 2077 save fixer
 
-A tool that repairs a Cyberpunk 2077 save in which V's torso became invisible after a body-replacer mod was removed: the save's
-character-customization data lacks V's first-person torso entries. It reads the save, restores the missing entries and writes a new
-copy, leaving the original untouched.
+Fixes a Cyberpunk 2077 save in which V's torso is invisible in first person after a body-replacer mod was removed. In such a save
+the character-customization data lacks V's first-person torso entries (or holds the third-person torso in their place). This
+tool reads the save, puts the two first-person torso entries back in V's skin tone, and writes the result as a **new** save. The
+original save is never changed.
 
 Status: in development; not yet released.
+
+## What it fixes, and what it refuses
+
+It fixes only the shapes it has seen, and has seen working in game after the fix:
+
+- game version 2.5 saves (save version 277);
+- a **female** V whose first-person body group lacks the torso, holding only underpants, body scars and underpants, or a copy of
+  the third-person body.
+
+It refuses, with the reason, everything else: male V (a healthy male save looks like a broken female one, so a fix would damage
+it), other game versions, saves whose layout differs in any way it checks, and torso groups holding entries it does not know. It
+refuses to run while the game is running.
+
+## Use
+
+Requires [uv](https://docs.astral.sh/uv/) (it fetches Python and the one dependency, `lz4`).
+
+```
+uv run cp2077-save-fixer check
+```
+
+lists every save in the game's saves folder (`%USERPROFILE%\Saved Games\CD Projekt Red\Cyberpunk 2077`) as healthy, broken or
+refused. It only reads.
+
+Close the game, then:
+
+```
+uv run cp2077-save-fixer fix QuickSave-3
+```
+
+writes the fixed copy as the next free `ManualSave-N` beside it and checks the new file by reading it back. Load that save in
+the game; keep the original until you have seen the torso back. `--to <folder>` names the new save folder instead.
+
+Exit codes for `fix`: 0 fixed, 2 refused, 3 nothing to fix.
+
+## How it works
+
+[`docs/findings.md`](docs/findings.md) holds the save layout and the torso shapes this tool's rules rest on.
+
+## Development
+
+```
+uv run pytest
+uv run ruff check
+uv run ruff format --check
+```
+
+The tests build synthetic saves; no real save is ever committed.
 
 _Parts of this repository were drafted with the help of an LLM agent; reviewed and verified locally._

@@ -134,8 +134,8 @@ def test_fix_torso_writes_a_new_slot_with_its_name_and_file_size_and_leaves_the_
 
 
 def test_third_person_torso_entries_in_the_first_person_group_are_replaced_not_doubled():
-    # ManualSave-36 (28 Nov 2026): FPP_Body held the third-person torso, tattoo and scars; adding the first-person torso beside
-    # them gave a shape no working save has (ManualSave-41), and the game crashed loading a save soon after
+    # a broken save whose FPP_Body held the third-person torso, tattoo and scars: adding the first-person torso beside them gave
+    # a shape no working save has, and the game crashed loading a save soon after
     tone = "01_ca_pale_00_warm_ivory"
     wrong = [
         entry(0xC09462753272511B, "t0_000_pwa_base__" + tone, "body_color", "0100000001000000"),
