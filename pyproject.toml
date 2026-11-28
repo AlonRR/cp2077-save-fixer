@@ -1,0 +1,32 @@
+[project]
+name = "cp2077-save-fixer"
+version = "0.1.0"
+description = "Restore V's first-person torso in a Cyberpunk 2077 save left invisible after a body-replacer mod was removed"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["lz4>=4.3"]
+
+[project.scripts]
+cp2077-save-fixer = "cp2077_save_fixer.save_reader:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cp2077_save_fixer"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+
+[tool.ruff]
+line-length = 130
+
+[tool.ruff.lint]
+# E702/E703: the reader keeps short parse steps on one line ("x = ...; i += 4"), as the format reads
+ignore = ["E702", "E703"]
