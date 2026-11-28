@@ -1,7 +1,7 @@
 # Nexus page draft
 
 For the user to publish; nothing here is uploaded by the tool's sessions. The install steps follow the packaging chosen
-(open question in the session); they are written for the uv form and change if a frozen exe is chosen.
+(D1 (a), 29 Nov 2026: a one-file exe).
 
 ---
 
@@ -31,11 +31,13 @@ What it refuses, saying why:
 - running while the game is running.
 
 How to use:
-1. Install uv (https://docs.astral.sh/uv/), then download and unpack this tool.
-2. In the tool's folder, run `uv run cp2077-save-fixer check`. It lists your saves as healthy, broken or refused, and changes
-   nothing.
-3. Close the game. Run `uv run cp2077-save-fixer fix <save name>`, for example `fix QuickSave-3`.
+1. Download and unpack the zip anywhere (not into the game folder; it is not a mod and installs nothing).
+2. Close the game, then double-click cp2077-save-fixer.exe. It lists your saves as healthy, broken or refused.
+3. Type the number of the broken save to fix. The fix is written as a new ManualSave; the original is not touched.
 4. Load the new ManualSave it names. Keep the original until you have seen the torso back.
+
+Some antivirus tools flag one-file Python exes by reflex. The source and tests are public (link below) if you would rather run it
+from source with uv.
 
 Known limits: tested on the saves of one female playthrough (16 broken saves of three shapes; two shapes seen loading with the torso back), after
 removing one body mod. Reports of other saves, especially male or other body mods, are welcome.

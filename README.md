@@ -22,7 +22,9 @@ refuses to run while the game is running.
 
 ## Use
 
-Requires [uv](https://docs.astral.sh/uv/) (it fetches Python and the one dependency, `lz4`).
+Players: unpack the release zip and double-click `cp2077-save-fixer.exe` with the game closed. It lists the saves, offers the
+broken ones by number and fixes the one chosen; its `README.txt` says the rest. From source, the same commands run with
+[uv](https://docs.astral.sh/uv/) (it fetches Python and the one dependency, `lz4`):
 
 ```
 uv run cp2077-save-fixer check
@@ -45,6 +47,12 @@ Exit codes for `fix`: 0 fixed, 2 refused, 3 nothing to fix.
 ## How it works
 
 [`docs/findings.md`](docs/findings.md) holds the save layout and the torso shapes this tool's rules rest on.
+
+## Release
+
+`uv run --group build python scripts/build_release.py` builds the one-file exe with PyInstaller, runs the exe itself on a
+synthetic broken save (check, then fix), and writes `out/release/cp2077-save-fixer-<version>.zip` with the exe,
+[`docs/release-readme.txt`](docs/release-readme.txt) and the licence.
 
 ## Development
 
