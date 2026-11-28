@@ -1,0 +1,72 @@
+"""The command line a player uses: check (read only) and fix (to a new folder), with plain messages and exit codes."""
+
+import synth
+
+from cp2077_save_fixer import cli
+
+
+def broken(path):
+    return synth.write_folder(path, synth.save_with_cc(synth.female_cc(("underpants",))))
+
+
+def healthy(path):
+    return synth.write_folder(
+        path, synth.save_with_cc(synth.female_cc(("fpp_body_color", "fpp_body_color_censored", "underpants")))
+    )
+
+
+def test_check_on_the_saves_folder_lists_each_save_and_counts_them(tmp_path, capsys):
+    broken(tmp_path / "QuickSave-1")
+    healthy(tmp_path / "AutoSave-0")
+    (tmp_path / "EnabledMods.json").write_text("{}")
+    assert cli.main(["check", str(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert "QuickSave-1: broken" in out and "AutoSave-0: healthy" in out
+    assert "2 saves: 1 broken, 1 healthy, 0 refused" in out
+    assert "fix" in out  # tells the player the next step
+
+
+def test_check_with_no_folder_reads_the_default_saves_folder(tmp_path, capsys, monkeypatch):
+    broken(tmp_path / "QuickSave-1")
+    monkeypatch.setattr(cli.fixer, "default_saves_folder", lambda: tmp_path)
+    assert cli.main(["check"]) == 0
+    assert "QuickSave-1: broken" in capsys.readouterr().out
+
+
+def test_fix_writes_a_new_save_and_says_where(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cli.fixer, "is_game_running", lambda: False)
+    broken(tmp_path / "QuickSave-1")
+    assert cli.main(["fix", str(tmp_path / "QuickSave-1")]) == 0
+    out = capsys.readouterr().out
+    assert "fixed into ManualSave-0" in out
+    assert (tmp_path / "ManualSave-0" / "sav.dat").is_file()
+
+
+def test_fix_by_save_name_looks_in_the_default_saves_folder(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cli.fixer, "is_game_running", lambda: False)
+    monkeypatch.setattr(cli.fixer, "default_saves_folder", lambda: tmp_path)
+    broken(tmp_path / "QuickSave-1")
+    assert cli.main(["fix", "QuickSave-1"]) == 0
+    assert (tmp_path / "ManualSave-0").is_dir()
+
+
+def test_fix_of_a_healthy_save_writes_nothing_and_exits_3(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cli.fixer, "is_game_running", lambda: False)
+    healthy(tmp_path / "AutoSave-0")
+    assert cli.main(["fix", str(tmp_path / "AutoSave-0")]) == 3
+    assert "nothing to fix" in capsys.readouterr().out
+    assert [p.name for p in tmp_path.iterdir()] == ["AutoSave-0"]
+
+
+def test_fix_of_a_refused_save_exits_2_with_the_reason(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cli.fixer, "is_game_running", lambda: False)
+    synth.write_folder(tmp_path / "AutoSave-0", synth.save_with_cc(synth.male_cc()), gender="Male")
+    assert cli.main(["fix", str(tmp_path / "AutoSave-0")]) == 2
+    out = capsys.readouterr().out
+    assert "refused" in out and "male" in out.lower()
+
+
+def test_fix_of_a_missing_folder_exits_2(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cli.fixer, "is_game_running", lambda: False)
+    assert cli.main(["fix", str(tmp_path / "nope")]) == 2
+    assert "no save folder" in capsys.readouterr().out

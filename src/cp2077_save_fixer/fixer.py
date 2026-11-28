@@ -333,12 +333,12 @@ def next_manual_save(saves):
     return Path(saves) / f"ManualSave-{max(nums, default=-1) + 1}"
 
 
-def fix_folder(src, dst=None, game_running=is_game_running):
+def fix_folder(src, dst=None, game_running=None):
     """Write a fixed copy of save folder `src` to a new folder `dst` (default: the next free ManualSave-N beside it).
 
     `src` is only read. The new save is built in a staging folder, re-read and checked, then renamed into place."""
     src = Path(src)
-    if game_running():
+    if (game_running or is_game_running)():
         raise Refused("Cyberpunk 2077 is running: close the game first, so it does not write saves while this runs")
     raw, mf, doc, save = _load(src)
     d = diagnose(save.cc_blob)
