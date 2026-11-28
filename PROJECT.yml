@@ -1,0 +1,9 @@
+# The projects this repo holds. Schema: SCHEMA.md in project-ledger
+schema: 1
+projects:
+  - name:     Cyberpunk 2077 save fixer
+    kind:     build
+    state:    active
+    next:     "read docs/brief.md: port the save reader, test it on more saves, design the fixer for other users"
+    trackers: [docs/brief.md]
+    review:   2026-11-28
