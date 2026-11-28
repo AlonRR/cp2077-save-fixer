@@ -1,4 +1,4 @@
-"""Restore V's first-person torso in a Cyberpunk 2077 save, refusing every shape not seen working.
+"""Restore V's first-person torso in a Cyberpunk 2077 save, refusing every shape it does not know.
 
 What it knows (measured on game 2.5 saves, saveVersion 277, 28 Nov 2026):
 - a healthy female V's FPP_Body starts with the first-person torso pair (fpp_body_color, fpp_body_color_censored);

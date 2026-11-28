@@ -37,7 +37,7 @@ How to use:
 3. Close the game. Run `uv run cp2077-save-fixer fix <save name>`, for example `fix QuickSave-3`.
 4. Load the new ManualSave it names. Keep the original until you have seen the torso back.
 
-Known limits: tested on the saves of one female playthrough (16 broken saves fixed; fixed saves of that playthrough loaded with the torso back), after
+Known limits: tested on the saves of one female playthrough (16 broken saves of three shapes; two shapes seen loading with the torso back), after
 removing one body mod. Reports of other saves, especially male or other body mods, are welcome.
 
 Source and tests: (link to the public repository, if published).

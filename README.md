@@ -9,7 +9,8 @@ Status: in development; not yet released.
 
 ## What it fixes, and what it refuses
 
-It fixes only the shapes it has seen, and has seen working in game after the fix:
+It fixes only the broken shapes it has seen. Two of the three (only underpants; a copy of the third-person body) have loaded in
+game with the torso back after the fix; the third (body scars and underpants) waits for its in-game test:
 
 - game version 2.5 saves (save version 277);
 - a **female** V whose first-person body group lacks the torso, holding only underpants, body scars and underpants, or a copy of
