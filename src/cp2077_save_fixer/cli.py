@@ -6,6 +6,9 @@
                                          saves folder) to a new save, by default the next free ManualSave-N.
                                          SAVE itself is never changed. Close the game first.
 
+Run with no arguments (as when the exe is double-clicked) it checks the game's saves folder, lists the broken saves and
+fixes the one chosen.
+
 Exit codes for fix: 0 fixed, 2 refused, 3 nothing to fix.
 """
 
@@ -61,7 +64,44 @@ def fix(save, to=None):
     return 0
 
 
-def main(argv=None):
+def guided(ask=input):
+    """No arguments: check the game's saves folder, offer the broken saves by number, fix the one chosen."""
+    folder = fixer.default_saves_folder()
+    print("Cyberpunk 2077 save fixer: restores V's first-person torso. It never changes a save; a fix is written as a new one.\n")
+    if not folder.is_dir():
+        print(f"No saves folder at {folder}.")
+        ask("Press Enter to close.")
+        return 2
+    reports = [fixer.check_folder(s) for s in _saves_in(folder)]
+    for r in reports:
+        if r.state != "broken":
+            print(r.text())
+    broken = [r for r in reports if r.state == "broken"]
+    if not broken:
+        print(f"\nNo broken saves among the {len(reports)} in {folder}.")
+        ask("Press Enter to close.")
+        return 0
+    print("\nBroken saves (fixable):")
+    for k, r in enumerate(broken, 1):
+        print(f"  {k}) {r.text()}")
+    reply = ask("\nClose the game first. Number of the save to fix (Enter for none): ").strip()
+    code = 0
+    if not reply:
+        print("Nothing fixed; nothing written.")
+    elif reply.isdigit() and 1 <= int(reply) <= len(broken):
+        code = fix(str(broken[int(reply) - 1].folder))
+    else:
+        print(f"{reply!r} is not one of the numbers; nothing written.")
+        code = 2
+    ask("Press Enter to close.")
+    return code
+
+
+def main(argv=None, ask=input):
+    if argv is None:
+        argv = sys.argv[1:]
+    if not argv:
+        return guided(ask)
     ap = argparse.ArgumentParser(
         prog="cp2077-save-fixer", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )

@@ -70,3 +70,45 @@ def test_fix_of_a_missing_folder_exits_2(tmp_path, capsys, monkeypatch):
     monkeypatch.setattr(cli.fixer, "is_game_running", lambda: False)
     assert cli.main(["fix", str(tmp_path / "nope")]) == 2
     assert "no save folder" in capsys.readouterr().out
+
+
+def answers(*replies):
+    it = iter(replies)
+    return lambda prompt="": next(it)
+
+
+def test_with_no_arguments_it_lists_the_broken_saves_and_fixes_the_one_chosen(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cli.fixer, "is_game_running", lambda: False)
+    monkeypatch.setattr(cli.fixer, "default_saves_folder", lambda: tmp_path)
+    healthy(tmp_path / "AutoSave-0")
+    broken(tmp_path / "QuickSave-1")
+    broken(tmp_path / "QuickSave-2")
+    assert cli.main([], ask=answers("2", "")) == 0
+    out = capsys.readouterr().out
+    assert "1) QuickSave-1" in out and "2) QuickSave-2" in out and "AutoSave-0" in out
+    assert "QuickSave-2: fixed into ManualSave-0" in out
+    assert (tmp_path / "ManualSave-0").is_dir() and not (tmp_path / "ManualSave-1").exists()
+
+
+def test_with_no_arguments_an_empty_answer_fixes_nothing(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cli.fixer, "is_game_running", lambda: False)
+    monkeypatch.setattr(cli.fixer, "default_saves_folder", lambda: tmp_path)
+    broken(tmp_path / "QuickSave-1")
+    assert cli.main([], ask=answers("", "")) == 0
+    assert "nothing written" in capsys.readouterr().out
+    assert [p.name for p in tmp_path.iterdir()] == ["QuickSave-1"]
+
+
+def test_with_no_arguments_and_no_broken_save_it_says_so_and_waits_to_close(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cli.fixer, "default_saves_folder", lambda: tmp_path)
+    healthy(tmp_path / "AutoSave-0")
+    asked = []
+    assert cli.main([], ask=lambda p="": asked.append(p) or "") == 0
+    assert "no broken saves" in capsys.readouterr().out.lower()
+    assert asked and "close" in asked[-1].lower()
+
+
+def test_with_no_arguments_a_missing_saves_folder_is_reported(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cli.fixer, "default_saves_folder", lambda: tmp_path / "none")
+    assert cli.main([], ask=answers("")) == 2
+    assert "saves folder" in capsys.readouterr().out
