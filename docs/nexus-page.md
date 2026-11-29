@@ -42,6 +42,6 @@ from source with uv.
 Known limits: tested on the saves of one female playthrough (16 broken saves of three shapes; each shape seen loading with the torso back after the fix), after
 removing one body mod. Reports of other saves, especially male or other body mods, are welcome.
 
-Source and tests: (link to the public repository, if published).
+Source and tests (MIT): https://github.com/AlonRR/cp2077-save-fixer
 
-**Requirements:** none (no other mod). **Permissions:** (the user's choice). **Tags:** Utilities, Save Games.
+**Requirements:** none (no other mod). **Permissions:** (the user's choice; the code is MIT). **Tags:** Utilities, Save Games.
