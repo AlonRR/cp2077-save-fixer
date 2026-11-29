@@ -1,6 +1,6 @@
 # .repo-status -- the publish decision, where tooling can read it.
 # Template: publish-status.example in repo-secret-scan. One of: never | maybe | not-yet | ready | public.
 
-publish: ready
-reason:  released on Nexus with its source public on GitHub under MIT (D5 (a), 29 Nov 2026, after the in-game test); full-history scan clean on 29 Nov 2026; no save files, which hold personal play data, are ever committed
+publish: public
+reason:  public on GitHub (AlonRR/cp2077-save-fixer) since 29 Nov 2026, for its Nexus release, under MIT (D5 (a), 29 Nov 2026, after the in-game test); full-history scan clean on 29 Nov 2026; no save files, which hold personal play data, are ever committed
 review:  2026-11-29
