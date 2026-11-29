@@ -4,6 +4,6 @@ projects:
   - name:     Cyberpunk 2077 save fixer
     kind:     build
     state:    active
-    next:     "user tests the fix on a broken save of their own; packaging decision; then the release package"
+    next:     "release-ready: the user publishes the zip and docs/nexus-page.md on Nexus; broken male saves wanted"
     trackers: [docs/brief.md, docs/findings.md]
     review:   2026-11-28

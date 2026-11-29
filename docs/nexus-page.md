@@ -39,7 +39,7 @@ How to use:
 Some antivirus tools flag one-file Python exes by reflex. The source and tests are public (link below) if you would rather run it
 from source with uv.
 
-Known limits: tested on the saves of one female playthrough (16 broken saves of three shapes; two shapes seen loading with the torso back), after
+Known limits: tested on the saves of one female playthrough (16 broken saves of three shapes; each shape seen loading with the torso back after the fix), after
 removing one body mod. Reports of other saves, especially male or other body mods, are welcome.
 
 Source and tests: (link to the public repository, if published).

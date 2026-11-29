@@ -39,8 +39,9 @@ What this tool's rules rest on, each with how it was measured. Saves read for th
 The 16 broken originals from the first playthrough were fixed by this tool (read only, output to a scratch folder) and compared
 with the copies the earlier in-place script made: all 16 `sav.dat` files are byte-identical (28 Nov 2026). Both use the same
 restore and rebuild code, so this shows the hardening changed no output byte; it is not independent proof. The independent
-evidence is in game: the patched saves of shapes 1 and 3 loaded with the torso back. Shape 2 (scars and underpants) has no
-in-game sighting yet.
+evidence is in game: the patched saves of shapes 1 and 3 loaded with the torso back, and on 29 Nov 2026 a shape 2 original
+(scars and underpants) fixed by the release exe into a new manual save loaded with the torso back too (T4). All three known
+broken shapes have now been seen working after the fix.
 
 ## Not known yet
 
