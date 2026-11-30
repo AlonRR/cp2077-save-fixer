@@ -21,6 +21,7 @@ From a command prompt:
   cp2077-save-fixer.exe check                  list the saves; reads only
   cp2077-save-fixer.exe fix QuickSave-3        write a fixed copy of QuickSave-3 as a new save
   cp2077-save-fixer.exe fix QuickSave-3 --to "<full path to a new save folder>"
+  cp2077-save-fixer.exe report QuickSave-3     a short report on that save to paste into a bug report; copies it
 
 Send us your broken saves
 -------------------------
