@@ -59,12 +59,13 @@ def _modded(meta):
 
 
 SYSTEMS_NODE = "ScriptableSystemsContainer"
-DOTTED_CLASS = re.compile(rb"(?<![A-Za-z0-9_.])([A-Za-z_][A-Za-z0-9_]*)\.[A-Za-z_][A-Za-z0-9_]*")
+DOTTED_CLASS = re.compile(rb"(?<![ -~])([A-Za-z_][A-Za-z0-9_]{2,})\.[A-Za-z_][A-Za-z0-9_.]*(?![ -~])")
 
 
 def mod_namespaces(nodes):
     """The first parts of the dotted class names (`Namespace.Class`) in ScriptableSystemsContainer, sorted, or None when the
-    save has no such node. On 83 saves read here, game 2.31 and 2.5, this list was empty exactly on the unmodded ones
+    save has no such node. A name is a whole run of printable characters between two other bytes, its first part at least
+    three characters: the node holds 240 kB of binary, in which a chance "t.T" is no class. On 83 saves read here, game 2.31 and 2.5, this list was empty exactly on the unmodded ones
     (docs/research/save-format-2026-11-30/local-saves.md, Q2); it is a hint at which mods ran, not a proof."""
     blobs = [d for p, d in nodes.items() if p.split("/")[-1].split("#")[0] == SYSTEMS_NODE]
     if not blobs:
@@ -120,7 +121,7 @@ def make(folder):
             _line("Game", _game(meta)),
             _line("V created on", _created(meta)),
             _line("Body", str(meta.get("bodyGender"))),
-            _line("Modded tag", _modded(meta)),
+            _line("isModded", _modded(meta)),
         ]
     out += _save_lines(folder)
     out.append("Not included: play time, location, quests, items.")

@@ -139,9 +139,15 @@ and it is an empty list in all 47 2.5 saves read here, tagged or not, so there i
 folder holds 80 saves; 44 are 2.5 and tagged, and each fixed to a copy that differs from its original in the `ModdingSystem` node
 (flag 1 to 0) and in `isModded` (true to false) alone (no other node, no other metadata key but `fileSize`, which moves when the
 data recompresses, and `name`). 28 of the 44 then check as healthy; 16 are a male V's, whose torso fault the tool refuses, and
-their torso groups are byte for byte as before. The 17 torso-broken originals of the first playthrough (all tagged) fix, with
-the torso fault alone, to the same `sav.dat` bytes as the version before the registry (16 of 16 fixable; the 17th holds no torso
-fault), and, with both faults, to a save differing from that one in the `ModdingSystem` node only.
+their torso groups are byte for byte as before. The 17 originals of the first playthrough (all tagged; 16 torso-broken, 1 torso-
+healthy) fix, with the torso fault alone, to the same `sav.dat` bytes as the version before the registry (16 of 16 torso-broken;
+the 17th has no torso fault), and, with both faults, to a save differing from that one in the `ModdingSystem` node only.
+
+**The report's "Mod classes" line** (the namespaces of dotted class names in ScriptableSystemsContainer), run on the same 83 saves:
+0 exceptions; the list is non-empty on 63 of 63 saves with `isModded` true and "none" on 20 of 20 with it false, as
+`local-saves.md` found with its own pattern; the longest report link is 1580 characters (the limit is 7000) with 18 namespaces
+at most. A first pattern without the boundary rules matched a chance "t.T" in 18 of the untagged saves; the node holds about
+240 kB of binary, so a name must be a whole printable run between two other bytes, with a first part of 3 characters or more.
 
 **Not tested in game:** that the game loads a save with the flag and `isModded` cleared and shows no modded icon; that it does
 not tag it again on its next save without mods. Both are to be checked before a release carries this fault.

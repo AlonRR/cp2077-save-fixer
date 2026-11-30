@@ -46,7 +46,7 @@ def test_a_report_names_the_save_the_verdict_the_game_the_body_and_the_torso_gro
     assert got["Game"] == "2.5 (save version 277)"
     assert got["V created on"] == "game 2.5 (build 5813403)"
     assert got["Body"] == "Female"
-    assert got["Modded tag"] == "yes"
+    assert got["isModded"] == "yes"
     assert got["FPP_Body"] == "underpants"
     assert got["TPP_Body"] == "body_color, body_color_censored, underpants"
 
@@ -185,3 +185,17 @@ def test_the_report_says_none_when_the_scriptable_systems_hold_no_dotted_class_n
 
 def test_the_report_says_when_the_save_has_no_scriptable_systems_node(tmp_path):
     assert lines(report.make(broken_save(tmp_path / "QuickSave-1")))["Mod classes"] == "no ScriptableSystemsContainer node"
+
+
+def test_every_label_in_a_report_is_there_once(tmp_path):
+    # the metadata's isModded line and the modded-tag fault's line once shared the label "Modded tag"
+    f = with_systems(tmp_path / "QuickSave-1", b"\x00ModAlpha.Thing\x00", isModded=True)
+    labels = [ln.split(":")[0] for ln in report.make(f).splitlines() if ":" in ln and not ln.startswith(" ")]
+    assert len(labels) == len(set(labels)) and "Modded tag" in labels and "isModded" in labels
+
+
+def test_stray_bytes_that_look_like_a_dotted_name_are_not_a_namespace(tmp_path):
+    # real saves hold 240 kB of binary there: "t.T" between two odd bytes is chance, not a class name
+    blob = b"\x07\x91t.T\x13 ab.cd text.like\x00 xy.z\x00ModAlpha.Thing\x00"
+    got = lines(report.make(with_systems(tmp_path / "QuickSave-1", blob)))
+    assert got["Mod classes"] == "ModAlpha"
