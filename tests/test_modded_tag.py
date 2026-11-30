@@ -176,3 +176,9 @@ def test_a_tag_in_a_save_only_the_tag_fault_can_fix_is_fixed_from_the_command_li
     out = capsys.readouterr().out
     assert "  modded tag: fixed, " in out and "  first-person torso: healthy (" in out
     assert struct.unpack("<I", synth.modding_node(1)[:4])[0] == 3  # the helper's index matches the node's place
+
+
+def test_the_guided_run_introduces_both_faults(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(fixer, "default_saves_folder", lambda: tmp_path / "none")
+    cli.main([], ask=lambda prompt="": "")
+    assert "(today: V's invisible first-person torso and the modded tag)" in capsys.readouterr().out

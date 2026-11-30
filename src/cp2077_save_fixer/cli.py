@@ -1,4 +1,4 @@
-"""cp2077-save-fixer: find and fix Cyberpunk 2077 saves that removed mods left broken (today: V's invisible torso).
+"""cp2077-save-fixer: find and fix Cyberpunk 2077 saves that removed mods left broken (see the README for the faults it knows).
 
   cp2077-save-fixer check [FOLDER ...]   read only: list each save as healthy, broken (fixable) or refused, with why.
                                          FOLDER is a save folder or the saves folder; default the game's saves folder.
@@ -191,7 +191,7 @@ def guided(ask=input):
     """No arguments: check the game's saves folder, offer the broken saves by number, fix the one chosen."""
     folder = fixer.default_saves_folder()
     print(
-        "Cyberpunk 2077 save fixer: repairs saves that removed mods left broken (today: V's invisible first-person torso).\n"
+        f"Cyberpunk 2077 save fixer: repairs saves that removed mods left broken (today: {_blurbs()}).\n"
         "It never changes a save; a fix is written as a new one.\n"
     )
     if not folder.is_dir():

@@ -78,7 +78,7 @@ def fix(save, meta, verdict):
         edit_meta["isModded"] = False
         did.append("isModded true -> false")
     line = (
-        f"modded tag cleared ({', '.join(did)}). The tag comes back if the game saves again with mods still installed "
+        f"the tag is cleared ({', '.join(did)}). The tag comes back if the game saves again with mods still installed "
         "(NMST reports this for 2.5), so remove the mods first if you want it to stay clear"
     )
     return Edit(nodes=edit_nodes, meta=edit_meta, line=line)
