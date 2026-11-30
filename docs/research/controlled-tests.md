@@ -13,15 +13,21 @@ made one after the other with nothing done between them. A node that differs the
 ones that differ only where the mod acted.
 
 Rules: the game is closed whenever saves are read; the tool reads the saves in place and writes nothing; no save is
-committed. The mods are toggled in the game's mod manager (the cp2077-2.5-port install) and put back afterwards.
+committed. The mods are taken out and put back by the cp2077-2.5-port session, which manages the install (its D141,
+D142), with the game closed and the files checked; not through Vortex, which holds only a stale Equipment-EX 1.2.9
+entry while 1.3.2 was installed by that repo's own installer (the port session, 1 Dec 2026).
 
 ## Test 1: Equipment-EX (installed, 1.3.2)
 
+Three mods import Equipment-EX with no guard (Negotiable Affection, and with it its Client List and Negotiable Third
+Person; measured by the port session). Without Equipment-EX their scripts most likely fail to compile, and that launch
+would run with no script mods at all, so E3 would differ in every script mod's data. Whether they come out too is D44.
+
 1. With Equipment-EX on, load any save. Make a manual save (**E1**), then at once another (**E1b**).
 2. Open Equipment-EX's wardrobe, make a new outfit and wear it. Make a manual save (**E2**).
-3. Quit. Turn Equipment-EX off. Start the game, load E2 and look at V in first and third person. Make a manual
-   save (**E3**).
-4. Quit and turn Equipment-EX back on.
+3. Quit. The port session takes Equipment-EX out (and the mods D44 names). Start the game, load E2 and look at V in
+   first and third person. Make a manual save (**E3**).
+4. Quit. The port session puts them back.
 
 Read: E1 against E1b (noise), E1 against E2 (where the outfit is written), E2 against E3 (what the game keeps of it
 without the mod). What V looked like in step 3 says whether E3 shows a fault.
@@ -33,11 +39,11 @@ The wiki says a save made in a modded weather state does not load once the mod i
 Smog (D26, 30 Nov 2026: either would do; this one is simpler than Nova City 2, which needs two more mods). Its last
 update, January 2025, targets patch 2.12a, so it is untested on 2.5.
 
-1. Install Enhanced Weather V6. Load any save. Make a manual save (**W1**), then at once another (**W1b**).
+1. The port session installs Enhanced Weather V6.1 (Nexus 3901, file 99646). Load any save. Make a manual save (**W1**), then at once another (**W1b**).
 2. Wait for, or switch to, a weather the mod adds. Make a manual save (**W2**).
-3. Quit. Remove the mod. Start the game and try to load W2. Note whether it loads, and what happens if it does.
-   If it loads, make a manual save (**W3**).
-4. Leave the mod removed, or keep it, as the install's own plan says.
+3. Quit. The port session removes the mod, exactly. Start the game and try to load W2. Note whether it loads, and
+   what happens if it does. If it loads, make a manual save (**W3**).
+4. The mod stays removed: it is in none of the install's tiers.
 
 Read: W1 against W1b, W1 against W2, and W2 against W3 if it exists. If W2 does not load, it is the broken save
 itself, and the node that differs between W1 and W2 is the first thing to look at.
