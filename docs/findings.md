@@ -72,7 +72,8 @@ What they found, and what changed (each with a test):
 
 No real save changed state with these checks: 16 broken, 29 healthy and 52 refused, the same as before.
 
-Still fixed, though never seen in a real save (each leaves everything but FPP_Body byte-identical):
+Still fixed, though never seen in a real save, by the user's decision (D9 (a) and D10 (a), 30 Nov 2026: "The save-fixer should
+fix broken saves"). Each leaves everything but FPP_Body byte-identical:
 - the node's other lists reordered, added to or emptied;
 - its header fields changed;
 - male names left in lists 1 and 2;
