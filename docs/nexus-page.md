@@ -12,7 +12,8 @@ framing; the first file is archived and the first image hidden.
 
 The torso bullet names both reported routes to the fault and links the other author's fix, which came first (D20 (a),
 D21 (a), 30 Nov 2026). The release readme says the same from the next release on; the v0.1.0 zip keeps its old text.
-The live page took the new summary and bullet the same day (checked through the API, below).
+The live page took the new summary and bullet the same day (checked through the API, below), and the request for
+saves that hang on the loading screen (D29 (a), 30 Nov 2026).
 
 **Editing the page:** the full description is saved only from the editor's "View source" mode. A text box holding the
 BBCode exists outside that mode too, and changing it saves nothing. Nexus's public API returns the live text without a
