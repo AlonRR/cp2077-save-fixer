@@ -21,11 +21,13 @@ entry while 1.3.2 was installed by that repo's own installer (the port session, 
 
 Three mods import Equipment-EX with no guard (Negotiable Affection, and with it its Client List and Negotiable Third
 Person; measured by the port session). Without Equipment-EX their scripts most likely fail to compile, and that launch
-would run with no script mods at all, so E3 would differ in every script mod's data. Whether they come out too is D44.
+would run with no script mods at all, so E3 would differ in every script mod's data. So they come out and go back
+together with it (D44 (a), 1 Dec 2026): the save keeps each script mod's data under its own class namespace, so E2
+against E3 can still tell Equipment-EX's from Negotiable Affection's.
 
 1. With Equipment-EX on, load any save. Make a manual save (**E1**), then at once another (**E1b**).
 2. Open Equipment-EX's wardrobe, make a new outfit and wear it. Make a manual save (**E2**).
-3. Quit. The port session takes Equipment-EX out (and the mods D44 names). Start the game, load E2 and look at V in
+3. Quit. The port session takes Equipment-EX, Negotiable Affection, its Client List and Negotiable Third Person out. Start the game, load E2 and look at V in
    first and third person. Make a manual save (**E3**).
 4. Quit. The port session puts them back.
 
