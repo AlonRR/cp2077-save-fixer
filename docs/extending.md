@@ -15,13 +15,15 @@ an entry needs **before** it ships: a save of that kind measured, and a fixed on
    torso groups diagnose.
 2. Add one line to `GAMES`: `Game(<saveVersion>, "<game version>")`.
 3. Fix a broken save of that version, load it in game, and record both in `docs/findings.md`.
+4. Update what players read, which names the versions by hand: `README.md`, `docs/nexus-page.md` and
+   `docs/release-readme.txt` (inside the release zip, so rebuild it).
 
-Nothing else changes. If the container itself differs (the chunk table not at offset 25, another chunk size), that is
+No other code changes. If the container itself differs (the chunk table not at offset 25, another chunk size), that is
 a new layout, not an entry: `fixer.read_save` and `save_reader.rebuild` need the difference first, with a test.
 
-Trial, 30 Nov 2026: adding `Game(269, "2.31")` was the only change needed for game 2.31 saves to read, diagnose and fix
-(36 real 2.31 saves read: 6 healthy female, 30 male; none broken). It was removed again: no broken 2.31 save has been
-seen or loaded.
+Trial, 30 Nov 2026: adding `Game(269, "2.31")` was the only code change needed for game 2.31 saves to read, diagnose and
+fix (36 real 2.31 saves read: 6 healthy female, 30 male; none broken). One test had listed 269 as unknown by hand; it now
+takes the unknown versions from the list. The line was removed again: no broken 2.31 save has been seen or loaded.
 
 ## A new body
 
@@ -38,7 +40,8 @@ nothing, other options, or a copy of the third-person pair instead. **The male b
 FPP_Body already holds `body_color` and `body_color_censored`, the names a broken female one holds. So the male body is
 declared with `refuse` set, and fixing it needs new rules in `fixer.diagnose`, from a broken male save, not an entry.
 
-Evidence before it ships: healthy and broken saves of that body measured, and a fixed one loaded in game.
+Evidence before it ships: healthy and broken saves of that body measured, and a fixed one loaded in game. Then update
+`README.md`, `docs/nexus-page.md` and `docs/release-readme.txt`, which say which bodies are fixed.
 
 ## A new option in FPP_Body
 
