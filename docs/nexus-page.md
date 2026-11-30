@@ -22,6 +22,10 @@ key (`GET https://api.nexusmods.com/v3/games/cyberpunk2077/mods/40127`), so chec
 The file is the v0.1.0 release zip, built from tag `v0.1.0` (commit 2ec229c), and the same zip is on the GitHub release:
 https://github.com/AlonRR/cp2077-save-fixer/releases/tag/v0.1.0
 
+**v0.2.0 (30 Nov 2026, D38 (a)):** uploaded as an update of the 0.1.0 file, which is archived; the mod's version
+reads 0.2.0. Right after upload the page said the file is not yet available, virus scanning in progress. The same zip
+is the GitHub release v0.2.0 (SHA-256 d504614725996fb0884531fff67929ef941a67be691befcf96738b68a824962e).
+
 **Quarantine:** Nexus quarantines executables until a person reviews them. VirusTotal found nothing in the zip
 (0 of 66 engines). The file stays unavailable until Nexus support reviews it; the request goes by email with the source
 link and the build steps. Sent 30 Nov 2026 (T14); Nexus support's automatic reply opened ticket 283317. It asks that

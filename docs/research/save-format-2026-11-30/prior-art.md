@@ -2,8 +2,10 @@
 
 **Checked against this repo's saves (30 Nov 2026, read only, 83 saves):** the `ModdingSystem` node is 5 bytes in every
 save; its last byte is `01` in all 63 modded 2.5 and 2.31 saves of this install and in 7 more 2.31 saves whose metadata
-says `isModded` false (the hidden flag that tags the next save again), and `00` in the 3 clean saves and 10 unmodded
-2.31 ones. `WeatherWorldState` holds readable state names such as quest weather ids.
+says `isModded` false, and `00` in the 3 clean saves and 10 unmodded 2.31 ones. So on 2.31 the byte does not decide
+the tag: `local-saves.md` finds the tag following the mods' classes in `ScriptableSystemsContainer` on 83 of 83 saves,
+and a 2.31 playthrough's tag going off and on as mods came and went. NMST's account (the byte puts the tag back) is
+about 2.5 and is untested here: no 2.5 save of this install was made after its mods were removed. `WeatherWorldState` holds readable state names such as quest weather ids.
 
 **Corrections:** section 4.4's last point links Equipment-EX to the invisible torso; this repo never did (its
 Equipment-EX lead is a removed suit or a naked V). Whether the NativeDB dump covers 2.5 is open: this report says 2.31,
