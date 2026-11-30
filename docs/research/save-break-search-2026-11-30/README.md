@@ -54,6 +54,24 @@ search engine was the only route. Of the 102 searches the seven agents ran, 3 re
 long queries naming "after uninstalling" with a list of symptoms. Our reading, not measured: the search engine ranked older,
 much-linked pages first, and 36271 was a month old.
 
+**Nexus's own API finds it at once (30 Nov 2026, after the search).** The public mod search
+(`https://api-docs.nexusmods.com/`, `POST /v3/mods/search`, no key needed) matches words of mod names. Sorted newest
+first in Cyberpunk 2077, `torso` returned 5 mods with 36271 first, `save fix` returned 6 with 36271 among them, and
+`invisible` returned 15 with 36271 and 30874. `docs/extending.md` now uses it.
+
+The word `save` matched 384 mods; the newest 100 were read by name and summary. Leads among them, from names and
+summaries only (no page read):
+- **39327, Enemy 's HackReveal Save Fix** (22 Nov 2026): its author's fix for a bug in their own mod on 2.5, where saves
+  freeze on the loading screen after an enemy netrunner reveals V through walls. A mod writing something into a save
+  that stops it loading.
+- **36665, NMST Modded Save Cleaner** (31 Oct 2026): removes the "modded" tag that 2.5 puts on saves. So 2.5 marks a
+  save as modded in the save itself; whether removing the mods clears it is not stated. 35867, Modded Save Loading Screen
+  Fix (25 Oct 2026), is about the same tag.
+- Save editors updated for 2.5, whose code may name the nodes behind other faults: 37704 (CyberCAT-SimpleGUI build),
+  36532 (CyberCAT Reloaded), 35774 (Night City Save Editor).
+- 38517: clean, unmodded saves of acts 1 and 2, every lifepath, male and female (15 Nov 2026). Healthy saves from
+  another player's game, to check that the tool calls them healthy. Downloading any needs the user's yes.
+
 **Earlier, before 2.5.** Nexus mod 30874, by another author, uploaded June 2026, so before 2.5 (read in a browser). It
 covers an invisible body in first person, and "weird eyes", after body mods were changed or removed, male and female.
 Its fix loads a lifepath's default appearance preset with the CyberCAT editor, which replaces V's whole look; players

@@ -17,9 +17,13 @@ A reported save is fixed by making its fix part of the tool, never by editing th
 1. Read it from a scratch copy, read only: `cp2077-save-fixer check <copy>` gives the tool's view; the customization
    node's sections and entries say what differs from a known shape.
 2. Name what differs: a game version, a body, an FPP_Body option, or a broken shape the rules do not know.
-3. Look for a fix that already exists, on Nexus itself, in a browser: its own search by the symptom and the game
-   version, and the newest uploads in Utilities and Save Games. A web search engine is not enough: Nexus refuses
-   automated fetches, and search results for a symptom put older pages first. Another author's fix for the torso fault
+3. Look for a fix that already exists, on Nexus itself: its public API's mod search needs no key and sorts by newest
+   (`POST https://api.nexusmods.com/v3/mods/search`, body
+   `{"query": "torso", "filters": {"games": ["cyberpunk2077"]}, "sort": {"field": "new"}}`; it matches words of mod
+   names, so try the symptom's words one at a time, and `save`). `GET /v3/games/cyberpunk2077/mods/<id>` returns a
+   mod's description, also without a key. A web search engine is not enough: Nexus pages refuse automated fetches,
+   and search results for a symptom put older pages first. On 30 Nov 2026 the single word `torso` returned 36271
+   first. Another author's fix for the torso fault
    (Nexus 36271) was published a month before this tool and was not found until after the release
    (`docs/research/save-break-search-2026-11-30/README.md`). Record what was found in `docs/research/`, with what it
    says causes the fault (D24 (a), 30 Nov 2026).
