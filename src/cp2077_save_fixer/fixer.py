@@ -8,6 +8,7 @@ Nothing is written in place: a fix goes to a new save folder. The game versions 
 known.py, and read from there when it runs.
 """
 
+import copy
 import json
 import os
 import re
@@ -215,17 +216,27 @@ class Report:
     reason: str = ""
     destination: Path | None = None
     verdicts: list = field(default_factory=list)  # one Verdict per fault, empty when the save was refused whole
-    done: list = field(default_factory=list)  # for a fixed save, what each fix did, in words
+    rows: list = field(default_factory=list)  # (fault title, what it found or did), one per fault, in list order
     after_fix: list = field(default_factory=list)  # for a fixed save, what to look for in game
 
     def text(self):
-        if self.state == "fixed":
-            return f"{self.folder.name}: fixed into {self.destination.name}: {'; '.join(self.done)}. {self.folder.name} is unchanged."
-        if self.state == "broken":
-            return f"{self.folder.name}: broken ({self.reason}); fixable"
-        if self.state == "healthy":
-            return f"{self.folder.name}: healthy ({self.reason})"
-        return f"{self.folder.name}: refused: {self.reason}"
+        """The save's line, then one indented line per fault; a save refused whole is one line with its reason."""
+        name = self.folder.name
+        if not self.rows:
+            return f"{name}: refused: {self.reason}"
+        head = {
+            "fixed": f"{name}: fixed into {self.destination.name if self.destination else '?'}. {name} is unchanged.",
+            "broken": f"{name}: broken; fixable",
+        }.get(self.state, f"{name}: {self.state}")
+        return "\n".join([head] + [f"  {title}: {what}" for title, what in self.rows])
+
+
+def _rows(verdicts, faults, done=None):
+    """(title, what) per fault: the verdict and its reason, or for a fault just fixed, what the fix did."""
+    done = done or {}
+    return [
+        (_title(faults, v.fault), f"fixed, {done[v.fault]}" if v.fault in done else f"{v.state} ({v.reason})") for v in verdicts
+    ]
 
 
 def _load(folder):
@@ -286,12 +297,26 @@ def check_folder(folder, faults=None):
         return Report(folder, REFUSED, str(e))
     verdicts = diagnose_all(save, doc["Data"]["metadata"], faults)
     state = _overall(verdicts)
-    return Report(folder, state, _summary(verdicts, state, faults), verdicts=verdicts)
+    return Report(folder, state, _summary(verdicts, state, faults), verdicts=verdicts, rows=_rows(verdicts, faults))
 
 
 def next_manual_save(saves):
     nums = [int(m.group(1)) for p in Path(saves).iterdir() if (m := re.fullmatch(r"ManualSave-(\d+)", p.name))]
     return Path(saves) / f"ManualSave-{max(nums, default=-1) + 1}"
+
+
+def verify_metadata(old, new, changes, name, size):
+    """Check a written save's metadata against the original's: only the keys a fix changed (`changes`), the new name and
+    the new fileSize differ, and each has the value expected."""
+    want = {**old, **changes, "name": name, "fileSize": size}
+    for key in sorted(want.keys() | new.keys()):
+        if key not in new or key not in want or new[key] != want[key]:
+            raise Refused(f"the written metadata differs from what the fixes allow, in {key!r}")
+
+
+def _beside_metadata(doc):
+    """Everything in a metadata file but its Data.metadata object."""
+    return {k: v for k, v in doc.items() if k != "Data"}, {k: v for k, v in doc["Data"].items() if k != "metadata"}
 
 
 def _merge(edits):
@@ -333,7 +358,12 @@ def fix_folder(src, dst=None, game_running=None, faults=None):
     by_name = {f.name: f for f in faults}
     todo = [v for v in verdicts if v.state == BROKEN]
     edits = [by_name[v.fault].fix(save, meta, v) for v in todo]
+    for v, e in zip(todo, edits, strict=True):
+        undeclared = sorted(set(e.meta) - set(by_name[v.fault].meta_keys))
+        if undeclared:
+            raise Refused(f"the fix for {_title(faults, v.fault)} changes metadata it does not declare: {', '.join(undeclared)}")
     node_edits, meta_edits = _merge(edits)
+    old_doc = copy.deepcopy(doc)
     dst = Path(dst) if dst else next_manual_save(src.parent)
     if dst.exists():
         raise Refused(f"{dst} exists; choose a new folder")
@@ -365,6 +395,11 @@ def fix_folder(src, dst=None, game_running=None, faults=None):
         if (stage / "sav.dat").read_bytes() != new:
             raise Refused("the written sav.dat does not read back as written")
         verify_rebuilt(raw, (stage / "sav.dat").read_bytes(), node_edits)
+        with open(stage / mf.name, encoding="utf-8") as fh:
+            back = json.load(fh)
+        verify_metadata(old_doc["Data"]["metadata"], back["Data"]["metadata"], meta_edits, dst.name, len(new))
+        if _beside_metadata(back) != _beside_metadata(old_doc):
+            raise Refused("the written metadata file changed outside its metadata")
         stage.rename(dst)
     except BaseException:
         shutil.rmtree(stage, ignore_errors=True)
@@ -375,6 +410,6 @@ def fix_folder(src, dst=None, game_running=None, faults=None):
         _summary(verdicts, BROKEN, faults),
         destination=dst,
         verdicts=verdicts,
-        done=[e.line for e in edits],
+        rows=_rows(verdicts, faults, {v.fault: e.line for v, e in zip(todo, edits, strict=True)}),
         after_fix=[by_name[v.fault].after_fix for v in todo],
     )

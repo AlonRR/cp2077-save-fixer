@@ -148,3 +148,17 @@ def test_windows_clipboard_text_has_no_byte_order_mark():
     data = cli.windows_clipboard_bytes("Save: é")
     assert data == "Save: é".encode("utf-16-le") + b"\x00\x00"
     assert not data.startswith(b"\xff\xfe")
+
+
+def test_a_report_gives_each_faults_verdict(tmp_path):
+    got = lines(report.make(broken_save(tmp_path / "QuickSave-1")))
+    assert got["Tool says"] == "broken (fixable)"
+    assert got["First-person torso"] == "broken (lacks the first-person torso)"
+
+
+def test_a_report_of_a_save_refused_as_a_whole_says_why_on_the_verdict_line(tmp_path):
+    f = broken_save(tmp_path / "QuickSave-1")
+    (f / "sav.dat").write_bytes(b"PNG" + b"\x00" * 100)
+    got = lines(report.make(f))
+    assert got["Tool says"].startswith("refused:") and "fileSize" in got["Tool says"]
+    assert "First-person torso" not in got

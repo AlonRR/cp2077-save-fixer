@@ -17,7 +17,7 @@ from .known_nodes import NODE_NAMES
 
 ISSUE_URL = "https://github.com/AlonRR/cp2077-save-fixer/issues/new?template=broken-save.yml"
 NEXUS_BUGS = "https://www.nexusmods.com/cyberpunk2077/mods/40127?tab=bugs"
-WIDTH = 14  # the label column
+WIDTH = 20  # the label column
 
 
 def _line(label, value):
@@ -91,9 +91,11 @@ def _save_lines(folder):
 def make(folder):
     folder = Path(folder)
     r = fixer.check_folder(folder)
-    verdict = {"refused": f"refused: {r.reason}", "broken": f"broken ({r.reason})", "healthy": f"healthy ({r.reason})"}
+    verdict = {"broken": "broken (fixable)", "healthy": "healthy"}
+    says = verdict.get(r.state, f"refused: {r.reason}" if not r.rows else "refused")
     out = [f"Cyberpunk 2077 Save Fixer {__version__}: save report", _line("Save", folder.name)]
-    out.append(_line("Tool says", verdict.get(r.state, r.state)))
+    out.append(_line("Tool says", says))
+    out += [_line(title[:1].upper() + title[1:], what) for title, what in r.rows]
     meta, why = _metadata(folder)
     if meta is None:
         out.append(_line("Game", why))

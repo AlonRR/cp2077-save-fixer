@@ -1,6 +1,8 @@
 """The fault registry: every listed fault meets one contract, and a fault declared only here works end to end, so the
 generic code (check, fix, the verification of the written save) really names no fault."""
 
+import json
+
 import pytest
 import synth
 
@@ -116,3 +118,134 @@ def test_two_faults_may_not_edit_the_same_node(tmp_path):
 def test_the_command_line_names_the_faults_from_the_list(monkeypatch):
     monkeypatch.setattr(cli, "FAULTS", [TORSO, MARKER])
     assert cli._blurbs() == "V's invisible first-person torso and a test marker"
+
+
+# --- per-fault verdicts ---
+
+
+def male_folder(tmp_path):
+    return synth.write_folder(tmp_path / "QuickSave-2", synth.save_with_cc(synth.male_cc()), gender="Male")
+
+
+def quests_first_byte(folder):
+    s = fixer.parse_container((folder / "sav.dat").read_bytes())
+    return s.node_blob(next(n["id"] for n in s.nodes if n["name"] == "quests"))[:1]
+
+
+def test_a_refusal_about_the_body_refuses_only_the_torso_fault(tmp_path):
+    src = male_folder(tmp_path)
+    r = fixer.check_folder(src, faults=[TORSO, MARKER])
+    assert r.state == BROKEN  # the marker is fixable, whatever the torso fault says
+    assert [(v.fault, v.state) for v in r.verdicts] == [("torso", REFUSED), ("marker", BROKEN)]
+    done = fixer.fix_folder(src, game_running=lambda: False, faults=[TORSO, MARKER])
+    old, new = (
+        fixer.parse_container((src / "sav.dat").read_bytes()),
+        fixer.parse_container((done.destination / "sav.dat").read_bytes()),
+    )
+    cc = next(n["id"] for n in old.nodes if n["name"] == "CharacetrCustomization_Appearances")
+    assert new.node_blob(cc) == old.node_blob(cc)  # the male torso groups are byte for byte as they were
+    assert quests_first_byte(done.destination) == b"d"
+
+
+def test_a_save_every_fault_refuses_or_finds_healthy_is_refused_and_nothing_is_written(tmp_path):
+    src = male_folder(tmp_path)
+    assert fixer.check_folder(src, faults=[TORSO]).state == REFUSED
+    healthy_marker = Fault("marker", "test marker", "m", "m", lambda s, m: Verdict("marker", HEALTHY, "fine"), _marker_fix)
+    assert fixer.check_folder(src, faults=[TORSO, healthy_marker]).state == REFUSED
+    with pytest.raises(fixer.Refused, match="first-person torso: .*male"):
+        fixer.fix_folder(src, game_running=lambda: False, faults=[TORSO, healthy_marker])
+    assert [p.name for p in tmp_path.iterdir()] == ["QuickSave-2"]
+
+
+def test_a_save_that_is_refused_as_a_whole_has_no_fault_lines(tmp_path):
+    src = synth.write_folder(tmp_path / "QuickSave-1", b"PNG" + b"\x00" * 100)
+    r = fixer.check_folder(src, faults=[TORSO, MARKER])
+    assert r.state == REFUSED and r.verdicts == []
+    assert r.text().count("\n") == 0 and "refused:" in r.text()
+
+
+def test_the_check_prints_each_faults_verdict_under_the_save(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(fixer, "FAULTS", [TORSO, MARKER])
+    both(tmp_path)
+    assert cli.main(["check", str(tmp_path)]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[0] == "QuickSave-1: broken; fixable"
+    assert out[1] == "  first-person torso: broken (lacks the first-person torso)"
+    assert out[2] == "  test marker: broken (quests starts with c)"
+    assert "1 saves: 1 broken, 0 healthy, 0 refused" in "\n".join(out)
+
+
+def test_the_fix_names_what_each_fault_did_and_what_to_look_for(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(fixer, "FAULTS", [TORSO, MARKER])
+    monkeypatch.setattr(fixer, "is_game_running", lambda: False)
+    monkeypatch.setattr(cli, "FAULTS", [TORSO, MARKER])
+    src = male_folder(tmp_path)
+    assert cli.main(["fix", str(src)]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[0] == "QuickSave-2: fixed into ManualSave-0. QuickSave-2 is unchanged."
+    assert out[1].startswith("  first-person torso: refused (") and "male" in out[1]
+    assert out[2] == "  test marker: fixed, quests now starts with d"
+    assert "until you have seen the marker." in out[3]
+
+
+def test_the_guided_list_numbers_a_save_and_indents_its_fault_lines(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(fixer, "FAULTS", [TORSO, MARKER])
+    monkeypatch.setattr(fixer, "default_saves_folder", lambda: tmp_path)
+    both(tmp_path)
+    cli.main([], ask=lambda prompt="": "")
+    out = capsys.readouterr().out
+    assert "  1) QuickSave-1: broken; fixable\n       first-person torso: broken" in out
+
+
+# a fault that changes a metadata key, declared in this file alone
+def _flag_fix(save, meta, verdict):
+    return Edit(meta={"flag": True}, line="set the flag")
+
+
+def flag_fault(name, keys):
+    return Fault(
+        name, "test " + name, "a flag", "the flag", lambda s, m: Verdict(name, BROKEN, "no flag"), _flag_fix, meta_keys=keys
+    )
+
+
+FLAG = flag_fault("flag", ("flag",))
+
+
+def test_a_fault_may_change_the_metadata_keys_it_declares_and_nothing_else_changes(tmp_path):
+    src = both(tmp_path)
+    before = json.loads((src / "metadata.9.json").read_text(encoding="utf-8"))
+    done = fixer.fix_folder(src, game_running=lambda: False, faults=[FLAG])
+    after = json.loads((done.destination / "metadata.9.json").read_text(encoding="utf-8"))
+    m_before, m_after = before["Data"]["metadata"], after["Data"]["metadata"]
+    changed = {k for k in m_before.keys() | m_after.keys() if m_before.get(k) != m_after.get(k)}
+    assert {"flag", "name"} <= changed <= {"flag", "name", "fileSize"}  # the size only when the nodes changed
+    assert m_after["flag"] is True
+    assert {k: v for k, v in before.items() if k != "Data"} == {k: v for k, v in after.items() if k != "Data"}
+
+
+def test_a_fault_that_changes_a_metadata_key_it_did_not_declare_is_refused(tmp_path):
+    sneaky = flag_fault("sneak", ())
+    with pytest.raises(fixer.Refused, match="flag"):
+        fixer.fix_folder(both(tmp_path), game_running=lambda: False, faults=[sneaky])
+    assert [p.name for p in tmp_path.iterdir()] == ["QuickSave-1"]
+
+
+@pytest.mark.parametrize(
+    "tamper",
+    [
+        lambda m: m.update(isModded=True),  # a key no fault changed
+        lambda m: m.pop("flag"),  # the fault's own key missing
+        lambda m: m.update(flag=False),  # the fault's own key with another value
+        lambda m: m.update(name="QuickSave-1"),  # the name left as the source's
+        lambda m: m.update(fileSize=1),
+        lambda m: m.update(extra=1),  # a key added
+    ],
+    ids=["other key", "key missing", "wrong value", "name", "size", "added key"],
+)
+def test_the_metadata_of_a_written_save_is_checked_against_the_original(tamper):
+    old = {"name": "QuickSave-1", "fileSize": 10, "isModded": False}
+    new = {**old, "flag": True, "name": "ManualSave-0", "fileSize": 11}
+    fixer.verify_metadata(old, new, {"flag": True}, "ManualSave-0", 11)  # the honest result passes
+    tamper(new)
+    with pytest.raises(fixer.Refused):
+        fixer.verify_metadata(old, new, {"flag": True}, "ManualSave-0", 11)

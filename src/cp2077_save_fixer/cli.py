@@ -210,7 +210,7 @@ def guided(ask=input):
         return 0
     print("\nBroken saves (fixable):")
     for k, r in enumerate(broken, 1):
-        print(f"  {k}) {r.text()}")
+        print(f"  {k}) " + "\n     ".join(r.text().splitlines()))
     reply = ask("\nClose the game first. Number of the save to fix (Enter for none): ").strip()
     code = 0
     if not reply:
