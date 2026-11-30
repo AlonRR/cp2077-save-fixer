@@ -1,0 +1,143 @@
+"""The save report a player pastes into a bug report: easy to read, no play data, made even for saves the tool refuses."""
+
+import json
+import tomllib
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+import synth
+
+import cp2077_save_fixer
+from cp2077_save_fixer import cli, report, save_reader
+
+
+def folder_with(path, raw, **meta):
+    synth.write_folder(path, raw)
+    mf = path / "metadata.9.json"
+    doc = json.loads(mf.read_text(encoding="utf-8"))
+    doc["Data"]["metadata"].update(meta)
+    mf.write_text(json.dumps(doc), encoding="utf-8")
+    return path
+
+
+def broken_save(path, **meta):
+    raw = synth.make_save(
+        [b"a" * 40, synth.female_cc(("underpants",)), b"c" * 30], names=["inventory", save_reader.CC_NODE, "quests"]
+    )
+    return folder_with(path, raw, **meta)
+
+
+def lines(text):
+    return {k.strip(): v.strip() for k, _, v in (ln.partition(":") for ln in text.splitlines()) if v}
+
+
+def test_the_version_matches_the_project():
+    meta = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml").read_text(encoding="utf-8"))
+    assert cp2077_save_fixer.__version__ == meta["project"]["version"]
+
+
+def test_a_report_names_the_save_the_verdict_the_game_the_body_and_the_torso_groups(tmp_path):
+    f = broken_save(tmp_path / "QuickSave-1", initialBuildID="3.0.5813403  P4CL: 1", isModded=True)
+    text = report.make(f)
+    got = lines(text)
+    assert text.splitlines()[0] == f"Cyberpunk 2077 Save Fixer {cp2077_save_fixer.__version__}: save report"
+    assert got["Save"] == "QuickSave-1"
+    assert got["Tool says"].startswith("broken")
+    assert got["Game"] == "2.5 (save version 277)"
+    assert got["V created on"] == "game 2.5 (build 5813403)"
+    assert got["Body"] == "Female"
+    assert got["Modded tag"] == "yes"
+    assert got["FPP_Body"] == "underpants"
+    assert got["TPP_Body"] == "body_color, body_color_censored, underpants"
+
+
+def test_a_build_the_tool_does_not_know_is_shown_as_unknown(tmp_path):
+    f = broken_save(tmp_path / "QuickSave-1", initialBuildID="3.0.9999999  P4CL: 1")
+    assert lines(report.make(f))["V created on"] == "build 9999999 (a game version this tool does not know)"
+
+
+def test_node_names_the_tool_has_not_seen_are_listed_with_a_warning(tmp_path):
+    raw = synth.make_save(
+        [b"a" * 40, synth.female_cc(("underpants",)), b"w" * 9], names=["inventory", save_reader.CC_NODE, "EquipmentEx_Outfits"]
+    )
+    text = report.make(folder_with(tmp_path / "QuickSave-1", raw))
+    assert "EquipmentEx_Outfits" in lines(text)["Unknown nodes"]
+    assert "may show which mods" in text
+
+
+def test_a_report_leaves_out_play_data(tmp_path):
+    f = broken_save(tmp_path / "QuickSave-1", playthroughID="secret-id", playthroughTime=3600.0, locationName="Kabuki")
+    text = report.make(f)
+    assert "secret-id" not in text and "3600" not in text and "Kabuki" not in text
+
+
+def test_a_save_that_does_not_parse_still_gets_a_report_saying_where_reading_stopped(tmp_path):
+    f = broken_save(tmp_path / "QuickSave-1")
+    (f / "sav.dat").write_bytes(b"VASC" + b"\x00" * 40)
+    got = lines(report.make(f))
+    assert got["Tool says"].startswith("refused")
+    assert got["Game"] == "2.5 (save version 277)"
+    assert "Read stopped" in got
+
+
+def test_a_folder_without_metadata_still_gets_a_report(tmp_path):
+    f = broken_save(tmp_path / "QuickSave-1")
+    (f / "metadata.9.json").unlink()
+    got = lines(report.make(f))
+    assert got["Game"] == "no metadata file"
+    assert got["FPP_Body"] == "underpants"
+
+
+def test_the_github_link_opens_the_broken_save_form_filled_with_the_report(tmp_path):
+    text = report.make(broken_save(tmp_path / "QuickSave-1"))
+    q = parse_qs(urlparse(report.github_link(text, "QuickSave-1")).query)
+    assert q["template"] == ["broken-save.yml"]
+    assert q["output"] == [text]
+    assert q["title"] == ["Broken save: QuickSave-1"]
+
+
+def test_the_report_command_prints_it_copies_it_and_gives_both_links(tmp_path, capsys, monkeypatch):
+    copied = []
+    monkeypatch.setattr(cli, "copy_to_clipboard", lambda t: copied.append(t) or True)
+    f = broken_save(tmp_path / "QuickSave-1")
+    assert cli.main(["report", str(f)]) == 0
+    out = capsys.readouterr().out
+    assert copied and copied[0] in out
+    assert "copied" in out.lower()
+    assert "github.com/AlonRR/cp2077-save-fixer/issues/new" in out
+    assert report.NEXUS_BUGS in out
+
+
+def test_with_no_arguments_a_save_name_at_the_end_makes_its_report(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cli, "copy_to_clipboard", lambda t: True)
+    opened = []
+    monkeypatch.setattr(cli, "open_link", opened.append)
+    monkeypatch.setattr(cli.fixer, "default_saves_folder", lambda: tmp_path)
+    broken_save(tmp_path / "QuickSave-1")
+    replies = iter(["", "QuickSave-1", "y", ""])
+    assert cli.main([], ask=lambda prompt="": next(replies)) == 0
+    out = capsys.readouterr().out
+    assert "save report" in out
+    assert opened and "issues/new" in opened[0]
+
+
+def test_a_clipboard_that_fails_is_said_and_the_links_still_come(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cli, "copy_to_clipboard", lambda t: False)
+    assert cli.main(["report", str(broken_save(tmp_path / "QuickSave-1"))]) == 0
+    out = capsys.readouterr().out
+    assert "could not be copied" in out
+    assert report.NEXUS_BUGS in out
+
+
+def test_a_link_too_long_to_carry_the_report_opens_the_empty_form(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cli, "copy_to_clipboard", lambda t: True)
+    monkeypatch.setattr(cli, "MAX_LINK", 100)
+    assert cli.main(["report", str(broken_save(tmp_path / "QuickSave-1"))]) == 0
+    out = capsys.readouterr().out
+    assert "paste the report" in out
+    assert "&output=" not in out
+
+
+def test_a_report_of_a_missing_save_exits_2(tmp_path, capsys):
+    assert cli.main(["report", str(tmp_path / "nope")]) == 2
+    assert "no save folder" in capsys.readouterr().out

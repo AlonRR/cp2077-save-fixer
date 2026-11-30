@@ -5,24 +5,31 @@
   cp2077-save-fixer fix SAVE [--to NEW]  write a fixed copy of SAVE (a save folder, or a save's name in the game's
                                          saves folder) to a new save, by default the next free ManualSave-N.
                                          SAVE itself is never changed. Close the game first.
+  cp2077-save-fixer report SAVE          print a short report on SAVE to paste into a bug report, copy it, and give
+                                         the links to send it to. SAVE is a folder or a save's name, as for fix.
 
-Run with no arguments (as when the exe is double-clicked) it checks the game's saves folder, lists the broken saves and
-fixes the one chosen.
+Run with no arguments (as when the exe is double-clicked) it checks the game's saves folder, lists the broken saves,
+fixes the one chosen, and at the end offers a report on any save.
 
-Exit codes for fix: 0 fixed, 2 refused, 3 nothing to fix.
+Exit codes for fix: 0 fixed, 2 refused, 3 nothing to fix. For report: 0 made, 2 no such save.
 """
 
 import argparse
+import shutil
+import subprocess
 import sys
+import webbrowser
 from pathlib import Path
 
-from cp2077_save_fixer import fixer
+from cp2077_save_fixer import fixer, report
 
 REPORT_URL = "https://github.com/AlonRR/cp2077-save-fixer/issues/new?template=broken-save.yml"
+MAX_LINK = 7000  # a longer link may be refused by the browser or the site
 ASK_FOR_SAVES = (
     "Is a save still broken after a mod was removed, and this tool refused it, called it healthy, or fixed it without\n"
     f"curing it? Please send that save, so the next version fixes it too: {REPORT_URL}\n"
-    "(or the Bugs tab of the tool's Nexus page). A 2.5 save that hangs on the loading screen is wanted too."
+    "(or the Bugs tab of the tool's Nexus page). A 2.5 save that hangs on the loading screen is wanted too.\n"
+    "To make a short report to paste there: cp2077-save-fixer report <save name> (or type the name when the tool asks)."
 )
 
 
@@ -52,12 +59,63 @@ def check(folders):
     return 0
 
 
-def fix(save, to=None):
+def _resolve(save):
+    """A save folder from a folder path or a save's name in the game's saves folder; None (said) when there is none."""
     path = Path(save)
     if not path.is_dir() and not path.is_absolute() and len(path.parts) == 1:
         path = fixer.default_saves_folder() / save
     if not (path / "sav.dat").is_file():
         print(f"{save}: no save folder there (expected a folder holding sav.dat)")
+        return None
+    return path
+
+
+def copy_to_clipboard(text):
+    """Put text on the clipboard; False (never an exception) when this machine has no way to."""
+    try:
+        if sys.platform == "win32":
+            # clip reads UTF-16 with a byte order mark, so a save name outside ASCII survives
+            cmd, data = ["clip"], text.encode("utf-16")
+        else:
+            tools = (["pbcopy"], ["wl-copy"], ["xclip", "-selection", "clipboard"])
+            cmd = next((t for t in tools if shutil.which(t[0])), None)
+            if cmd is None:
+                return False
+            data = text.encode("utf-8")
+        return subprocess.run(cmd, check=False, input=data, capture_output=True, timeout=10).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def open_link(url):
+    webbrowser.open(url)
+
+
+def make_report(save):
+    """Print the report for SAVE, copy it, show both links. Returns the GitHub link worth opening, or None."""
+    path = _resolve(save)
+    if path is None:
+        return None
+    text = report.make(path)
+    print("\n" + text + "\n")
+    if copy_to_clipboard(text):
+        print("The report is copied: paste it into your bug report.")
+    else:
+        print("The report could not be copied; select the block above and copy it by hand.")
+    link = report.github_link(text, path.name)
+    if len(link) > MAX_LINK:
+        link = report.ISSUE_URL
+        print("The report is too long for a link, so this GitHub link opens the form empty; paste the report into it:")
+    else:
+        print("Report it on GitHub (the form opens with the report filled in):")
+    print(f"  {link}")
+    print(f"Or in the Bugs tab of the Nexus page:\n  {report.NEXUS_BUGS}")
+    return link
+
+
+def fix(save, to=None):
+    path = _resolve(save)
+    if path is None:
         return 2
     try:
         r = fixer.fix_folder(path, dst=to)
@@ -71,6 +129,16 @@ def fix(save, to=None):
     print(r.text())
     print(f"Load {r.destination.name} in the game; keep {path.name} until you have seen the torso back.")
     return 0
+
+
+def _offer_report(ask):
+    """The last prompt of the guided run: a save's name makes a report; Enter closes."""
+    name = ask("\nType a save's name for a report to paste into a bug report, or press Enter to close: ").strip()
+    if name:
+        link = make_report(name)
+        if link and ask("Open the GitHub form in your browser now? (y/N): ").strip().lower() in ("y", "yes"):
+            open_link(link)
+        ask("Press Enter to close.")
 
 
 def guided(ask=input):
@@ -92,7 +160,7 @@ def guided(ask=input):
     if not broken:
         print(f"\nNo broken saves among the {len(reports)} in {folder}.")
         print("\n" + ASK_FOR_SAVES)
-        ask("Press Enter to close.")
+        _offer_report(ask)
         return 0
     print("\nBroken saves (fixable):")
     for k, r in enumerate(broken, 1):
@@ -108,7 +176,7 @@ def guided(ask=input):
     else:
         print(f"{reply!r} is not one of the numbers; nothing written.")
         code = 2
-    ask("Press Enter to close.")
+    _offer_report(ask)
     return code
 
 
@@ -130,9 +198,13 @@ def main(argv=None, ask=input):
     f = sub.add_parser("fix", help="write a fixed copy of a save to a new save")
     f.add_argument("save")
     f.add_argument("--to", help="the new save folder (default: the next free ManualSave-N beside the save)")
+    r = sub.add_parser("report", help="print a short report on a save to paste into a bug report, and copy it")
+    r.add_argument("save")
     args = ap.parse_args(argv)
     if args.cmd == "check":
         return check(args.folders)
+    if args.cmd == "report":
+        return 0 if make_report(args.save) else 2
     return fix(args.save, args.to)
 
 

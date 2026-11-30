@@ -18,6 +18,13 @@ GAMES = [
     Game(277, "2.5"),  # 28 Nov 2026
 ]
 
+# The game version a build number in the metadata's initialBuildID ("3.0.<build> ...") belongs to: the version V was
+# created on. Read 30 Nov 2026 from saves whose buildPatch names the version.
+BUILDS = {
+    5294808: "2.31",
+    5813403: "2.5",
+}
+
 
 @dataclass(frozen=True)
 class Part:
