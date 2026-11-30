@@ -44,6 +44,16 @@ reported by the other author. Whether this tool takes saves that the other tool'
 put the third-person torso entries in `FPP_Body`, that is a shape this tool fixes. If the shape is anything else, the
 tool refuses it.
 
+**Why it was not found before this tool was built (checked in the session transcripts, 30 Nov 2026).** The fault was
+diagnosed in another project on 28 Nov 2026, after three web searches (standard mode) for the symptom. None named game
+2.5, and one named patch 2.01. Their results were older pages: Nexus posts tabs of mods 2675, 3725, 1367, 19818, 669 and
+3890, Steam threads, a PC Gamer article. 36271 was in none of them. A helper read two Steam threads, and the work moved
+to reading the save itself. On 30 Nov this session ran four more searches before the release; none returned 36271. Nobody
+searched Nexus itself, by its own search or newest uploads, and Nexus pages return 403 to the agents' fetch tool, so a
+search engine was the only route. Of the 102 searches the seven agents ran, 3 returned 36271: a Chinese query, and two
+long queries naming "after uninstalling" with a list of symptoms. Our reading, not measured: the search engine ranked older,
+much-linked pages first, and 36271 was a month old.
+
 **Earlier, before 2.5.** Nexus mod 30874, by another author, uploaded June 2026, so before 2.5 (read in a browser). It
 covers an invisible body in first person, and "weird eyes", after body mods were changed or removed, male and female.
 Its fix loads a lifepath's default appearance preset with the CyberCAT editor, which replaces V's whole look; players
