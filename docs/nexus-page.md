@@ -1,7 +1,14 @@
-# Nexus page draft
+# Nexus page
 
-For the user to publish; nothing here is uploaded by the tool's sessions. The install steps follow the packaging chosen
-(D1 (a), 29 Nov 2026: a one-file exe).
+Published 30 Nov 2026 at https://www.nexusmods.com/cyberpunk2077/mods/40127 (version 0.1.0, category Utilities), on the
+user's go (T6). The page there is the text below in BBCode. Its settings:
+- **Generative AI tags:** "AI-Generated" for the mod content and the page text.
+- **Third-party credits:** the Python runtime, lz4 and PyInstaller's bootloader, all bundled in the exe.
+- **Permissions:** a custom licence stating MIT.
+
+**Quarantine:** Nexus quarantines executables until a person reviews them. VirusTotal found nothing in the zip
+(0 of 66 engines). The file stays unavailable until Nexus support reviews it; the request goes by email with the source
+link and the build steps. The install steps follow the packaging chosen (D1 (a), 29 Nov 2026: a one-file exe).
 
 ---
 

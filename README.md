@@ -30,7 +30,7 @@ refuses to run while the game is running.
 
 ## Use
 
-Players: unpack the release zip and double-click `cp2077-save-fixer.exe` with the game closed. It lists the saves, offers the
+Players: download the release zip from [its Nexus page](https://www.nexusmods.com/cyberpunk2077/mods/40127), unpack it and double-click `cp2077-save-fixer.exe` with the game closed. It lists the saves, offers the
 broken ones by number and fixes the one chosen; its `README.txt` says the rest. From source, the same commands run with
 [uv](https://docs.astral.sh/uv/) (it fetches Python and the one dependency, `lz4`):
 
