@@ -12,6 +12,11 @@ every reply, question IDs, commits as `type(scope): summary`, Gitea only, test-f
   release readme. A reported save is fixed by making its fix part of the tool (a known.py entry or a rule, with a test
   built from a synthetic copy of its shape), never by a one-off edit: `docs/extending.md`, "A save a player sent".
   The player's save itself is never committed.
+- **Every save is the aim, not just a female V's** (the user, 30 Nov 2026): male V and any body or game version are in
+  scope. A body or shape is still fixed only once a save of it has been measured and a fixed copy loaded in game
+  (`docs/extending.md`); until then it is refused and asked for.
+- **Nexus through its API** (the user, 30 Nov 2026): read and search Nexus with `https://api.nexusmods.com/v3`
+  (`https://api-docs.nexusmods.com/`), not the browser, where the API offers it.
 - **A game bug that leaves a save broken is in scope too** when only a fix to the file can repair it (the user, D29 (a),
   30 Nov 2026): first the 2.5 save that hangs on the loading screen with a stuck HackReveal effect, once a player sends
   one (`docs/research/save-break-search-2026-11-30/README.md`).

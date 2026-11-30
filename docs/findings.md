@@ -21,6 +21,11 @@ being repeated nodes such as inventory items. 5 healthy 2.31 saves hold 135; 2.5
 inside a node every save has. So a map of names and sizes says how a save is laid out, not where a fault is. All these
 saves come from one modded install.
 
+Three clean, unmodded saves of a female Streetkid V made by another player on 2.5 (Nexus 38517, downloaded 30 Nov 2026
+on the user's A35, kept outside the repo) hold the same 137 node names as three modded saves here: whatever the mods
+of this install store in a save, they store inside nodes the game itself writes. The tool calls all three healthy.
+Their metadata says `isModded` false; the modded saves here say true.
+
 ## The torso groups (`CharacetrCustomization_Appearances`, third list of sections)
 
 | Save | `FPP_Body` options | Seen |
