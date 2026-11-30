@@ -22,6 +22,7 @@ import webbrowser
 from pathlib import Path
 
 from cp2077_save_fixer import fixer, report
+from cp2077_save_fixer.faults import FAULTS
 
 REPORT_URL = "https://github.com/AlonRR/cp2077-save-fixer/issues/new?template=broken-save.yml"
 MAX_LINK = 7000  # a longer link may be refused by the browser or the site
@@ -31,6 +32,12 @@ ASK_FOR_SAVES = (
     "(or the Bugs tab of the tool's Nexus page). A 2.5 save that hangs on the loading screen is wanted too.\n"
     "To make a short report to paste there: cp2077-save-fixer report <save name> (or type the name when the tool asks)."
 )
+
+
+def _blurbs():
+    """What the tool fixes, in words, from the fault list: "a", "a and b", "a, b and c"."""
+    names = [f.blurb for f in FAULTS]
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
 def _saves_in(folder):
@@ -166,7 +173,7 @@ def fix(save, to=None):
         print("\n" + ASK_FOR_SAVES)
         return 2
     print(r.text())
-    print(f"Load {r.destination.name} in the game; keep {path.name} until you have seen the torso back.")
+    print(f"Load {r.destination.name} in the game; keep {path.name} until you have seen {' and '.join(r.after_fix)}.")
     return 0
 
 
