@@ -17,6 +17,18 @@ committed. The mods are taken out and put back by the cp2077-2.5-port session, w
 D142), with the game closed and the files checked; not through Vortex, which holds only a stale Equipment-EX 1.2.9
 entry while 1.3.2 was installed by that repo's own installer (the port session, 1 Dec 2026).
 
+**Run unattended by the port session (from 1 Dec 2026, on the user's word to it), with these substitutions agreed by
+this session the same day:** saves made by script through the game's save call (quick saves if a manual-save call
+does not work on 2.5), every save of a test made the same way and copied out before its slot can rotate; the outfit
+made through Equipment-EX's OutfitSystem calls (equip an item, save and load an outfit) instead of the wardrobe UI;
+"look at V" as first- and third-person screenshots, plus the equipped items per slot where a call gives them; weather
+by forwarding the clock until the game's current weather state is one that is not among the vanilla `24h_weather_*`
+states, within a cap, and not by forcing a state with `SetWeather` (`local-saves.md` Q3: the node stores the weather's
+source by name, so a forced state would be stored like a quest's, not like the mod's own weather). If the cap is hit,
+Test 2 stops and the user decides whether to play it himself. The saves are copied to the port repo's git-ignored
+`out/controlled-tests/` with a note per save (name, step, current weather state or outfit and item names), read only
+from there.
+
 ## Test 1: Equipment-EX (installed, 1.3.2)
 
 Three mods import Equipment-EX with no guard (Negotiable Affection, and with it its Client List and Negotiable Third
