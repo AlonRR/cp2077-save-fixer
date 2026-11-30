@@ -24,6 +24,11 @@ tool with a test, and the next release fixes saves like it.
 
 - **[Open a broken-save report](https://github.com/AlonRR/cp2077-save-fixer/issues/new?template=broken-save.yml)** and
   attach the save's folder as a zip; or post in the Bugs tab of the tool's Nexus page.
+- **A game 2.5 save that hangs on the loading screen** (the game closes after about 2 minutes) is wanted too, with or
+  without mods. Another author reports the cause: an enemy netrunner's reveal effect left on V after combat, which no
+  mod can remove from a save that never loads
+  ([HackReveal Save Fix](https://www.nexusmods.com/cyberpunk2077/mods/39327) prevents it in game). A tool working on
+  the file could.
 - A save holds your playthrough (V's appearance, quests, items, choices); send it only if you are fine with that being
   public.
 

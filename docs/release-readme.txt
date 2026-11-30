@@ -30,6 +30,8 @@ comes from a player's save.
   https://github.com/AlonRR/cp2077-save-fixer/issues/new?template=broken-save.yml
 Attach the save's whole folder as a zip, or post in the Bugs tab of the tool's Nexus page. A save holds your
 playthrough (V's appearance, quests, items, choices); send it only if you are fine with that being public.
+A game 2.5 save that hangs on the loading screen (the game closes after about 2 minutes) is wanted too, with or
+without mods.
 
 What it fixes
 -------------

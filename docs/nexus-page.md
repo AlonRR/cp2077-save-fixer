@@ -57,6 +57,11 @@ comes from a player's save. Open a broken-save report on GitHub
 or post in the Bugs tab here. A save holds your playthrough (V's appearance, quests, items, choices); send it only if
 you are fine with that being public.
 
+A game 2.5 save that hangs on the loading screen (the game closes after about 2 minutes) is wanted too, with or without
+mods. Another author reports the cause: an enemy netrunner's reveal effect left on V after combat, which no mod can
+remove from a save that never loads (HackReveal Save Fix, https://www.nexusmods.com/cyberpunk2077/mods/39327, prevents
+it in game). A tool working on the file could.
+
 What it refuses, saying why:
 - male V, for the torso fault: a healthy male save stores its body in a way that looks like a broken female one, and no
   broken male save has been seen yet. If you have one, please send it (above);

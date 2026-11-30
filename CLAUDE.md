@@ -12,3 +12,6 @@ every reply, question IDs, commits as `type(scope): summary`, Gitea only, test-f
   release readme. A reported save is fixed by making its fix part of the tool (a known.py entry or a rule, with a test
   built from a synthetic copy of its shape), never by a one-off edit: `docs/extending.md`, "A save a player sent".
   The player's save itself is never committed.
+- **A game bug that leaves a save broken is in scope too** when only a fix to the file can repair it (the user, D29 (a),
+  30 Nov 2026): first the 2.5 save that hangs on the loading screen with a stuck HackReveal effect, once a player sends
+  one (`docs/research/save-break-search-2026-11-30/README.md`).

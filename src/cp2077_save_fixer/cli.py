@@ -22,7 +22,7 @@ REPORT_URL = "https://github.com/AlonRR/cp2077-save-fixer/issues/new?template=br
 ASK_FOR_SAVES = (
     "Is a save still broken after a mod was removed, and this tool refused it, called it healthy, or fixed it without\n"
     f"curing it? Please send that save, so the next version fixes it too: {REPORT_URL}\n"
-    "(or the Bugs tab of the tool's Nexus page)"
+    "(or the Bugs tab of the tool's Nexus page). A 2.5 save that hangs on the loading screen is wanted too."
 )
 
 

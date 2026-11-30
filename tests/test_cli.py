@@ -79,6 +79,13 @@ def test_check_asks_for_saves_it_refuses_or_gets_wrong(tmp_path, capsys):
     assert REPORT in capsys.readouterr().out
 
 
+def test_the_request_asks_for_saves_that_hang_on_the_loading_screen(tmp_path, capsys):
+    # D29 (a), 30 Nov 2026: a 2.5 save that never finishes loading can only be repaired in the file
+    synth.write_folder(tmp_path / "AutoSave-0", synth.save_with_cc(synth.male_cc()), gender="Male")
+    assert cli.main(["check", str(tmp_path)]) == 0
+    assert "loading screen" in capsys.readouterr().out
+
+
 def test_a_refused_fix_says_where_to_send_the_save(tmp_path, capsys, monkeypatch):
     monkeypatch.setattr(cli.fixer, "is_game_running", lambda: False)
     synth.write_folder(tmp_path / "AutoSave-0", synth.save_with_cc(synth.male_cc()), gender="Male")
