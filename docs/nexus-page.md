@@ -12,6 +12,11 @@ framing; the first file is archived and the first image hidden.
 
 The torso bullet names both reported routes to the fault and links the other author's fix, which came first (D20 (a),
 D21 (a), 30 Nov 2026). The release readme says the same from the next release on; the v0.1.0 zip keeps its old text.
+The live page took the new summary and bullet the same day (checked through the API, below).
+
+**Editing the page:** the full description is saved only from the editor's "View source" mode. A text box holding the
+BBCode exists outside that mode too, and changing it saves nothing. Nexus's public API returns the live text without a
+key (`GET https://api.nexusmods.com/v3/games/cyberpunk2077/mods/40127`), so check an edit there.
 
 The file is the v0.1.0 release zip, built from tag `v0.1.0` (commit 2ec229c), and the same zip is on the GitHub release:
 https://github.com/AlonRR/cp2077-save-fixer/releases/tag/v0.1.0
