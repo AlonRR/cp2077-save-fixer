@@ -45,7 +45,9 @@ Exit codes for `fix`: 0 fixed, 2 refused, 3 nothing to fix.
 
 ## How it works
 
-[`docs/findings.md`](docs/findings.md) holds the save layout and the torso shapes this tool's rules rest on.
+[`docs/findings.md`](docs/findings.md) holds the save layout and the torso shapes this tool's rules rest on. The game
+versions and bodies it knows are declared in one file, `src/cp2077_save_fixer/known.py`;
+[`docs/extending.md`](docs/extending.md) says how to add one, and what evidence it needs first.
 
 ## Release
 

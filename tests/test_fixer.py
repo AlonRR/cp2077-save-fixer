@@ -8,7 +8,7 @@ import struct
 import pytest
 import synth
 
-from cp2077_save_fixer import fixer
+from cp2077_save_fixer import fixer, known
 from cp2077_save_fixer import save_reader as sr
 
 BROKEN_SHAPES = {
@@ -147,8 +147,9 @@ def test_a_known_container_is_read():
     assert save.cc_blob == synth.female_cc(("underpants",))
 
 
-@pytest.mark.parametrize("version", [269, 278])
+@pytest.mark.parametrize("version", [v for v in (269, 278, 0) if v not in {g.save_version for g in known.GAMES}])
 def test_an_unknown_save_version_is_refused(version):
+    # 269 is game 2.31, refused until a broken 2.31 save is seen fixed (docs/extending.md); the list decides
     with pytest.raises(fixer.Refused, match=str(version)):
         fixer.read_save(broken_raw(save_version=version))
 

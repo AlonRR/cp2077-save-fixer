@@ -1,14 +1,14 @@
 """Restore V's first-person torso in a Cyberpunk 2077 save, refusing every shape it does not know.
 
-What it knows (measured on game 2.5 saves, saveVersion 277, 28 Nov 2026):
-- a healthy female V's FPP_Body starts with the first-person torso pair (fpp_body_color, fpp_body_color_censored);
-- a broken one lacks that pair, and holds instead nothing, or body scars, or a copy of TPP_Body's third-person torso;
+The fault (measured on game 2.5 saves of a female V, 28 Nov 2026), for a body in known.BODIES:
+- a healthy FPP_Body starts with the body's first-person torso pair, in TPP_Body's skin tone;
+- a broken one lacks that pair, and holds instead nothing, or other options, or a copy of TPP_Body's third-person torso;
 - the fix puts the pair first, in TPP_Body's skin tone, drops any third-person torso entries and keeps the rest.
   Adding the pair beside a third-person torso gave a save the game crashed on.
-- a healthy male V stores body_color and body_color_censored in FPP_Body, the same names a broken female save holds,
-  so male saves are refused: this fault was never seen on one.
+A body marked `refuse` (male: its healthy FPP_Body holds the names a broken female one does) is refused outright.
 
-Anything else is refused, with the reason. Nothing is written in place: a fix goes to a new save folder.
+Anything else is refused, with the reason. Nothing is written in place: a fix goes to a new save folder. The game
+versions and bodies this module knows are declared in known.py, and read from there when it runs.
 """
 
 import json
@@ -21,18 +21,19 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from cp2077_save_fixer import known
 from cp2077_save_fixer import save_reader as sr
 
-SAVE_VERSIONS = {277}  # game 2.5
 FZLC_AT = 25  # VASC, save version, game version, 13 bytes
-TPP_TORSO = ("body_color", "body_color_censored")
-FPP_TORSO = ("fpp_body_color", "fpp_body_color_censored")
-TPP_HASHES = {"body_color": 0xC09462753272511B, "body_color_censored": 0x54FF86AE95EC2795}
-FPP_HASHES = {"fpp_body_color": 0xCF10E7EA3B92F2B8, "fpp_body_color_censored": 0xFA87785195E2E894}
-FPP_FLAGS = {"fpp_body_color": "0100000001000000", "fpp_body_color_censored": "0100000000000000"}
-EXTRA = re.compile(r"body_(tattoo|scars)_\d+")  # kept as they are; tattoo 06 and scars 02 seen
-UNDERPANTS = ("female_001", "underpants")
 GAME_EXE = "Cyberpunk2077.exe"
+
+
+def _games():
+    return {g.save_version: g for g in known.GAMES}
+
+
+def _game_names():
+    return ", ".join(g.name for g in known.GAMES)
 
 
 class Refused(Exception):
@@ -48,6 +49,7 @@ class Diagnosis:
     tone: str
     fpp: list = field(default_factory=list)  # FPP_Body's option names
     summary: str = ""
+    body: known.Body | None = None
 
 
 def _body_list(blob):
@@ -67,63 +69,78 @@ def _one(b3, name):
     return hits[0]
 
 
+def _body_of(entries):
+    """The body in known.BODIES whose entries these are; Refused for a refused body, or for none or several."""
+    matched = [b for b in known.BODIES if any(re.search(b.marks, e[1]) for e in entries)]
+    for b in matched:
+        if b.refuse:
+            raise Refused(b.refuse)
+    if len(matched) != 1:
+        names = ", ".join(b.name for b in known.BODIES if not b.refuse)
+        found = ", ".join(b.name for b in matched) or "none"
+        raise Refused(f"the torso groups do not hold the entries of one body this tool knows ({names}); found: {found}")
+    return matched[0]
+
+
 def diagnose(blob):
     """Classify a CharacetrCustomization_Appearances blob as healthy or broken; raise Refused for any other shape."""
     b3 = _body_list(blob)
     fpp, tpp = _one(b3, "FPP_Body"), _one(b3, "TPP_Body")
     every = fpp["entries"] + tpp["entries"]
-    if any("_pma_" in e[1] or e[1].startswith("male_") for e in every):
-        raise Refused(
-            "this is a male V: the fault this tool fixes was only seen on female saves, and a healthy male save "
-            "already stores the third-person torso in its first-person group"
-        )
-    if any("_pwa_" not in e[1] for e in every if e[2] in TPP_TORSO + FPP_TORSO):
-        raise Refused("the torso entries are not the game's female body (t0_000_pwa_...)")
-    body = [e for e in tpp["entries"] if e[2] == "body_color"]
-    if len(body) != 1 or not body[0][1].startswith("t0_000_pwa_base__") or body[0][0] != TPP_HASHES["body_color"]:
-        raise Refused("TPP_Body does not hold exactly one known third-person torso (t0_000_pwa_base__<tone> | body_color)")
-    tone = body[0][1][len("t0_000_pwa_base__") :]
+    b = _body_of(every)
+    tpp_parts, fpp_parts = {p.option: p for p in b.tpp_torso}, {p.option: p for p in b.fpp_torso}
+    tpp_torso, fpp_torso = list(tpp_parts), list(fpp_parts)
+    if any(not re.search(b.marks, e[1]) for e in every if e[2] in tpp_torso + fpp_torso):
+        raise Refused(f"the torso entries are not the game's {b.name} body ({b.marks})")
+    main, censored_part = b.tpp_torso
+    torso = [e for e in tpp["entries"] if e[2] == main.option]
+    if len(torso) != 1 or not torso[0][1].startswith(main.app) or torso[0][0] != main.hash:
+        raise Refused(f"TPP_Body does not hold exactly one known third-person torso ({main.app}<tone> | {main.option})")
+    tone = torso[0][1][len(main.app) :]
     if not tone:
         raise Refused("TPP_Body's torso has no skin tone in its name")
-    censored = [e for e in tpp["entries"] if e[2] == "body_color_censored"]
-    if len(censored) != 1 or censored[0][1] != body[0][1]:
+    censored = [e for e in tpp["entries"] if e[2] == censored_part.option]
+    if len(censored) != 1 or censored[0][1] != censored_part.app + tone:
         raise Refused(f"TPP_Body's two torso entries are not one pair in one skin tone ({tone})")
     opts = [e[2] for e in fpp["entries"]]
     twice = sorted({o for o in opts if opts.count(o) > 1})
     if twice:
         raise Refused(f"FPP_Body holds an option twice: {', '.join(twice)}")
-    unknown = [o for o in opts if o not in TPP_TORSO + FPP_TORSO and not EXTRA.fullmatch(o) and o != "underpants"]
+    under_app, under_opt = b.underpants
+    unknown = [o for o in opts if o not in tpp_torso + fpp_torso and not re.fullmatch(b.extras, o) and o != under_opt]
     if unknown:
         raise Refused(f"FPP_Body holds options this tool has not seen: {', '.join(unknown)}")
-    under = [e for e in fpp["entries"] if e[2] == "underpants"]
-    if len(under) != 1 or (under[0][1], under[0][2]) != UNDERPANTS or opts[-1] != "underpants":
-        raise Refused("FPP_Body does not end with the one female_001 | underpants entry every known save has")
-    has_fpp = [o for o in opts if o in FPP_TORSO]
-    has_tpp = [o for o in opts if o in TPP_TORSO]
+    under = [e for e in fpp["entries"] if e[2] == under_opt]
+    if len(under) != 1 or (under[0][1], under[0][2]) != b.underpants or opts[-1] != under_opt:
+        raise Refused(f"FPP_Body does not end with the one {under_app} | {under_opt} entry every known save has")
+    has_fpp = [o for o in opts if o in fpp_torso]
+    has_tpp = [o for o in opts if o in tpp_torso]
     if has_fpp and has_tpp:
         raise Refused("FPP_Body holds both the first- and the third-person torso; a save of that shape crashed the game")
     if has_fpp:
-        if opts[:2] != list(FPP_TORSO):
+        if opts[:2] != fpp_torso:
             raise Refused("FPP_Body holds only part of the first-person torso pair, or not at its start")
         for e in fpp["entries"][:2]:
-            if (e[0], e[1], e[3]) != (FPP_HASHES[e[2]], "t0_000_pwa_fpp__" + tone, FPP_FLAGS[e[2]]):
+            p = fpp_parts[e[2]]
+            if (e[0], e[1], e[3]) != (p.hash, p.app + tone, p.flags):
                 raise Refused(
                     f"FPP_Body's {e[2]} entry is not the game's first-person torso in TPP_Body's skin tone "
                     f"({e[1]}, hash {e[0]:016x}); this tool does not know that shape"
                 )
-        return Diagnosis("healthy", tone, opts, "has its first-person torso; nothing to fix")
+        return Diagnosis("healthy", tone, opts, "has its first-person torso; nothing to fix", b)
     if has_tpp:
-        if opts[:2] != list(TPP_TORSO):
+        if opts[:2] != tpp_torso:
             raise Refused("FPP_Body holds only part of the third-person torso pair, or not at its start")
         for e in fpp["entries"][:2]:
-            if e[1] != "t0_000_pwa_base__" + tone:
+            p = tpp_parts[e[2]]
+            if e[1] != p.app + tone:
                 raise Refused(f"FPP_Body's third-person torso is in another skin tone ({e[1]}) than TPP_Body's ({tone})")
-            if e[0] != TPP_HASHES[e[2]]:
+            if e[0] != p.hash:
                 raise Refused(f"FPP_Body's {e[2]} entry has an unknown hash {e[0]:016x}")
         what = "holds the third-person torso where the first-person one belongs"
     else:
         what = "lacks the first-person torso"
-    return Diagnosis("broken", tone, opts, what)
+    return Diagnosis("broken", tone, opts, what, b)
 
 
 def fix_blob(blob):
@@ -131,16 +148,17 @@ def fix_blob(blob):
     d = diagnose(blob)
     if d.state != "broken":
         raise Refused("nothing to fix: " + d.summary)
-    fixed, added = sr.restore_fpp_torso(blob)
-    if added != len(FPP_TORSO):
-        raise Refused("the fix did not add the first-person pair")
+    b = d.body
+    tpp_torso, fpp_torso = [p.option for p in b.tpp_torso], [p.option for p in b.fpp_torso]
+    pair = [sr.Entry(p.hash, p.app + d.tone, p.option, p.flags) for p in b.fpp_torso]
+    fixed = sr.put_first(blob, "FPP_Body", pair, drop=tpp_torso)
     after = diagnose(fixed)
-    kept = [o for o in d.fpp if o not in TPP_TORSO]
-    if after.state != "healthy" or after.fpp != [*FPP_TORSO, *kept]:
+    kept = [o for o in d.fpp if o not in tpp_torso]
+    if after.state != "healthy" or after.body != b or after.fpp != [*fpp_torso, *kept]:
         raise Refused(f"the fixed FPP_Body came out as {after.fpp}, not as expected")
     fpp = _one(_body_list(fixed), "FPP_Body")
-    for e in fpp["entries"][:2]:
-        if e[0] != FPP_HASHES[e[2]] or e[1] != "t0_000_pwa_fpp__" + d.tone:
+    for e, p in zip(fpp["entries"][:2], b.fpp_torso, strict=True):
+        if e[0] != p.hash or e[1] != p.app + d.tone:
             raise Refused("the fixed first-person entries are not the known ones")
     b_old, b_new = sr.cc_blocks(blob), sr.cc_blocks(fixed)
     same = all(_content(b_old[k]) == _content(b_new[k]) for k in (0, 1))
@@ -175,10 +193,10 @@ def read_save(raw):
     if len(raw) < FZLC_AT + 8:
         raise Refused("sav.dat is too short")
     version = struct.unpack_from("<I", raw, 4)[0]
-    if version not in SAVE_VERSIONS:
-        raise Refused(f"save version {version} is not one this tool knows (it knows {sorted(SAVE_VERSIONS)}, game 2.5)")
+    if version not in _games():
+        raise Refused(f"save version {version} is not one this tool knows (it knows {sorted(_games())}, game {_game_names()})")
     if raw[FZLC_AT : FZLC_AT + 4] != b"FZLC":
-        raise Refused("the chunk table (FZLC) is not where game 2.5 puts it")
+        raise Refused(f"the chunk table (FZLC) is not where game {_games()[version].name} puts it")
     try:
         table = sr.chunk_table(raw)
         if not table:
@@ -203,7 +221,7 @@ def read_save(raw):
     except Refused:
         raise
     except Exception as e:  # noqa: BLE001 - any parse failure on a stranger's file is a refusal, not a crash
-        raise Refused(f"sav.dat does not parse as a game 2.5 save ({type(e).__name__}: {e})") from None
+        raise Refused(f"sav.dat does not parse as a game {_games()[version].name} save ({type(e).__name__}: {e})") from None
     if len(data) != sum(t[2] for t in table):
         raise Refused("the decompressed data has the wrong length")
     for n in nodes:
@@ -332,21 +350,35 @@ def _load(folder):
     raw = sav.read_bytes()
     mf, doc, meta = _metadata(folder)
     version = meta.get("saveVersion")
-    if not isinstance(version, int) or version not in SAVE_VERSIONS:
+    if not isinstance(version, int) or version not in _games():
         raise Refused(f"the metadata's save version {version!r} is not one this tool knows")
-    if meta.get("bodyGender") != "Female":
-        raise Refused(f"the metadata says V's body is {meta.get('bodyGender')!r}: only female saves are known (not male)")
+    fixable = [b for b in known.BODIES if not b.refuse]
+    if meta.get("bodyGender") not in [b.gender for b in fixable]:
+        known_names = ", ".join(b.name for b in fixable)
+        refused_names = ", ".join(b.name for b in known.BODIES if b.refuse)
+        raise Refused(
+            f"the metadata says V's body is {meta.get('bodyGender')!r}: only {known_names} saves are known (not {refused_names})"
+        )
     if meta.get("fileSize") != len(raw):
         raise Refused(f"the metadata's fileSize ({meta.get('fileSize')!r}) does not match sav.dat ({len(raw)} bytes)")
     return raw, mf, doc, read_save(raw)
+
+
+def _diagnose_save(save, doc):
+    """diagnose, and check the node's body is the one the metadata names."""
+    d = diagnose(save.cc_blob)
+    gender = doc["Data"]["metadata"].get("bodyGender")
+    if d.body.gender != gender:
+        raise Refused(f"the metadata says V's body is {gender!r}, but the torso entries are the {d.body.name} body's")
+    return d
 
 
 def check_folder(folder):
     """Read one save folder and report healthy, broken (fixable) or refused. Writes nothing."""
     folder = Path(folder)
     try:
-        _, _, _, save = _load(folder)
-        d = diagnose(save.cc_blob)
+        _, _, doc, save = _load(folder)
+        d = _diagnose_save(save, doc)
     except Refused as e:
         return Report(folder, "refused", str(e))
     return Report(folder, d.state, d.summary, tone=d.tone)
@@ -365,7 +397,7 @@ def fix_folder(src, dst=None, game_running=None):
     if (game_running or is_game_running)():
         raise Refused("Cyberpunk 2077 is running: close the game first, so it does not write saves while this runs")
     raw, mf, doc, save = _load(src)
-    d = diagnose(save.cc_blob)
+    d = _diagnose_save(save, doc)
     if d.state != "broken":
         raise Refused("nothing to fix: " + d.summary)
     fixed = fix_blob(save.cc_blob)
@@ -403,5 +435,5 @@ def fix_folder(src, dst=None, game_running=None):
     except BaseException:
         shutil.rmtree(stage, ignore_errors=True)
         raise
-    removed = sum(1 for o in d.fpp if o in TPP_TORSO)
+    removed = sum(1 for o in d.fpp if o in [p.option for p in d.body.tpp_torso])
     return Report(src, "fixed", d.summary, destination=dst, tone=d.tone, removed=removed)

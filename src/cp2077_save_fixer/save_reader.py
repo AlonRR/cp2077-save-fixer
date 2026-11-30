@@ -17,6 +17,7 @@ import argparse
 import os
 import struct
 import sys
+from typing import NamedTuple
 
 
 def packed_int(b, i):
@@ -192,38 +193,49 @@ def cc_blocks(blob):
     return b1, b2, b3, i
 
 
-FPP_TORSO = [
-    (0xCF10E7EA3B92F2B8, "fpp_body_color", "0100000001000000"),
-    (0xFA87785195E2E894, "fpp_body_color_censored", "0100000000000000"),
-]
+class Entry(NamedTuple):
+    """One entry of a section: hash, appearance name, option name, 8 flag bytes as hex."""
+
+    hash: int
+    app: str
+    option: str
+    flags: str
+
+    def bytes(self):
+        return struct.pack("<Q", self.hash) + write_name(self.app) + write_name(self.option) + bytes.fromhex(self.flags)
+
+
+def put_first(blob, section, entries, drop=()):
+    """The blob with `entries` at the start of the body-list section `section`, and its entries whose option is in
+    `drop` removed; every other byte as it was."""
+    _, _, b3, _ = cc_blocks(blob)
+    sec = next(s for s in b3 if s["name"] == section)
+    keep = [(span, ent) for span, ent in zip(sec["spans"], sec["entries"], strict=True) if ent[2] not in drop]
+    count_at = sec["at"] + len(write_name(section))
+    end = sec["spans"][-1][1] if sec["spans"] else count_at + 4
+    new = b"".join(e.bytes() for e in entries) + b"".join(blob[s:e] for (s, e), _ in keep)
+    return blob[:count_at] + struct.pack("<i", len(entries) + len(keep)) + new + blob[end:]
 
 
 def restore_fpp_torso(blob):
-    """Give FPP_Body back its two first-person torso entries, in the skin tone TPP_Body uses. Returns (blob, entries added).
+    """Give FPP_Body back a female V's two first-person torso entries, in the skin tone TPP_Body uses. Returns (blob,
+    entries added). Third-person torso entries found in FPP_Body are dropped: the first-person ones take their place.
 
-    The hashes and flags are the ones working female saves hold, the same for every skin tone seen. Male saves store
-    different entries: this function is for female saves only, and the fixer module refuses the rest.
+    For female saves only; the fixer module does the same for any body in known.BODIES, and refuses the rest.
     """
+    from cp2077_save_fixer.known import FEMALE
+
     _, _, b3, _ = cc_blocks(blob)
     fpp = next(s for s in b3 if s["name"] == "FPP_Body")
-    if any(e[2] == "fpp_body_color" for e in fpp["entries"]):
+    if any(e[2] == FEMALE.fpp_torso[0].option for e in fpp["entries"]):
         return blob, 0
     tpp = next(s for s in b3 if s["name"] == "TPP_Body")
-    tone = next(e[1] for e in tpp["entries"] if e[2] == "body_color")
-    if not tone.startswith("t0_000_pwa_base__"):
-        raise ValueError(f"unexpected third-person torso {tone!r}")
-    app = "t0_000_pwa_fpp__" + tone[len("t0_000_pwa_base__") :]
-    new = b"".join(struct.pack("<Q", h) + write_name(app) + write_name(opt) + bytes.fromhex(pad) for h, opt, pad in FPP_TORSO)
-    # third-person torso entries found in the first-person group are dropped: the first-person ones take their place
-    keep = b"".join(
-        blob[s:e] for (s, e), ent in zip(fpp["spans"], fpp["entries"]) if ent[2] not in ("body_color", "body_color_censored")
-    )
-    kept = sum(1 for ent in fpp["entries"] if ent[2] not in ("body_color", "body_color_censored"))
-    count_at = fpp["at"] + len(write_name("FPP_Body"))
-    start = count_at + 4
-    end = fpp["spans"][-1][1] if fpp["spans"] else start
-    out = blob[:count_at] + struct.pack("<i", kept + len(FPP_TORSO)) + new + keep + blob[end:]
-    return out, len(FPP_TORSO)
+    torso = next(e[1] for e in tpp["entries"] if e[2] == FEMALE.tpp_torso[0].option)
+    if not torso.startswith(FEMALE.tpp_torso[0].app):
+        raise ValueError(f"unexpected third-person torso {torso!r}")
+    tone = torso[len(FEMALE.tpp_torso[0].app) :]
+    pair = [Entry(p.hash, p.app + tone, p.option, p.flags) for p in FEMALE.fpp_torso]
+    return put_first(blob, "FPP_Body", pair, drop=[p.option for p in FEMALE.tpp_torso]), len(pair)
 
 
 def node_table_bytes(ns):

@@ -1,0 +1,74 @@
+"""What this tool knows: the game versions whose saves it reads, and the bodies whose torso entries it recognises.
+
+Everything else in the package reads these two lists when it runs; nothing elsewhere names a game version, a body or
+a torso hash. How to add an entry, and what evidence it needs first, is in docs/extending.md.
+"""
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Game:
+    save_version: int  # the uint32 after VASC in sav.dat, and saveVersion in the metadata
+    name: str  # as players know it
+
+
+# Each entry measured on real saves, its container read and its fix loaded in game.
+GAMES = [
+    Game(277, "2.5"),  # 28 Nov 2026
+]
+
+
+@dataclass(frozen=True)
+class Part:
+    """One entry of a body group: its option name, hash, appearance name before the skin tone, and flag bytes."""
+
+    option: str
+    hash: int
+    app: str
+    flags: str
+
+
+@dataclass(frozen=True)
+class Body:
+    name: str  # "female": used in messages
+    gender: str  # the metadata's bodyGender for this body
+    marks: str  # a regex an appearance name of this body matches (and no other body's)
+    refuse: str = ""  # set: the body is recognised but never fixed, and this is why
+    tpp_torso: tuple = ()  # (body_color, body_color_censored) as TPP_Body holds them
+    fpp_torso: tuple = ()  # the first-person pair a healthy FPP_Body starts with
+    underpants: tuple = ()  # (appearance, option) of the entry FPP_Body ends with
+    extras: str = ""  # a regex of other FPP_Body options, kept as they are
+
+
+FEMALE = Body(
+    name="female",
+    gender="Female",
+    marks=r"_pwa_",
+    tpp_torso=(
+        Part("body_color", 0xC09462753272511B, "t0_000_pwa_base__", "0100000001000000"),
+        Part("body_color_censored", 0x54FF86AE95EC2795, "t0_000_pwa_base__", "0100000000000000"),
+    ),
+    fpp_torso=(
+        Part("fpp_body_color", 0xCF10E7EA3B92F2B8, "t0_000_pwa_fpp__", "0100000001000000"),
+        Part("fpp_body_color_censored", 0xFA87785195E2E894, "t0_000_pwa_fpp__", "0100000000000000"),
+    ),
+    underpants=("female_001", "underpants"),
+    extras=r"body_(tattoo|scars)_\d+",  # tattoo 06 and scars 02 seen; any number kept (D2 (a), 29 Nov 2026)
+)
+
+MALE = Body(
+    name="male",
+    gender="Male",
+    marks=r"_pma_|^male_",
+    refuse=(
+        "this is a male V: the fault this tool fixes was only seen on female saves, and a healthy male save "
+        "already stores the third-person torso in its first-person group"
+    ),
+)
+
+# Refusing bodies are matched first: an entry of a refused body anywhere in the torso groups refuses the save.
+BODIES = [
+    MALE,
+    FEMALE,
+]
