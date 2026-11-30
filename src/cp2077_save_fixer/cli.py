@@ -1,4 +1,4 @@
-"""cp2077-save-fixer: find and fix Cyberpunk 2077 saves where V's torso is invisible after a body mod was removed.
+"""cp2077-save-fixer: find and fix Cyberpunk 2077 saves that removed mods left broken (today: V's invisible torso).
 
   cp2077-save-fixer check [FOLDER ...]   read only: list each save as healthy, broken (fixable) or refused, with why.
                                          FOLDER is a save folder or the saves folder; default the game's saves folder.
@@ -20,8 +20,9 @@ from cp2077_save_fixer import fixer
 
 REPORT_URL = "https://github.com/AlonRR/cp2077-save-fixer/issues/new?template=broken-save.yml"
 ASK_FOR_SAVES = (
-    "Is V's torso still invisible in a save this tool refused, called healthy, or fixed? Please send that save, so the\n"
-    f"next version fixes it too: {REPORT_URL}  (or the Bugs tab of the tool's Nexus page)"
+    "Is a save still broken after a mod was removed, and this tool refused it, called it healthy, or fixed it without\n"
+    f"curing it? Please send that save, so the next version fixes it too: {REPORT_URL}\n"
+    "(or the Bugs tab of the tool's Nexus page)"
 )
 
 
@@ -75,7 +76,10 @@ def fix(save, to=None):
 def guided(ask=input):
     """No arguments: check the game's saves folder, offer the broken saves by number, fix the one chosen."""
     folder = fixer.default_saves_folder()
-    print("Cyberpunk 2077 save fixer: restores V's first-person torso. It never changes a save; a fix is written as a new one.\n")
+    print(
+        "Cyberpunk 2077 save fixer: repairs saves that removed mods left broken (today: V's invisible first-person torso).\n"
+        "It never changes a save; a fix is written as a new one.\n"
+    )
     if not folder.is_dir():
         print(f"No saves folder at {folder}.")
         ask("Press Enter to close.")

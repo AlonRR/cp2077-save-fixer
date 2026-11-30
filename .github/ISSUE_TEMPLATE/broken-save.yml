@@ -1,24 +1,32 @@
-name: A save with an invisible torso
-description: Send a save where V's torso is still invisible in first person, so the next version fixes it too.
+name: A broken save
+description: Send a save that is still broken after a mod was removed, so the next version fixes it too.
 title: "Broken save: "
 labels: ["broken save"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you. Every new kind of broken save the tool learns comes from a save like yours.
+        Thank you. Every new kind of broken save the tool learns to fix comes from a save like yours.
 
         **What a save holds:** your playthrough as the game stores it: V's appearance, quests, items and choices. Share it only if you are fine with that being public here.
 
         **How to send it:** close the game, open `%USERPROFILE%\Saved Games\CD Projekt Red\Cyberpunk 2077`, zip the save's whole folder (for example `ManualSave-12`, with `sav.dat` and its `metadata` file) and drag the zip into the box below.
+  - type: textarea
+    id: fault
+    attributes:
+      label: What is wrong in game?
+      description: What you see when you load the save, and since when.
+      placeholder: "e.g. V's torso is invisible in first person since I removed a body mod"
+    validations:
+      required: true
   - type: dropdown
     id: what
     attributes:
       label: What did the tool say about this save?
       options:
         - Refused it
-        - Called it healthy, but the torso is invisible
-        - Fixed it, but the fixed save still has no torso
+        - Called it healthy, but it is still broken
+        - Fixed it, but the fixed save is still broken
         - The fixed save does not load, or crashes the game
         - Something else
     validations:
@@ -41,7 +49,7 @@ body:
   - type: textarea
     id: mods
     attributes:
-      label: Body mods you used, and which ones you removed
+      label: Mods you used, and which ones you removed
       placeholder: "e.g. a body replacer, removed in October"
   - type: textarea
     id: save

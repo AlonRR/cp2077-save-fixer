@@ -1,13 +1,20 @@
 # Cyberpunk 2077 save fixer
 
-Fixes a Cyberpunk 2077 save in which V's torso is invisible in first person after a body-replacer mod was removed. In such a save
-the character-customization data lacks V's first-person torso entries (or holds the third-person torso in their place). This
-tool reads the save, puts the two first-person torso entries back in V's skin tone, and writes the result as a **new** save. The
-original save is never changed.
+Repairs Cyberpunk 2077 saves that mods left broken: a mod is removed, but the save still carries what it changed. The tool
+reads a save, says whether it holds a fault it knows, and writes a fixed copy as a **new** save. The original save is never
+changed. It refuses, with the reason, any save it does not fully recognise.
+
+**The faults it fixes today:**
+- **V's torso invisible in first person** after a body-replacer mod was removed: the save's character-customization data
+  lacks V's first-person torso entries (or holds the third-person torso in their place). The fix puts the two first-person
+  torso entries back in V's skin tone.
+
+More faults are added as players send the saves that show them (below).
 
 ## Send us your broken saves
 
-**Is V's torso still invisible in a save this tool refused, called healthy, or fixed? Please send that save.** Every new
+**Is a save still broken after a mod was removed, and this tool refused it, called it healthy, or fixed it without curing
+it? Please send that save.** Every new
 kind of broken save this tool learns to fix comes from a save a player sent: it is measured, its fix is written into the
 tool with a test, and the next release fixes saves like it.
 
@@ -18,7 +25,8 @@ tool with a test, and the next release fixes saves like it.
 
 ## What it fixes, and what it refuses
 
-It fixes only the three broken shapes it has seen, each of which has loaded in game with the torso back after the fix:
+For the invisible torso, it fixes only the three broken shapes it has seen, each of which has loaded in game with the torso
+back after the fix:
 
 - game version 2.5 saves (save version 277);
 - a **female** V whose first-person body group lacks the torso, holding only underpants, body scars and underpants, or a copy of
