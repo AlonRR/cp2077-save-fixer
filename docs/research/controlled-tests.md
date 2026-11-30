@@ -28,9 +28,12 @@ without the mod). What V looked like in step 3 says whether E3 shows a fault.
 
 ## Test 2: a weather mod (none installed)
 
-The wiki says a save made in a modded weather state does not load once the mod is gone.
+The wiki says a save made in a modded weather state does not load once the mod is gone. The mod: Enhanced Weather V6
+(Nexus 3901), one archive mod with nothing required, which turns on weathers the base game cannot reach, such as
+Smog (D26, 30 Nov 2026: either would do; this one is simpler than Nova City 2, which needs two more mods). Its last
+update, January 2025, targets patch 2.12a, so it is untested on 2.5.
 
-1. Install the weather mod chosen. Load any save. Make a manual save (**W1**), then at once another (**W1b**).
+1. Install Enhanced Weather V6. Load any save. Make a manual save (**W1**), then at once another (**W1b**).
 2. Wait for, or switch to, a weather the mod adds. Make a manual save (**W2**).
 3. Quit. Remove the mod. Start the game and try to load W2. Note whether it loads, and what happens if it does.
    If it loads, make a manual save (**W3**).
