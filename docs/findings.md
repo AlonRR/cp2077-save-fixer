@@ -12,6 +12,15 @@ What this tool's rules rest on, each with how it was measured. Saves read for th
 - The file ends with the node table's offset and `ENOD`. The node table re-creates byte for byte from its parsed nodes.
 - On 75 local saves (39 of version 277, 36 of 269) a rebuild with nothing changed gave identical data and node table.
 
+## Node names (measured 30 Nov 2026)
+
+Named by parents and name, with the `#k` sibling index dropped (`node_diff`), the 29 healthy game 2.5 saves (version 277)
+read here hold 137 distinct node names, 133 of them in every save; a save has 181 to 451 nodes in all, the difference
+being repeated nodes such as inventory items. 5 healthy 2.31 saves hold 135; 2.5 adds `PhotoMode_BugFixing` and
+`PhotoMode_PresetsBugFixing`. No node name separates the 16 broken saves from the healthy ones: the torso fault is
+inside a node every save has. So a map of names and sizes says how a save is laid out, not where a fault is. All these
+saves come from one modded install.
+
 ## The torso groups (`CharacetrCustomization_Appearances`, third list of sections)
 
 | Save | `FPP_Body` options | Seen |
