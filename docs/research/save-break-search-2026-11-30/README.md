@@ -1,10 +1,11 @@
 # Search for saves that mods leave broken (30 Nov 2026)
 
-Seven agents searched the web from seven different starting points, then the parent session read the Nexus pages they
-could not reach in a browser. Each agent followed `brief.md` and wrote one report. **Every entry is a lead, not a measured
-fault**: no save was downloaded, and most Nexus, Steam and Reddit pages could not be read by the agents (they returned
-403 errors or content gates), so many entries rest on search-result summaries. Only a real broken save shows what is in
-the file (`docs/extending.md`, "A save a player sent").
+Seven agents searched the web from seven different starting points. Then the parent session read in a browser, one page
+at a time, the Nexus pages behind the top leads, which the agents could not open. Each agent followed `brief.md` and
+wrote one report. **Every entry is a lead, not a measured fault.** No save was downloaded. Most Nexus, Steam and Reddit
+pages were closed to the agents (403s and content gates), so the column "Read" below says which leads rest on a page
+someone read and which on a search-result summary only. Only a real broken save shows what is in the file
+(`docs/extending.md`, "A save a player sent").
 
 | Report | Approach |
 |---|---|
@@ -16,58 +17,77 @@ the file (`docs/extending.md`, "A save a player sent").
 | `f-other-languages.md` | Russian, Chinese, Polish, German, French, Spanish, Portuguese, Japanese communities |
 | `g-fixes.md` | backwards from the fixes players use: console commands, editor recipes, guides |
 
-## The finding that bears on the tool today: the torso fault has another tool and another stated cause
+## The torso fault: another tool, and two routes to the same broken save
 
-Read in a browser by the parent session, 30 Nov 2026:
-- **Nexus mod 36271**, "2.5 Invisible Torso Save Fix and Notes for Body Modders", by another author (infinitya9;
-  uploaded 28 Oct 2026, updated 20 Nov 2026, 88 posts, many confirming it works). Its FPP Body Save Fix (Python, a .bat
-  you drop a save folder on) fixes the same fault in a new save. Its page states the cause as **characters created
-  before 2.5**: "It happens even with every mod removed, and a new 2.5 game is fine". Tested on female V only.
-- Its versions 1.0 and 1.1 "copied the wrong entry" (the third-person one): the torso came back, then vanished again at
-  the next mirror or ripperdoc visit. That is the shape this tool already repairs (third-person torso entries in
-  `FPP_Body`), so saves those versions wrote are in reach here.
-- Its author also reports the torso being lost again at a mirror when a body mod still ships pre-2.5 files (for
-  example an old `female_cco.inkcharcustomization`): a fault written into the save while an outdated mod is installed.
-- One player there reports invisible arms with arm cyberware in an unmodded reinstall (a save-stored fault, or not;
-  unresolved). Another reports a crash loading a save the fix wrote (no details given).
-- **Nexus mod 30874** (another author, June 2026, before 2.5): "Invisible Body in FPP and Weird Eyes" after body mods
-  were changed or removed, male and female. Its fix loads a lifepath's default appearance preset with CyberCAT, which
-  replaces V's whole look; players say it also set equipped gear to the lowest quality. Players there also report
-  that switching AMM's "Invisible V" option on and off brings the body back.
+**Another author's fix (read in a browser, 30 Nov 2026).** Nexus mod 36271, "2.5 Invisible Torso Save Fix and Notes for
+Body Modders", is by another author. It was uploaded 28 Oct 2026, six days after game 2.5 (released 22 Oct 2026), and
+updated 20 Nov 2026. Its posts tab holds 121 comments and replies over two pages, many saying the fix worked. Its FPP
+Body Save Fix is a Python script started from a .bat: you drop a save folder on it and it writes a new save. It is
+tested on female V only. In summary, its page:
+- gives the cause as characters created before 2.5, with or without mods, and says a new 2.5 game is fine;
+- says its versions 1.0 and 1.1 put the wrong entry back, so the torso came back and then went again at the next mirror
+  or ripperdoc visit, and that 1.2 repairs saves left that way. Which entry was wrong is not stated; reading it as the
+  third-person entry is our inference;
+- says a mirror visit with a body mod that still ships pre-2.5 files can drop the torso again;
+- has one player reporting invisible arms with arm cyberware after an unmodded reinstall (unresolved), and one reporting
+  a crash loading a save the fix wrote (no details given).
 
-This tool's own evidence differs in part: 6 female game-2.31 saves read here were healthy (`docs/extending.md`), so
-"every character made before 2.5" is not the whole story, and the fault here was seen after a body mod was removed.
+**This tool's own saves (read-only check, 30 Nov 2026, `initialBuildID` in each save's metadata).**
+- The 16 broken saves this tool was built on belong to one female V **created on game 2.5**. Its body mod had been
+  removed. So this break is not the before-2.5 route.
+- A female V **created on 2.31** has 6 saves on 2.31 and 4 on 2.5 in the game's saves folder. None is broken; every one
+  the tool reads is healthy, and one is refused for a size mismatch. So "every character made before 2.5" is not the
+  whole story either.
+
+There are two reported routes to the same break: removing a body mod, seen here, and a character made before 2.5,
+reported by the other author. Whether this tool takes saves that the other tool's 1.0 or 1.1 wrote is untested. If they
+put the third-person torso entries in `FPP_Body`, that is a shape this tool fixes. If the shape is anything else, the
+tool refuses it.
+
+**Earlier, before 2.5.** Nexus mod 30874, by another author, uploaded June 2026, so before 2.5 (read in a browser). It
+covers an invisible body in first person, and "weird eyes", after body mods were changed or removed, male and female.
+Its fix loads a lifepath's default appearance preset with the CyberCAT editor, which replaces V's whole look; players
+say it also set their equipped gear to the lowest quality. Players there also report that turning AMM's "Invisible V"
+option on and then off brings the body back.
 
 ## Leads for new faults, best first
 
-| Lead | Sources | Persists in the save | In reach of a file tool |
-|---|---|---|---|
-| Equipment-EX outfits left in the save: V naked, or a removed suit still shown in first person. The fix is CET `EquipmentEx.DeleteAllOutfits()` before removal | wiki, b, e, g | stated | probably; the node is not named anywhere |
-| Weather mods (Nova City 2, Enhanced Weather): a modded weather state stays, and the save won't load without the mod | wiki, a, b, c, d, g | stated | plausibly (reset to a game weather id); the node is not named |
-| Items from removed clothing mods (TweakXL records) still equipped or in the wardrobe; clothes invisible; Codeware issue #10 | f (Russian), d, e | reported | plausibly (drop records with unknown TweakDB ids) |
-| Invisible first-person legs or thighs after a body mod was removed (Chinese report; fixed by importing fresh appearance data with an editor) | f | reported | likely: same node as the torso fault |
-| Invisible arms with arm cyberware, unmodded | Nexus 36271 posts | unknown | unknown; would need a save |
-| New Game Plus - Native, Immersive Rippers: the save will not load without the mod | wiki, a, b | stated | unlikely or unknown |
-| Stuck quest facts (e.g. Letter of the Law at 16/17 on 2.5, fact `ma_hey_spr_06_mail_read`) | b, g | yes | per fact only; editing facts can break quests |
-| Save editors' own damage (stats, flags, gear quality) | c, g | yes | case by case |
+"Read" means a person or agent read the page; "snippet" means only a search-result summary was seen.
 
-Not faults of the save, so not this tool's: the 8 MB size limit of 2020 and the 2023 PS5 corruption (unrecoverable),
-a DLC mismatch, mod-file conflicts and stale archives (they go when the files go), the 2.0 "blue lines" effect
-(cleared by the next save). Redscript's persistent fields are erased at the next save made without the mod (redscript
-wiki), so they leave nothing to repair; one Nexus comment says otherwise.
+| Lead | Sources | Read | Persists in the save | In reach of a file tool |
+|---|---|---|---|---|
+| **Equipment-EX** outfits left in the save: V naked, or a removed suit still shown in first person. The modding wiki's fix is CET `EquipmentEx.DeleteAllOutfits()` before removal. The mod's own page (read) gives no uninstall step; it says it converts the wardrobe at first launch | wiki, b, e, g | wiki read; mod page read | stated by the wiki | probably; no source names the node |
+| **Weather mods** (Nova City 2, Enhanced Weather): a modded weather state stays, and the save won't load without the mod | wiki, a, b, c, d, g | wiki read | stated | plausibly (reset to a game weather id); node not named |
+| **Clothing items of removed mods** (TweakXL records) still equipped or in the wardrobe, drawn invisible; Codeware issue #10 | f (Russian), d, e | Russian thread and issue title read | reported | plausibly (drop records with unknown ids) |
+| **Invisible first-person legs or thighs** after a body mod was removed; fixed by importing fresh appearance data with an editor | f (Chinese) | read | reported | likely: the same node as the torso fault |
+| **Stuck quest counter, Letter of the Law** (game bug, since launch and in 2.5): the job waits for the laptop mail's read count to be exactly 1, and reading it again pushes it past 1 | b, g; Nexus 36184 | mod page read | yes | yes for this one value; mod 36184 fixes it in game. Which fact holds it is snippet only |
+| **Invisible arms with arm cyberware**, unmodded | Nexus 36271 posts | read | unknown | unknown; would need a save |
+| **Saves that won't load without the mod** (New Game Plus - Native, Immersive Rippers). Mod Remover's page (read) calls it "extremely rare" and says reinstalling the mod makes the save load, with nothing lost | wiki, a, b; Nexus 8597 | wiki and 8597 read; NG+ page read (no warning found on it) | stated | unlikely or unknown |
+| **Save editors' own damage** (stats, flags, gear quality) | c, g; 30874 posts | partly read | yes | case by case |
+
+Not faults of the save, so not this tool's: the 8 MB size limit of 2020 and the PS5 corruption (both unrecoverable), a
+DLC mismatch, mod-file conflicts and stale archives (they go when the files go), the 2.0 "blue lines" effect (cleared by
+the next save). Redscript's persistent fields are erased at the next save made without the mod, says the redscript
+wiki, so they leave nothing to repair; one Nexus comment says otherwise.
 
 ## Sites not reached
 
-| Site | How it failed | Retried in a browser |
+Every failure the agents reported, and what the parent session retried:
+
+| Site | How it failed | Retried |
 |---|---|---|
 | reddit.com | refused by the agents' fetch and search tools | refused in Chrome too ("not allowed due to safety restrictions") |
-| nexusmods.com mod pages and forums | HTTP 403 for the agents | read in Chrome: mods 36271 and 30874, with their posts |
-| steamcommunity.com threads | an age or content gate with no thread text | the thread link redirected to the forum index |
+| nexusmods.com mod pages and forum topics | HTTP 403 for the agents | read in Chrome: 36271 (both pages of posts), 30874 (posts), 6945 (page and posts), 15043, 36184, 8597. Not retried: the forum topics, AMM, ArchiveXL, the weather mods' pages |
+| steamcommunity.com threads | an age or content gate with no thread text | one thread tried in Chrome; it redirected to the forum index. The thread number came from a search summary, so it may be wrong rather than gated |
+| Steam China thread | a content-filter notice, no posts | no |
+| forums.cdprojektred.com | the search page loaded empty | no |
+| gog.com forum | not fetched | no |
+| tweaktown.com | HTTP 403 | no |
 | PC Gamer articles | navigation only, no article text | no |
 | github.com blob pages | HTTP 503; the raw copies worked | no |
+| AMM issues on GitHub | 404 (a guessed repository path) | no |
 | wiki.cybermods.net | TLS certificate error | no |
-| Bilibili, NGA, Tieba, 5ch, CD Projekt's Polish forum | not surfaced by the search tool, not tried | no |
-| Discord servers | not reachable without an account | no |
-
-Not yet read: the Nexus posts and bugs tabs for Equipment-EX, AMM, ArchiveXL, the weather mods and New Game Plus -
-Native, and page 2 of mod 36271's posts.
+| two redmodding wiki pages (CET core mods, save files) | 404, moved | no |
+| Bilibili, NGA, Tieba, 5ch, CD Projekt's Polish forum, cdaction | never surfaced by search, not tried | no |
+| YouTube, PCGamingWiki, Fandom, GameFAQs, cyberpunk.net patch notes | not tried | no |
+| Discord servers | not tried | no |

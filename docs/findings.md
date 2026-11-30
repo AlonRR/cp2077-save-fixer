@@ -86,6 +86,10 @@ The case scripts ran from a scratch folder on real saves and are not kept; the t
 
 ## Not known yet
 
+Leads for other faults, from the web search of 30 Nov 2026, are in `docs/research/save-break-search-2026-11-30/README.md`.
+It also records another author's fix for the torso fault (Nexus 36271), which gives a second route to it: a character
+created before 2.5. The broken saves here are of a V created on 2.5 after its body mod was removed (`initialBuildID`).
+
 - A broken male save; other body mods than the one this was found with; other game versions than 2.5.
 - Whether a mismatched metadata `fileSize` matters to the game: such saves are refused, conservatively. Three seen, all renamed
   copies from elsewhere.
