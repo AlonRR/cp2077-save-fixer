@@ -51,8 +51,8 @@ fix to the same bytes as before.
 ## Adversarial run (30 Nov 2026)
 
 Three agents changed scratch copies of the originals the way mods and save tools change saves, rewriting them the way the game
-writes a save rather than flipping bytes, and ran the tool on each copy: 35 body-group cases, 99 node-rewrite and
-metadata cases, and 91 container and folder cases. Hardly anything is documented about what mods write into saves, so almost
+writes a save rather than flipping bytes, and ran the tool on each copy: 56 body-group cases, 101 node-rewrite and
+metadata cases, and 90 container and folder cases (247; counted from the reruns on the fixed code). Hardly anything is documented about what mods write into saves, so almost
 every case is inferred.
 
 What they found, and what changed (each with a test):
@@ -81,7 +81,7 @@ Still fixed, though never seen in a real save (each leaves everything but FPP_Bo
 - tattoo or scars numbers never seen, or in another order;
 - a stale torso left in `character_creation`.
 
-The case scripts are kept outside the repo; they use real saves.
+The case scripts ran from a scratch folder on real saves and are not kept; the tests above hold each finding.
 
 ## Not known yet
 
