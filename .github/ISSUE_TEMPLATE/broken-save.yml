@@ -1,0 +1,52 @@
+name: A save with an invisible torso
+description: Send a save where V's torso is still invisible in first person, so the next version fixes it too.
+title: "Broken save: "
+labels: ["broken save"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Every new kind of broken save the tool learns comes from a save like yours.
+
+        **What a save holds:** your playthrough as the game stores it: V's appearance, quests, items and choices. Share it only if you are fine with that being public here.
+
+        **How to send it:** close the game, open `%USERPROFILE%\Saved Games\CD Projekt Red\Cyberpunk 2077`, zip the save's whole folder (for example `ManualSave-12`, with `sav.dat` and its `metadata` file) and drag the zip into the box below.
+  - type: dropdown
+    id: what
+    attributes:
+      label: What did the tool say about this save?
+      options:
+        - Refused it
+        - Called it healthy, but the torso is invisible
+        - Fixed it, but the fixed save still has no torso
+        - The fixed save does not load, or crashes the game
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: The tool's message
+      description: Copy the line it printed for this save.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game version
+      placeholder: "2.5"
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Body mods you used, and which ones you removed
+      placeholder: "e.g. a body replacer, removed in October"
+  - type: textarea
+    id: save
+    attributes:
+      label: The save (zip of its folder)
+      description: Drag the zip here. GitHub accepts files up to 25 MB.
+    validations:
+      required: true

@@ -19,6 +19,12 @@ mirror, a new skin tone or removing scars and tattoos does not bring them back.
 This tool reads a save, puts the two first-person torso entries back in V's own skin tone, and writes the result as a new
 manual save. Your original save is never changed.
 
+**Send us your broken saves.** If the tool refuses your save, calls it healthy, or fixes it and the torso is still
+invisible, please send that save: every new kind of broken save the tool learns to fix comes from a player's save.
+Open a broken-save report on GitHub (https://github.com/AlonRR/cp2077-save-fixer/issues/new?template=broken-save.yml)
+and attach the save's folder as a zip, or post in the Bugs tab here with a link to it. A save holds your playthrough
+(V's appearance, quests, items, choices); send it only if you are fine with that being public.
+
 What it fixes:
 - game version 2.5 saves;
 - female V.

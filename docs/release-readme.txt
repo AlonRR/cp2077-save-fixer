@@ -17,6 +17,14 @@ From a command prompt:
   cp2077-save-fixer.exe fix QuickSave-3        write a fixed copy of QuickSave-3 as a new save
   cp2077-save-fixer.exe fix QuickSave-3 --to "<full path to a new save folder>"
 
+Send us your broken saves
+-------------------------
+Is V's torso still invisible in a save this tool refused, called healthy, or fixed? Please send that save, so the
+next version fixes it too: every new kind of broken save the tool learns comes from a player's save.
+  https://github.com/AlonRR/cp2077-save-fixer/issues/new?template=broken-save.yml
+Attach the save's whole folder as a zip, or post in the Bugs tab of the tool's Nexus page. A save holds your
+playthrough (V's appearance, quests, items, choices); send it only if you are fine with that being public.
+
 What it fixes
 -------------
 Game version 2.5 saves of a female V whose first-person body group lacks the torso. It refuses, saying why, everything

@@ -18,6 +18,12 @@ from pathlib import Path
 
 from cp2077_save_fixer import fixer
 
+REPORT_URL = "https://github.com/AlonRR/cp2077-save-fixer/issues/new?template=broken-save.yml"
+ASK_FOR_SAVES = (
+    "Is V's torso still invisible in a save this tool refused, called healthy, or fixed? Please send that save, so the\n"
+    f"next version fixes it too: {REPORT_URL}  (or the Bugs tab of the tool's Nexus page)"
+)
+
 
 def _saves_in(folder):
     folder = Path(folder)
@@ -41,6 +47,7 @@ def check(folders):
     print(f"\n{len(reports)} saves: {n['broken']} broken, {n['healthy']} healthy, {n['refused']} refused")
     if n["broken"]:
         print("To fix one, close the game and run: cp2077-save-fixer fix <save name>   (it writes a new save beside it)")
+    print("\n" + ASK_FOR_SAVES)
     return 0
 
 
@@ -58,6 +65,7 @@ def fix(save, to=None):
             print(f"{path.name}: {e}")
             return 3
         print(f"{path.name}: refused: {e}")
+        print("\n" + ASK_FOR_SAVES)
         return 2
     print(r.text())
     print(f"Load {r.destination.name} in the game; keep {path.name} until you have seen the torso back.")
@@ -79,6 +87,7 @@ def guided(ask=input):
     broken = [r for r in reports if r.state == "broken"]
     if not broken:
         print(f"\nNo broken saves among the {len(reports)} in {folder}.")
+        print("\n" + ASK_FOR_SAVES)
         ask("Press Enter to close.")
         return 0
     print("\nBroken saves (fixable):")
@@ -90,6 +99,8 @@ def guided(ask=input):
         print("Nothing fixed; nothing written.")
     elif reply.isascii() and reply.isdecimal() and 1 <= int(reply) <= len(broken):
         code = fix(str(broken[int(reply) - 1].folder))
+        if code == 0:
+            print("\n" + ASK_FOR_SAVES)
     else:
         print(f"{reply!r} is not one of the numbers; nothing written.")
         code = 2

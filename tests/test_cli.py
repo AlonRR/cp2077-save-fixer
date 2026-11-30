@@ -69,6 +69,30 @@ def test_fix_of_a_refused_save_exits_2_with_the_reason(tmp_path, capsys, monkeyp
     assert "refused" in out and "male" in out.lower()
 
 
+REPORT = "github.com/AlonRR/cp2077-save-fixer/issues"
+
+
+def test_check_asks_for_saves_it_refuses_or_gets_wrong(tmp_path, capsys):
+    # new save breaks are found from players' reports (30 Nov 2026): every listing says where to send one
+    synth.write_folder(tmp_path / "AutoSave-0", synth.save_with_cc(synth.male_cc()), gender="Male")
+    assert cli.main(["check", str(tmp_path)]) == 0
+    assert REPORT in capsys.readouterr().out
+
+
+def test_a_refused_fix_says_where_to_send_the_save(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cli.fixer, "is_game_running", lambda: False)
+    synth.write_folder(tmp_path / "AutoSave-0", synth.save_with_cc(synth.male_cc()), gender="Male")
+    assert cli.main(["fix", str(tmp_path / "AutoSave-0")]) == 2
+    assert REPORT in capsys.readouterr().out
+
+
+def test_with_no_arguments_and_no_broken_save_it_says_where_to_send_one(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cli.fixer, "default_saves_folder", lambda: tmp_path)
+    healthy(tmp_path / "AutoSave-0")
+    assert cli.main([], ask=lambda p="": "") == 0
+    assert REPORT in capsys.readouterr().out
+
+
 def test_fix_of_a_missing_folder_exits_2(tmp_path, capsys, monkeypatch):
     monkeypatch.setattr(cli.fixer, "is_game_running", lambda: False)
     assert cli.main(["fix", str(tmp_path / "nope")]) == 2

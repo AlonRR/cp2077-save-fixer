@@ -5,3 +5,8 @@ every reply, question IDs, commits as `type(scope): summary`, Gitea only, test-f
 
 - **Never commit a save file** (`sav.dat`, metadata, screenshots): saves hold personal play data. Tests build synthetic saves.
 - **Never write into a save folder in place without a backup**, and never while the game is running.
+- **New save breaks come from players' reports** (the user, 30 Nov 2026): GitHub issues (the `broken save` form) and the
+  Nexus page's Bugs tab. Asking for broken saves stays visible in the tool's output, the README, the Nexus page and the
+  release readme. A reported save is fixed by making its fix part of the tool (a known.py entry or a rule, with a test
+  built from a synthetic copy of its shape), never by a one-off edit: `docs/extending.md`, "A save a player sent".
+  The player's save itself is never committed.

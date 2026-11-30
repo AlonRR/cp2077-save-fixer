@@ -5,7 +5,16 @@ the character-customization data lacks V's first-person torso entries (or holds 
 tool reads the save, puts the two first-person torso entries back in V's skin tone, and writes the result as a **new** save. The
 original save is never changed.
 
-Status: in development; not yet released.
+## Send us your broken saves
+
+**Is V's torso still invisible in a save this tool refused, called healthy, or fixed? Please send that save.** Every new
+kind of broken save this tool learns to fix comes from a save a player sent: it is measured, its fix is written into the
+tool with a test, and the next release fixes saves like it.
+
+- **[Open a broken-save report](https://github.com/AlonRR/cp2077-save-fixer/issues/new?template=broken-save.yml)** and
+  attach the save's folder as a zip; or post in the Bugs tab of the tool's Nexus page.
+- A save holds your playthrough (V's appearance, quests, items, choices); send it only if you are fine with that being
+  public.
 
 ## What it fixes, and what it refuses
 

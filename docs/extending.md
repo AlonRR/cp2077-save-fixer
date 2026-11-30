@@ -8,6 +8,21 @@ same rules, and declares a game version and a body of its own that work end to e
 Easy to extend does not mean easy to widen what gets written into strangers' saves. Each recipe below says what evidence
 an entry needs **before** it ships: a save of that kind measured, and a fixed one loaded in game.
 
+## A save a player sent
+
+New save breaks are found from players' reports: GitHub issues opened with the `broken save` form, and the Nexus page's
+Bugs tab. The tool asks for them in its own output, and the README, the Nexus page and the release readme ask too.
+A reported save is fixed by making its fix part of the tool, never by editing that one save:
+
+1. Read it from a scratch copy, read only: `cp2077-save-fixer check <copy>` gives the tool's view; the customization
+   node's sections and entries say what differs from a known shape.
+2. Name what differs: a game version, a body, an FPP_Body option, or a broken shape the rules do not know.
+3. Write the failing test first, building a synthetic save of that shape with `tests/synth.py`. The player's save is
+   never committed.
+4. Make it pass with an entry in `known.py` (the recipes below) or a rule in `fixer.diagnose`.
+5. Fix the player's save with the new build, ask them to load it, and record the shape in `docs/findings.md` once it
+   loads with the torso back.
+
 ## A new game version
 
 1. Measure real saves of that version: read them with a scratch copy of `GAMES` that holds the new version (the
@@ -23,7 +38,8 @@ a new layout, not an entry: `fixer.read_save` and `save_reader.rebuild` need the
 
 Trial, 30 Nov 2026: adding `Game(269, "2.31")` was the only code change needed for game 2.31 saves to read, diagnose and
 fix (36 real 2.31 saves read: 6 healthy female, 30 male; none broken). One test had listed 269 as unknown by hand; it now
-takes the unknown versions from the list. The line was removed again: no broken 2.31 save has been seen or loaded.
+takes the unknown versions from the list. The line was removed again: no broken 2.31 save has been seen or loaded, and 2.31 waits for one (D12 (a),
+30 Nov 2026).
 
 ## A new body
 
