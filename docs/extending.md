@@ -17,11 +17,17 @@ A reported save is fixed by making its fix part of the tool, never by editing th
 1. Read it from a scratch copy, read only: `cp2077-save-fixer check <copy>` gives the tool's view; the customization
    node's sections and entries say what differs from a known shape.
 2. Name what differs: a game version, a body, an FPP_Body option, or a broken shape the rules do not know.
-3. Write the failing test first, building a synthetic save of that shape with `tests/synth.py`. The player's save is
+3. Look for a fix that already exists, on Nexus itself, in a browser: its own search by the symptom and the game
+   version, and the newest uploads in Utilities and Save Games. A web search engine is not enough: Nexus refuses
+   automated fetches, and search results for a symptom put older pages first. Another author's fix for the torso fault
+   (Nexus 36271) was published a month before this tool and was not found until after the release
+   (`docs/research/save-break-search-2026-11-30/README.md`). Record what was found in `docs/research/`, with what it
+   says causes the fault (D24 (a), 30 Nov 2026).
+4. Write the failing test first, building a synthetic save of that shape with `tests/synth.py`. The player's save is
    never committed.
-4. Make it pass with an entry in `known.py` (the recipes below) or a rule in `fixer.diagnose`.
-5. Fix the player's save with the new build, ask them to load it, and record the shape in `docs/findings.md` once it
-   loads with the torso back.
+5. Make it pass with an entry in `known.py` (the recipes below) or a rule in `fixer.diagnose`.
+6. Fix the player's save with the new build, ask them to load it, and record the shape in `docs/findings.md` once it
+   loads with the fault gone.
 
 ## A new game version
 
