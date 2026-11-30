@@ -12,6 +12,16 @@ changed. It refuses, with the reason, any save it does not fully recognise.
   [2.5 Invisible Torso Save Fix and Notes for Body Modders](https://www.nexusmods.com/cyberpunk2077/mods/36271). A save
   of that kind is fixed here only if its broken shape is one this tool has seen; otherwise it is refused, and please
   send it.
+- **The "modded" tag**: game 2.5 marks a save as modded, with an icon and a warning, when it was made with mods, and the
+  mark stays after the mods are removed. A save carries it in two places: `isModded` in its metadata file and a one-byte
+  flag in sav.dat's `ModdingSystem` node. The fix clears both, which is what
+  [NMST Modded Save Cleaner](https://www.nexusmods.com/cyberpunk2077/mods/36665) does, and nothing else. The tag comes back
+  if the game saves again with mods still installed (as NMST reports for 2.5). Unlike the torso fix, this one works on a male
+  V's save too.
+
+The tool says, for each save, what each fault found (healthy, broken, refused with its reason, or not applicable), and one
+fixed copy has every fixable fault fixed. A save one fault refuses can still have another fixed, with the refused part left
+byte for byte as it was.
 
 More faults are added as players send the saves that show them (below).
 
@@ -36,16 +46,20 @@ tool with a test, and the next release fixes saves like it.
 
 ## What it fixes, and what it refuses
 
-For the invisible torso, it fixes only the three broken shapes it has seen, each of which has loaded in game with the torso
-back after the fix:
+**The torso fault** is fixed only in the three broken shapes seen, each of which has loaded in game with the torso back after
+the fix:
 
 - game version 2.5 saves (save version 277);
 - a **female** V whose first-person body group lacks the torso, holding only underpants, body scars and underpants, or a copy of
   the third-person body.
 
-It refuses, with the reason, everything else: male V (a healthy male save looks like a broken female one, so a fix would damage
-it), other game versions, saves whose layout differs in any way it checks, and torso groups holding entries it does not know. It
-refuses to run while the game is running.
+**The modded tag** is cleared in any 2.5 save it can read whose `isModded` is true or false and whose `ModdingSystem` node is
+5 bytes with a flag of 0 or 1. It was checked on this tool's own saves, and the cleared save has not been loaded in game yet
+(`docs/findings.md`, "The modded tag").
+
+It refuses, with the reason, everything else: for the torso, male V (a healthy male save looks like a broken female one, so a
+fix would damage it) and torso groups holding entries it does not know; for any fault, saves whose layout differs in any way
+it checks, and other game versions. It refuses to run while the game is running.
 
 ## Use
 
@@ -67,15 +81,16 @@ uv run cp2077-save-fixer fix QuickSave-3
 ```
 
 writes the fixed copy as the next free `ManualSave-N` beside it and checks the new file by reading it back. Load that save in
-the game; keep the original until you have seen the torso back. `--to <folder>` names the new save folder instead.
+the game; keep the original until you have seen what was fixed (the torso back, the modded icon gone). `--to <folder>` names the new save folder instead.
 
 Exit codes for `fix`: 0 fixed, 2 refused, 3 nothing to fix.
 
 ## How it works
 
-[`docs/findings.md`](docs/findings.md) holds the save layout and the torso shapes this tool's rules rest on. The game
-versions and bodies it knows are declared in one file, `src/cp2077_save_fixer/known.py`;
-[`docs/extending.md`](docs/extending.md) says how to add one, and what evidence it needs first.
+[`docs/findings.md`](docs/findings.md) holds the save layout, the torso shapes and the modded tag this tool's rules rest on.
+The game versions and bodies it knows are declared in one file, `src/cp2077_save_fixer/known.py`; each fault is one module in
+`src/cp2077_save_fixer/faults/`, listed once in its `__init__.py`.
+[`docs/extending.md`](docs/extending.md) says how to add a version, a body or a fault, and what evidence each needs first.
 
 ## Release
 
@@ -94,3 +109,14 @@ uv run ruff format --check
 The tests build synthetic saves; no real save is ever committed.
 
 _Parts of this repository were drafted with the help of an LLM agent; reviewed and verified locally._
+
+## Credits
+
+Other people's work this tool stands on, with each one's licence, is in [`docs/credits.md`](docs/credits.md). In short: the
+modded-tag method is that of [NMST Modded Save Cleaner](https://www.nexusmods.com/cyberpunk2077/mods/36665) (MIT; source
+https://github.com/strifehart/2077-nmst-modded-save-cleaner); the torso fault was fixed first by
+[2.5 Invisible Torso Save Fix and Notes for Body Modders](https://www.nexusmods.com/cyberpunk2077/mods/36271); the loading-freeze
+cause is [HackReveal Save Fix](https://www.nexusmods.com/cyberpunk2077/mods/39327)'s; the save format was learned from
+WolvenKit, CyberCAT, RelicWriter's format documents, cp2077-nativedb and CyberpunkPythonHacks; the unmodded saves of
+[Clean Act 1 - 2 Saves](https://www.nexusmods.com/cyberpunk2077/mods/38517) were the test baseline. The exe bundles Python,
+lz4 and PyInstaller's bootloader. No code was copied from any of them.

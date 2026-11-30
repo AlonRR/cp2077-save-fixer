@@ -1,9 +1,12 @@
 # Extending the fixer
 
-What the tool knows lives in one file, [`src/cp2077_save_fixer/known.py`](../src/cp2077_save_fixer/known.py): the game
-versions whose saves it reads (`GAMES`) and the bodies whose torso entries it recognises (`BODIES`). The rest of the code
-reads those lists when it runs and never names a version, a body or a hash. `tests/test_known.py` holds every entry to the
-same rules, and declares a game version and a body of its own that work end to end without touching `known.py`.
+What the tool knows lives in two places. [`src/cp2077_save_fixer/known.py`](../src/cp2077_save_fixer/known.py) holds the game
+versions whose saves it reads (`GAMES`) and the bodies whose torso entries it recognises (`BODIES`). The faults it finds and
+fixes are one module each in [`src/cp2077_save_fixer/faults/`](../src/cp2077_save_fixer/faults/), listed once in its
+`__init__.py` (`FAULTS`). The rest of the code reads those lists when it runs and never names a version, a body, a hash or a
+fault. `tests/test_known.py` holds every game version and body to the same rules, and declares one of each of its own that
+work end to end without touching `known.py`; `tests/test_faults.py` does the same for faults (a contract test over every
+listed fault, and a fault declared in the test file alone).
 
 Easy to extend does not mean easy to widen what gets written into strangers' saves. Each recipe below says what evidence
 an entry needs **before** it ships: a save of that kind measured, and a fixed one loaded in game.
@@ -29,7 +32,8 @@ A reported save is fixed by making its fix part of the tool, never by editing th
    says causes the fault (D24 (a), 30 Nov 2026).
 4. Write the failing test first, building a synthetic save of that shape with `tests/synth.py`. The player's save is
    never committed.
-5. Make it pass with an entry in `known.py` (the recipes below) or a rule in `fixer.diagnose`.
+5. Make it pass with an entry in `known.py` (the recipes below), a rule in the fault it belongs to
+   (`faults/torso.py`'s `diagnose`, say), or, for a different kind of break, a new fault (below).
 6. Fix the player's save with the new build, ask them to load it, and record the shape in `docs/findings.md` once it
    loads with the fault gone.
 
@@ -75,10 +79,36 @@ An option a broken save holds besides the torso (a new tattoo kind, say) goes in
 Evidence: a real save holding it, with the fix loaded in game. Tattoo and scars numbers never seen are kept already
 (D2 (a), 29 Nov 2026).
 
+## A new fault
+
+A fault is a different kind of break (the invisible torso, the modded tag), not a new shape of one that exists. It is **one
+new module and one entry in the list**:
+
+1. `src/cp2077_save_fixer/faults/<name>.py` declares a `Fault` (`faults/base.py`): `name` (short, unique), `title` (as a player
+   reads it in the output), `blurb` (for the tool's introduction), `after_fix` (what to look for in game), `diagnose`, `fix`
+   and `meta_keys`. `diagnose(save, metadata)` returns a `Verdict` with a state of `healthy`, `broken` (fixable), `refused`
+   (with the reason, in a player's words) or `not applicable`; it never raises, and a body-specific or shape-specific refusal
+   is a `refused` verdict, so it refuses only this fault. `fix(save, metadata, verdict)` returns an `Edit`: new bytes for
+   whole nodes by node index, new values for metadata keys, and the line the tool prints. `meta_keys` lists the metadata keys
+   the fix may change; a fix touching another is refused before anything is written.
+2. `src/cp2077_save_fixer/faults/__init__.py`: the import, and the module's fault in `FAULTS`.
+3. Its tests, a new file such as `tests/test_<name>.py`: build the saves with `tests/synth.py` (add a node to it only if the
+   fault needs one), write them first and show them failing.
+
+Nothing else. The check, the fix, the guided list, the save report and the command line's text all loop over `FAULTS`; the
+written save is verified against the original node by node and key by key from the `Edit`s, whatever the fault. A trial
+third fault was added this way on 1 Dec 2026 (one module, its import and list line): the only existing tests that failed were
+four that had hard-coded the list of faults, and they were fixed to ask the list.
+
+Evidence before it ships, as for every recipe here: a save of that kind measured, and a fixed one loaded in game. Then update
+`README.md`, `docs/nexus-page.md` and `docs/release-readme.txt` (which name the faults by hand), and `docs/credits.md` for whoever
+found the fault or its fix first.
+
 ## A new refusal
 
-A check on the save goes into `fixer.read_save` (the container), `fixer._load` (the folder and metadata) or
-`fixer.diagnose` (the torso groups), raising `Refused` with a message that says why in a player's words. Write its test
+A check on the save goes into `fixer.parse_container` (the container), `fixer._load` (the folder and metadata) or, for one
+fault, that fault's `diagnose` (the torso groups, the modded tag's node), raising `Refused` with a message that says why in a
+player's words. A refusal that belongs to one fault refuses only that fault. Write its test
 first, in `tests/test_fixer.py`, building the save with `tests/synth.py`: real saves are never committed.
 
 ## Checks

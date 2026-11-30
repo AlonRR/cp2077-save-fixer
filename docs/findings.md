@@ -98,6 +98,54 @@ fix broken saves"). Each leaves everything but FPP_Body byte-identical:
 
 The case scripts ran from a scratch folder on real saves and are not kept; the tests above hold each finding.
 
+## The modded tag (measured and written 1 Dec 2026)
+
+**What the tag is, and what NMST Modded Save Cleaner's source says** (Nexus 36665, MIT; read through the GitHub API, 1 Dec 2026:
+`src/Nmst.SaveCleaner.Core/Saves/ModdedFlag.cs`, `SavFile.cs`, `TagCleaner.cs`, `SaveMetadata.cs`, and its README, "How the tag
+works"). It is reported there, not measured here:
+- The metadata's `isModded`, which the menus read.
+- The `ModdingSystem` node of sav.dat: 5 bytes, a u32 (the node's own index) and a u8 flag, 1 = modded. NMST states that the game
+  ORs this flag back into `isModded` on every save, so clearing only the metadata does not last. It names the node absent in
+  older patches (nothing to clear).
+- NMST's clean writes exactly those two: the flag byte to 0 (it recompresses only the chunk holding it and checks the data differs
+  in that byte alone) and `isModded` true to false in the metadata text. It reads or writes no other metadata key; in particular
+  not `enabledModioInfo`, which another save editor's source clears (`docs/research/save-format-2026-11-30/prior-art.md`, 4.3).
+
+**What this tool does, resting on that:** the same two changes, in `faults/modded_tag.py`: flag byte to 0, `isModded` to false,
+whichever of the two is set, and nothing else. The written save is checked node by node (only the `ModdingSystem` node differs)
+and its metadata key by key (only `isModded`, `name`, `fileSize`). `enabledModioInfo` is left alone: NMST does not touch it,
+and it is an empty list in all 47 2.5 saves read here, tagged or not, so there is nothing to clear.
+
+**Measured on the saves here (read only, 1 Dec 2026), 83 saves:**
+
+| Game | Saves | `ModdingSystem` node | flag | `isModded` | `enabledModioInfo` |
+|---|---|---|---|---|---|
+| 2.5 (277), tagged | 44 | one, 5 bytes, no children | 1 | true | `[]` |
+| 2.5 (277), clean (Nexus 38517) | 3 | one, 5 bytes | 0 | false | `[]` |
+| 2.31 (269), tagged | 19 | one, 5 bytes | 1 | true | absent |
+| 2.31 (269), clean | 10 | one, 5 bytes | 0 | false | absent |
+| 2.31 (269), flag set, metadata not | 7 | one, 5 bytes | 1 | false | absent |
+
+- Every save has the node, 5 bytes, as NMST says. On every 2.5 save the flag and `isModded` agree.
+- **7 saves of 2.31 hold the flag at 1 with `isModded` false.** If the game ORed the flag into `isModded` at every save, these
+  could not exist; so the "ORs it back" statement is NMST's report for 2.5 and is not confirmed here. (The older
+  measurement, `docs/research/save-format-2026-11-30/local-saves.md` Q2, found no sticky flag in 2.5 and the tag following the
+  mod classes in ScriptableSystemsContainer in 2.31.) The tool treats the flag and `isModded` as two independent tags and clears
+  whichever is set, so it does not depend on the statement. 2.31 saves are refused by this tool anyway (save version 269).
+- **The tag comes back** if the game saves again with mods still installed: NMST reports it for 2.5 (its companion plugin exists to
+  stop new saves being tagged), and the 2.31 saves here follow the mod classes. The fix line says so.
+
+**Applied to real saves** (read only; fixed copies written into a scratch folder with `--to`, never the saves folder): the game's
+folder holds 80 saves; 44 are 2.5 and tagged, and each fixed to a copy that differs from its original in the `ModdingSystem` node
+(flag 1 to 0) and in `isModded` (true to false) alone (no other node, no other metadata key but `fileSize`, which moves when the
+data recompresses, and `name`). 28 of the 44 then check as healthy; 16 are a male V's, whose torso fault the tool refuses, and
+their torso groups are byte for byte as before. The 17 torso-broken originals of the first playthrough (all tagged) fix, with
+the torso fault alone, to the same `sav.dat` bytes as the version before the registry (16 of 16 fixable; the 17th holds no torso
+fault), and, with both faults, to a save differing from that one in the `ModdingSystem` node only.
+
+**Not tested in game:** that the game loads a save with the flag and `isModded` cleared and shows no modded icon; that it does
+not tag it again on its next save without mods. Both are to be checked before a release carries this fault.
+
 ## Not known yet
 
 Leads for other faults, from the web search of 30 Nov 2026, are in `docs/research/save-break-search-2026-11-30/README.md`.

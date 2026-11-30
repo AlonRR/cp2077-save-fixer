@@ -15,6 +15,10 @@ D21 (a), 30 Nov 2026). The release readme says the same from the next release on
 The live page took the new summary and bullet the same day (checked through the API, below), and the request for
 saves that hang on the loading screen (D29 (a), 30 Nov 2026).
 
+**Next release (text only, not on the live page):** the description below names the modded tag as the second fault and
+carries a Credits section (D41 (a), 30 Nov 2026: "make sure to attribute them as well as other mods we use"). The live page
+still shows the 0.2.0 text until the user says to change it.
+
 **Editing the page:** the full description is saved only from the editor's "View source" mode. A text box holding the
 BBCode exists outside that mode too, and changing it saves nothing. Nexus's public API returns the live text without a
 key (`GET https://api.nexusmods.com/v3/games/cyberpunk2077/mods/40127`), so check an edit there.
@@ -55,6 +59,15 @@ with the reason, so it never guesses on your save.
   or without mods, and fixed it first: 2.5 Invisible Torso Save Fix and Notes for Body Modders
   (https://www.nexusmods.com/cyberpunk2077/mods/36271). A save of that kind is fixed here only if its broken shape is
   one this tool has seen; otherwise it is refused, and please send it.
+- **The "modded" tag.** Game 2.5 marks a save as modded, with an icon and a warning, when it was made with mods, and the
+  mark stays after the mods are gone. A save carries it in two places: `isModded` in its metadata and a one-byte flag in
+  its `ModdingSystem` data, which the game uses to tag the save again. The fix clears both and nothing else, the way
+  NMST Modded Save Cleaner does (https://www.nexusmods.com/cyberpunk2077/mods/36665). The tag comes back if the game saves
+  again with mods still installed (as NMST reports for 2.5). This works on a male V's save too. It has been checked on the
+  author's own saves and not yet loaded in game.
+
+The tool tells you, for each save, what each fault found. One fixed copy has every fixable fault fixed; a fault the tool
+refuses is left byte for byte as it was.
 
 More faults are added as players send the saves that show them.
 
@@ -72,7 +85,7 @@ remove from a save that never loads (HackReveal Save Fix, https://www.nexusmods.
 it in game). A tool working on the file could.
 
 What it refuses, saying why:
-- male V, for the torso fault: a healthy male save stores its body in a way that looks like a broken female one, and no
+- male V, for the torso fault (the modded tag is cleared in a male V's save all the same): a healthy male save stores its body in a way that looks like a broken female one, and no
   broken male save has been seen yet. If you have one, please send it (above);
 - other game versions;
 - any save whose layout or data differs from what it has seen;
@@ -92,5 +105,17 @@ the torso back after the fix), after removing one body mod, and against 247 adve
 and save tools change saves. Reports of other saves are welcome.
 
 Source and tests (MIT): https://github.com/AlonRR/cp2077-save-fixer
+
+**Credits.** Full list with licences: https://github.com/AlonRR/cp2077-save-fixer/blob/main/docs/credits.md
+- NMST Modded Save Cleaner (https://www.nexusmods.com/cyberpunk2077/mods/36665; source
+  https://github.com/strifehart/2077-nmst-modded-save-cleaner, MIT): where the modded tag lives and how to clear it.
+- 2.5 Invisible Torso Save Fix and Notes for Body Modders (https://www.nexusmods.com/cyberpunk2077/mods/36271): fixed the
+  torso fault first.
+- HackReveal Save Fix (https://www.nexusmods.com/cyberpunk2077/mods/39327): found the cause of the loading-screen freeze.
+- The save format was learned from WolvenKit (GPL-3.0), CyberCAT (MIT), RelicWriter's format documents (GPL-3.0),
+  cp2077-nativedb (MIT) and CyberpunkPythonHacks (0BSD). No code was copied from any of them.
+- Clean Act 1 - 2 Saves (https://www.nexusmods.com/cyberpunk2077/mods/38517): its unmodded saves were the test baseline.
+- Bundled in the exe: Python (PSF licence), lz4 (BSD-3-Clause) and PyInstaller's bootloader (GPL-2.0-or-later with the
+  exception for the programs it builds).
 
 **Requirements:** none (no other mod). **Tags:** Utilities, Save Games.
