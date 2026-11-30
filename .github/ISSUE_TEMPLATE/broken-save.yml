@@ -34,8 +34,8 @@ body:
   - type: textarea
     id: output
     attributes:
-      label: The tool's message
-      description: Copy the line it printed for this save.
+      label: The tool's save report
+      description: Paste the block the tool's report printed (or the line it printed for this save).
       render: text
     validations:
       required: true

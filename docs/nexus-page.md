@@ -59,7 +59,8 @@ healthy, or fixes it without curing it, please send that save: every new kind of
 comes from a player's save. Open a broken-save report on GitHub
 (https://github.com/AlonRR/cp2077-save-fixer/issues/new?template=broken-save.yml) and attach the save's folder as a zip,
 or post in the Bugs tab here. A save holds your playthrough (V's appearance, quests, items, choices); send it only if
-you are fine with that being public.
+you are fine with that being public. To describe the save in a short block, run `cp2077-save-fixer report <save name>`
+(or type the save's name when the tool asks at the end): it copies the report for you to paste.
 
 A game 2.5 save that hangs on the loading screen (the game closes after about 2 minutes) is wanted too, with or without
 mods. Another author reports the cause: an enemy netrunner's reveal effect left on V after combat, which no mod can

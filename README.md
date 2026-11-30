@@ -24,6 +24,8 @@ tool with a test, and the next release fixes saves like it.
 
 - **[Open a broken-save report](https://github.com/AlonRR/cp2077-save-fixer/issues/new?template=broken-save.yml)** and
   attach the save's folder as a zip; or post in the Bugs tab of the tool's Nexus page.
+- **To describe the save in one short block**, run `cp2077-save-fixer report <save name>` (or type the name when the tool
+  asks at the end): it copies the report and gives the links to paste it into.
 - **A game 2.5 save that hangs on the loading screen** (the game closes after about 2 minutes) is wanted too, with or
   without mods. Another author reports the cause: an enemy netrunner's reveal effect left on V after combat, which no
   mod can remove from a save that never loads
