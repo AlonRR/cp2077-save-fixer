@@ -150,7 +150,10 @@ at most. A first pattern without the boundary rules matched a chance "t.T" in 18
 240 kB of binary, so a name must be a whole printable run between two other bytes, with a first part of 3 characters or more.
 
 **Not tested in game:** that the game loads a save with the flag and `isModded` cleared and shows no modded icon; that it does
-not tag it again on its next save without mods. Both are to be checked before a release carries this fault.
+not tag it again on its next save without mods. Both are to be checked before a release carries this fault. For the first,
+two cleared copies were written into the game's saves folder on 1 Dec 2026 (A45): ManualSave-48 (female, from
+ManualSave-47) and ManualSave-49 (male, from AutoSave-4); each differs from its original in the `ModdingSystem` node and in
+`isModded`, `name` and `fileSize` only. The port session loads them in its unattended run (T46).
 
 ## Not known yet
 
