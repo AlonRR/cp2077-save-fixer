@@ -7,7 +7,11 @@ user's go (T6). The page there is the text below in BBCode. Its settings:
 - **Permissions:** a custom licence stating MIT.
 
 The tool is a save fixer, and the invisible torso is its first fault, not its name (the user, 30 Nov 2026). The page
-was renamed from "Invisible Torso Save Fixer" the same day.
+was renamed from "Invisible Torso Save Fixer" the same day. Its description, image and file were replaced with this
+framing; the first file is archived and the first image hidden.
+
+The file is the v0.1.0 release zip, built from tag `v0.1.0` (commit 2ec229c), and the same zip is on the GitHub release:
+https://github.com/AlonRR/cp2077-save-fixer/releases/tag/v0.1.0
 
 **Quarantine:** Nexus quarantines executables until a person reviews them. VirusTotal found nothing in the zip
 (0 of 66 engines). The file stays unavailable until Nexus support reviews it; the request goes by email with the source
