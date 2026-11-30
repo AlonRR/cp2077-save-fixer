@@ -141,3 +141,10 @@ def test_a_link_too_long_to_carry_the_report_opens_the_empty_form(tmp_path, caps
 def test_a_report_of_a_missing_save_exits_2(tmp_path, capsys):
     assert cli.main(["report", str(tmp_path / "nope")]) == 2
     assert "no save folder" in capsys.readouterr().out
+
+
+def test_windows_clipboard_text_has_no_byte_order_mark():
+    # 30 Nov 2026: clip fed UTF-16 with a BOM put U+FEFF at the start of every paste
+    data = cli.windows_clipboard_bytes("Save: é")
+    assert data == "Save: é".encode("utf-16-le") + b"\x00\x00"
+    assert not data.startswith(b"\xff\xfe")

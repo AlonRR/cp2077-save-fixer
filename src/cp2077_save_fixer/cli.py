@@ -70,12 +70,51 @@ def _resolve(save):
     return path
 
 
+def windows_clipboard_bytes(text):
+    """Text as the Windows clipboard holds it (CF_UNICODETEXT): UTF-16LE, no byte order mark, ending in a NUL."""
+    return text.encode("utf-16-le") + b"\x00\x00"
+
+
+def _windows_copy(text):
+    """Set the clipboard through the Win32 API. clip.exe needs a byte order mark to read UTF-16, and then pastes it
+    as an invisible U+FEFF before the text (seen 30 Nov 2026)."""
+    import ctypes
+    from ctypes import wintypes
+
+    user32, kernel32 = ctypes.WinDLL("user32", use_last_error=True), ctypes.WinDLL("kernel32", use_last_error=True)
+    user32.OpenClipboard.argtypes, user32.SetClipboardData.argtypes = [wintypes.HWND], [wintypes.UINT, wintypes.HANDLE]
+    user32.SetClipboardData.restype = wintypes.HANDLE
+    kernel32.GlobalAlloc.argtypes, kernel32.GlobalAlloc.restype = [wintypes.UINT, ctypes.c_size_t], wintypes.HGLOBAL
+    kernel32.GlobalLock.argtypes, kernel32.GlobalLock.restype = [wintypes.HGLOBAL], ctypes.c_void_p
+    kernel32.GlobalUnlock.argtypes, kernel32.GlobalFree.argtypes = [wintypes.HGLOBAL], [wintypes.HGLOBAL]
+    data = windows_clipboard_bytes(text)
+    handle = kernel32.GlobalAlloc(0x0002, len(data))  # GMEM_MOVEABLE
+    if not handle:
+        return False
+    ptr = kernel32.GlobalLock(handle)
+    if not ptr:
+        kernel32.GlobalFree(handle)
+        return False
+    ctypes.memmove(ptr, data, len(data))
+    kernel32.GlobalUnlock(handle)
+    if not user32.OpenClipboard(None):
+        kernel32.GlobalFree(handle)
+        return False
+    try:
+        user32.EmptyClipboard()
+        if not user32.SetClipboardData(13, handle):  # CF_UNICODETEXT; the clipboard owns the memory once set
+            kernel32.GlobalFree(handle)
+            return False
+    finally:
+        user32.CloseClipboard()
+    return True
+
+
 def copy_to_clipboard(text):
     """Put text on the clipboard; False (never an exception) when this machine has no way to."""
     try:
         if sys.platform == "win32":
-            # clip reads UTF-16 with a byte order mark, so a save name outside ASCII survives
-            cmd, data = ["clip"], text.encode("utf-16")
+            return _windows_copy(text)
         else:
             tools = (["pbcopy"], ["wl-copy"], ["xclip", "-selection", "clipboard"])
             cmd = next((t for t in tools if shutil.which(t[0])), None)
