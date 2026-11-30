@@ -61,12 +61,16 @@ first in Cyberpunk 2077, `torso` returned 5 mods with 36271 first, `save fix` re
 
 The word `save` matched 384 mods; the newest 100 were read by name and summary. Leads among them, from names and
 summaries only (no page read):
-- **39327, Enemy 's HackReveal Save Fix** (22 Nov 2026): its author's fix for a bug in their own mod on 2.5, where saves
-  freeze on the loading screen after an enemy netrunner reveals V through walls. A mod writing something into a save
-  that stops it loading.
-- **36665, NMST Modded Save Cleaner** (31 Oct 2026): removes the "modded" tag that 2.5 puts on saves. So 2.5 marks a
-  save as modded in the save itself; whether removing the mods clears it is not stated. 35867, Modded Save Loading Screen
-  Fix (25 Oct 2026), is about the same tag.
+- **39327, Enemy 's HackReveal Save Fix** (22 Nov 2026; description read through the API). A 2.5 game bug, on vanilla
+  games too, by its account: an enemy netrunner's Reveal Position leaves the status effect
+  `AIQuickHackStatusEffect.HackReveal` on V after combat, every later save stores it, and on load the game waits for
+  that netrunner, never finishes loading, and closes after about 2 minutes. The mod removes the effect in game before
+  saving, and says it cannot repair a save that already freezes, because that save never loads. A tool working on the
+  file could, by removing the stored effect; which node holds it is not stated.
+- **36665, NMST Modded Save Cleaner** (31 Oct 2026; description read through the API): 2.5 tags a save "modded" once it
+  is played with mods, and keeps a hidden "sticky" flag inside `sav.dat` that tags it again at the next save, so the tag
+  stays after the mods are gone. That app clears both, with a backup. 35867, Modded Save Loading Screen Fix
+  (25 Oct 2026), is about the same tag.
 - Save editors updated for 2.5, whose code may name the nodes behind other faults: 37704 (CyberCAT-SimpleGUI build),
   36532 (CyberCAT Reloaded), 35774 (Night City Save Editor).
 - 38517: clean, unmodded saves of acts 1 and 2, every lifepath, male and female (15 Nov 2026). Healthy saves from
