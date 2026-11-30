@@ -1,6 +1,8 @@
 """The fixer on strangers' saves: it fixes the shapes it knows, refuses every other one by name, and never writes in place."""
 
 import json
+import os
+import stat
 import struct
 
 import pytest
@@ -56,6 +58,53 @@ def test_the_doubled_shape_that_crashed_the_game_is_refused():
 def test_only_half_the_first_person_pair_is_refused():
     with pytest.raises(fixer.Refused, match="pair"):
         fixer.diagnose(synth.female_cc(("fpp_body_color", "underpants")))
+
+
+def fpp_pair(tone=synth.TONE, app="t0_000_pwa_fpp__", hashes=(synth.H_FPP, synth.H_FPP_CENS)):
+    return [
+        synth.entry(hashes[0], app + tone, "fpp_body_color", "0100000001000000"),
+        synth.entry(hashes[1], app + tone, "fpp_body_color_censored", "0100000000000000"),
+    ]
+
+
+@pytest.mark.parametrize(
+    "pair",
+    [
+        fpp_pair(app="t0_000_pwa_base__"),  # named first-person, holding the third-person mesh
+        fpp_pair(hashes=(0, synth.H_FPP_CENS)),  # an unknown hash
+        fpp_pair(tone="04_ca_almond_00_umber"),  # another skin tone than TPP_Body's
+        fpp_pair(app="hyst_fpp_body__"),  # a body mod's mesh left behind
+        fpp_pair(app="t0_000_pwa_fpp_mybody__"),  # a body mod's mesh named like the game's
+        fpp_pair(hashes=(synth.H_FPP_CENS, synth.H_FPP)),  # the two hashes swapped
+    ],
+    ids=["third-person mesh", "unknown hash", "other tone", "mod mesh", "mod mesh, game-like name", "hashes swapped"],
+)
+def test_a_first_person_pair_that_is_not_the_known_one_is_refused_not_called_healthy(pair):
+    # adversarial run 30 Nov 2026: the healthy branch checked the option names only, so these read as healthy
+    f = synth.female()
+    blob = synth.cc_node([*pair, f["underpants"]], [f["body_color"], f["body_color_censored"], f["underpants"]])
+    with pytest.raises(fixer.Refused):
+        fixer.diagnose(blob)
+
+
+def test_a_tpp_body_whose_two_torso_entries_disagree_on_tone_is_refused():
+    # adversarial run 30 Nov 2026: the tone came from body_color alone; a stale censored entry went unseen
+    f, old = synth.female(), synth.female("04_ca_almond_00_umber")
+    blob = synth.cc_node([f["underpants"]], [f["body_color"], old["body_color_censored"], f["underpants"]])
+    with pytest.raises(fixer.Refused, match="tone"):
+        fixer.diagnose(blob)
+
+
+def test_an_empty_skin_tone_is_refused():
+    blob = synth.female_cc(("underpants",), tone="")
+    with pytest.raises(fixer.Refused, match="tone"):
+        fixer.diagnose(blob)
+
+
+def test_an_option_twice_in_fpp_body_is_refused():
+    blob = synth.female_cc(("body_scars_02", "body_scars_02", "underpants"))
+    with pytest.raises(fixer.Refused, match="twice"):
+        fixer.diagnose(blob)
 
 
 def test_an_unknown_option_in_fpp_body_is_refused():
@@ -193,6 +242,109 @@ def test_metadata_whose_file_size_does_not_match_is_refused(tmp_path):
     meta["Data"]["metadata"]["fileSize"] += 1
     (src / "metadata.9.json").write_text(json.dumps(meta), encoding="utf-8")
     with pytest.raises(fixer.Refused, match="fileSize"):
+        fixer.fix_folder(src, game_running=lambda: False)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda d: d.update(Data=None),
+        lambda d: d["Data"].update(metadata=[]),
+        lambda d: d["Data"]["metadata"].update(saveVersion=[277]),
+        lambda d: d["Data"]["metadata"].update(fileSize="1"),
+    ],
+    ids=["Data null", "metadata a list", "saveVersion a list", "fileSize a string"],
+)
+def test_metadata_of_the_wrong_types_is_refused_not_crashed(tmp_path, change):
+    # adversarial run 30 Nov 2026: these raised TypeError/AttributeError out of check and fix
+    src = synth.write_folder(tmp_path / "QuickSave-3", broken_raw())
+    meta = json.loads((src / "metadata.9.json").read_text(encoding="utf-8"))
+    change(meta)
+    (src / "metadata.9.json").write_text(json.dumps(meta), encoding="utf-8")
+    assert fixer.check_folder(src).state == "refused"
+    with pytest.raises(fixer.Refused):
+        fixer.fix_folder(src, game_running=lambda: False)
+
+
+def test_bytes_after_the_chunk_table_are_kept_as_the_game_wrote_them(tmp_path):
+    # adversarial run 30 Nov 2026: 5 of 16 real originals hold stale nonzero bytes there, and the rebuild zeroed them
+    raw = bytearray(broken_raw(chunk=4096))  # big chunks, as in real saves: the fix does not add one
+    n = struct.unpack_from("<I", raw, fixer.FZLC_AT + 4)[0]
+    lo, first = fixer.FZLC_AT + 8 + 12 * n, sr.chunk_table(bytes(raw))[0][0]
+    raw[lo:first] = bytes(k % 251 + 1 for k in range(first - lo))
+    src = synth.write_folder(tmp_path / "QuickSave-3", bytes(raw))
+    fixer.fix_folder(src, game_running=lambda: False)
+    new = (tmp_path / "ManualSave-0" / "sav.dat").read_bytes()
+    m = struct.unpack_from("<I", new, fixer.FZLC_AT + 4)[0]
+    assert m == n and new[lo:first] == raw[lo:first]
+
+
+def test_a_node_name_that_is_not_ascii_is_refused_not_crashed():
+    raw = synth.make_save([b"a" * 90, synth.female_cc(("underpants",))], names=["inventorX", sr.CC_NODE])
+    with pytest.raises(fixer.Refused):
+        fixer.read_save(raw.replace(b"inventorX", b"inventor\xe9"))
+
+
+def test_a_stale_staging_folder_is_refused_by_name_and_left_alone(tmp_path):
+    src = synth.write_folder(tmp_path / "QuickSave-3", broken_raw())
+    stale = tmp_path / ".ManualSave-0.partial"
+    stale.mkdir()
+    (stale / "sav.dat").write_bytes(b"old")
+    os.chmod(stale / "sav.dat", stat.S_IREAD)
+    try:
+        with pytest.raises(fixer.Refused, match="partial"):
+            fixer.fix_folder(src, game_running=lambda: False)
+        assert (stale / "sav.dat").read_bytes() == b"old"
+    finally:
+        os.chmod(stale / "sav.dat", stat.S_IWRITE | stat.S_IREAD)
+
+
+def test_a_file_where_the_staging_folder_goes_is_refused(tmp_path):
+    src = synth.write_folder(tmp_path / "QuickSave-3", broken_raw())
+    (tmp_path / ".ManualSave-0.partial").write_bytes(b"")
+    with pytest.raises(fixer.Refused, match="partial"):
+        fixer.fix_folder(src, game_running=lambda: False)
+
+
+def test_a_failure_after_copying_a_read_only_file_leaves_no_partial_folder(tmp_path, monkeypatch):
+    # adversarial run 30 Nov 2026: copy2 kept the read-only bit, cleanup failed quietly, and every rerun crashed
+    src = synth.write_folder(tmp_path / "QuickSave-3", broken_raw())
+    os.chmod(src / "screenshot.png", stat.S_IREAD)
+    calls = []
+
+    def fail_second(raw, new, fixed):
+        calls.append(1)
+        if len(calls) == 2:
+            raise fixer.Refused("simulated failure after staging")
+
+    monkeypatch.setattr(fixer, "verify_rebuilt", fail_second)
+    try:
+        with pytest.raises(fixer.Refused, match="simulated"):
+            fixer.fix_folder(src, game_running=lambda: False)
+        assert sorted(p.name for p in tmp_path.iterdir()) == ["QuickSave-3"]
+    finally:
+        os.chmod(src / "screenshot.png", stat.S_IWRITE | stat.S_IREAD)
+
+
+def test_a_destination_under_a_missing_folder_is_refused(tmp_path):
+    src = synth.write_folder(tmp_path / "QuickSave-3", broken_raw())
+    with pytest.raises(fixer.Refused, match="does not exist"):
+        fixer.fix_folder(src, tmp_path / "nowhere" / "ManualSave-0", game_running=lambda: False)
+
+
+def test_a_destination_inside_the_source_is_refused_and_the_source_unchanged(tmp_path):
+    src = synth.write_folder(tmp_path / "QuickSave-3", broken_raw())
+    before = sorted(p.name for p in src.iterdir())
+    with pytest.raises(fixer.Refused, match="inside"):
+        fixer.fix_folder(src, src / "sub", game_running=lambda: False)
+    assert sorted(p.name for p in src.iterdir()) == before
+
+
+def test_a_save_folder_holding_a_folder_is_refused(tmp_path):
+    # the game writes files only; a fix would silently drop the folder
+    src = synth.write_folder(tmp_path / "QuickSave-3", broken_raw())
+    (src / "extra").mkdir()
+    with pytest.raises(fixer.Refused, match="extra"):
         fixer.fix_folder(src, game_running=lambda: False)
 
 

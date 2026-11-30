@@ -43,6 +43,46 @@ evidence is in game: the patched saves of shapes 1 and 3 loaded with the torso b
 (scars and underpants) fixed by the release exe into a new manual save loaded with the torso back too (T4). All three known
 broken shapes have now been seen working after the fix.
 
+Since 30 Nov 2026 the rebuild keeps the bytes between the chunk table and the first chunk as the game wrote them; before, it
+zeroed them. 5 of the 16 originals hold 15 to 223 stale nonzero bytes there, apparently rows of an earlier, longer table, which
+the game ignores. So those 5 now fix to their source's header, and the other 11, AutoSave-9 among them (the T4 save),
+fix to the same bytes as before.
+
+## Adversarial run (30 Nov 2026)
+
+Three agents changed scratch copies of the originals the way mods and save tools change saves, rewriting them the way the game
+writes a save rather than flipping bytes, and ran the tool on each copy: 35 body-group cases, 99 node-rewrite and
+metadata cases, and 91 container and folder cases. Hardly anything is documented about what mods write into saves, so almost
+every case is inferred.
+
+What they found, and what changed (each with a test):
+- **A healthy-looking save was healthy by option name alone.** A first-person pair holding the third-person mesh, a mod's
+  mesh, an unknown or swapped hash, other flags or another skin tone than TPP_Body was reported "healthy; nothing to fix".
+  The pair is now checked against the known one in TPP_Body's tone, and anything else is refused.
+- **Tone checks.** TPP_Body's two torso entries must share one appearance, and an empty skin tone is refused. FPP_Body holding
+  any option twice is refused.
+- **Crashes instead of refusals:** metadata of the wrong JSON types; a non-ASCII node name; a stale `.<name>.partial`
+  staging folder, or a file in its place; a read-only sidecar file, whose read-only bit the copy carried into the staging
+  folder, blocking its cleanup; a `--to` under a missing folder; a guided-mode reply like `²`; a save name the console's
+  code page cannot print, which failed the run after the save was written.
+- **Writes in the wrong place or lost data:** `--to` inside the source folder wrote into the source; a folder inside a
+  save folder was dropped from the fixed copy. Both are refused now.
+- **The rebuild:** header padding zeroed (above); a save of a single chunk was re-chunked at its own length instead of the
+  game's 0x40000.
+
+No real save changed state with these checks: 16 broken, 29 healthy and 52 refused, the same as before.
+
+Still fixed, though never seen in a real save (each leaves everything but FPP_Body byte-identical):
+- the node's other lists reordered, added to or emptied;
+- its header fields changed;
+- male names left in lists 1 and 2;
+- the node first, last or enclosed by a parent;
+- skin-tone names never seen;
+- tattoo or scars numbers never seen, or in another order;
+- a stale torso left in `character_creation`.
+
+The case scripts are kept outside the repo; they use real saves.
+
 ## Not known yet
 
 - A broken male save; other body mods than the one this was found with; other game versions than 2.5.

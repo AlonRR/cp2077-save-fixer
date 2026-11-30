@@ -233,13 +233,17 @@ def node_table_bytes(ns):
     return bytes(out)
 
 
+GAME_CHUNK = 0x40000  # decompressed size of each chunk but the last, in every real 2.x save read
+
+
 def rebuild(raw, index, new_blob):
     """The save with node `index`'s bytes replaced: data recompressed, later nodes moved, enclosing nodes resized."""
     import lz4.block
 
     table = chunk_table(raw)
     first = table[0][0]
-    chunk = table[0][2]
+    # every chunk but the last is full size; a save of one chunk does not show that size, so take the game's 0x40000
+    chunk = table[0][2] if len(table) > 1 else max(table[0][2], GAME_CHUNK)
     base, data = decompress(raw)
     ns = [dict(n) for n in nodes(raw)]
     t = ns[index]
@@ -267,7 +271,9 @@ def rebuild(raw, index, new_blob):
     if fz + 8 + 12 * len(new_table) > first:
         raise ValueError("chunk table does not fit before the first chunk")
     head[fz + 4 : fz + 8] = struct.pack("<I", len(new_table))
-    head[fz + 8 : first] = b"\x00" * (first - fz - 8)
+    # the bytes after the table stay as the game wrote them (some saves hold stale bytes there); rows of a longer old
+    # table that the new one no longer has are cleared
+    head[fz + 8 + 12 * len(new_table) : fz + 8 + 12 * len(table)] = b"\x00" * (12 * max(0, len(table) - len(new_table)))
     for k, row in enumerate(new_table):
         head[fz + 8 + 12 * k : fz + 20 + 12 * k] = struct.pack("<III", *row)
     tpos = first + len(body)

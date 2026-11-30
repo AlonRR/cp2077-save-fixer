@@ -88,7 +88,7 @@ def guided(ask=input):
     code = 0
     if not reply:
         print("Nothing fixed; nothing written.")
-    elif reply.isdigit() and 1 <= int(reply) <= len(broken):
+    elif reply.isascii() and reply.isdecimal() and 1 <= int(reply) <= len(broken):
         code = fix(str(broken[int(reply) - 1].folder))
     else:
         print(f"{reply!r} is not one of the numbers; nothing written.")
@@ -100,6 +100,10 @@ def guided(ask=input):
 def main(argv=None, ask=input):
     if argv is None:
         argv = sys.argv[1:]
+    # a save name the console's code page cannot print must not fail the run (after a save was written)
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
     if not argv:
         return guided(ask)
     ap = argparse.ArgumentParser(

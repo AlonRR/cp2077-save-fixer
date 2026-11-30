@@ -1,5 +1,8 @@
 """The command line a player uses: check (read only) and fix (to a new folder), with plain messages and exit codes."""
 
+import io
+import sys
+
 import synth
 
 from cp2077_save_fixer import cli
@@ -97,6 +100,26 @@ def test_with_no_arguments_an_empty_answer_fixes_nothing(tmp_path, capsys, monke
     assert cli.main([], ask=answers("", "")) == 0
     assert "nothing written" in capsys.readouterr().out
     assert [p.name for p in tmp_path.iterdir()] == ["QuickSave-1"]
+
+
+def test_with_no_arguments_a_digit_that_is_not_a_number_fixes_nothing(tmp_path, capsys, monkeypatch):
+    # adversarial run 30 Nov 2026: "²" passed str.isdigit() and int() raised
+    monkeypatch.setattr(cli.fixer, "is_game_running", lambda: False)
+    monkeypatch.setattr(cli.fixer, "default_saves_folder", lambda: tmp_path)
+    broken(tmp_path / "QuickSave-1")
+    assert cli.main([], ask=answers("²", "")) == 2
+    assert "nothing written" in capsys.readouterr().out
+    assert [p.name for p in tmp_path.iterdir()] == ["QuickSave-1"]
+
+
+def test_a_save_name_the_console_cannot_print_does_not_fail_after_writing(tmp_path, monkeypatch):
+    # adversarial run 30 Nov 2026: a Hebrew folder name on a cp1252 pipe raised UnicodeEncodeError after the save was written
+    monkeypatch.setattr(cli.fixer, "is_game_running", lambda: False)
+    out = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+    monkeypatch.setattr(sys, "stdout", out)
+    broken(tmp_path / "שמירה")
+    assert cli.main(["fix", str(tmp_path / "שמירה"), "--to", str(tmp_path / "ManualSave-0")]) == 0
+    assert (tmp_path / "ManualSave-0" / "sav.dat").is_file()
 
 
 def test_with_no_arguments_and_no_broken_save_it_says_so_and_waits_to_close(tmp_path, capsys, monkeypatch):

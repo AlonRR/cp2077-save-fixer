@@ -29,6 +29,7 @@ TPP_TORSO = ("body_color", "body_color_censored")
 FPP_TORSO = ("fpp_body_color", "fpp_body_color_censored")
 TPP_HASHES = {"body_color": 0xC09462753272511B, "body_color_censored": 0x54FF86AE95EC2795}
 FPP_HASHES = {"fpp_body_color": 0xCF10E7EA3B92F2B8, "fpp_body_color_censored": 0xFA87785195E2E894}
+FPP_FLAGS = {"fpp_body_color": "0100000001000000", "fpp_body_color_censored": "0100000000000000"}
 EXTRA = re.compile(r"body_(tattoo|scars)_\d+")  # kept as they are; tattoo 06 and scars 02 seen
 UNDERPANTS = ("female_001", "underpants")
 GAME_EXE = "Cyberpunk2077.exe"
@@ -82,7 +83,15 @@ def diagnose(blob):
     if len(body) != 1 or not body[0][1].startswith("t0_000_pwa_base__") or body[0][0] != TPP_HASHES["body_color"]:
         raise Refused("TPP_Body does not hold exactly one known third-person torso (t0_000_pwa_base__<tone> | body_color)")
     tone = body[0][1][len("t0_000_pwa_base__") :]
+    if not tone:
+        raise Refused("TPP_Body's torso has no skin tone in its name")
+    censored = [e for e in tpp["entries"] if e[2] == "body_color_censored"]
+    if len(censored) != 1 or censored[0][1] != body[0][1]:
+        raise Refused(f"TPP_Body's two torso entries are not one pair in one skin tone ({tone})")
     opts = [e[2] for e in fpp["entries"]]
+    twice = sorted({o for o in opts if opts.count(o) > 1})
+    if twice:
+        raise Refused(f"FPP_Body holds an option twice: {', '.join(twice)}")
     unknown = [o for o in opts if o not in TPP_TORSO + FPP_TORSO and not EXTRA.fullmatch(o) and o != "underpants"]
     if unknown:
         raise Refused(f"FPP_Body holds options this tool has not seen: {', '.join(unknown)}")
@@ -96,6 +105,12 @@ def diagnose(blob):
     if has_fpp:
         if opts[:2] != list(FPP_TORSO):
             raise Refused("FPP_Body holds only part of the first-person torso pair, or not at its start")
+        for e in fpp["entries"][:2]:
+            if (e[0], e[1], e[3]) != (FPP_HASHES[e[2]], "t0_000_pwa_fpp__" + tone, FPP_FLAGS[e[2]]):
+                raise Refused(
+                    f"FPP_Body's {e[2]} entry is not the game's first-person torso in TPP_Body's skin tone "
+                    f"({e[1]}, hash {e[0]:016x}); this tool does not know that shape"
+                )
         return Diagnosis("healthy", tone, opts, "has its first-person torso; nothing to fix")
     if has_tpp:
         if opts[:2] != list(TPP_TORSO):
@@ -183,14 +198,14 @@ def read_save(raw):
             raise Refused("the node table does not follow the last chunk")
         base, data = sr.decompress(raw)
         nodes = sr.nodes(raw)
+        if sr.node_table_bytes(nodes) != raw[end : len(raw) - 8]:
+            raise Refused("the node table does not re-create byte for byte")
     except Refused:
         raise
     except Exception as e:  # noqa: BLE001 - any parse failure on a stranger's file is a refusal, not a crash
         raise Refused(f"sav.dat does not parse as a game 2.5 save ({type(e).__name__}: {e})") from None
     if len(data) != sum(t[2] for t in table):
         raise Refused("the decompressed data has the wrong length")
-    if sr.node_table_bytes(nodes) != raw[end : len(raw) - 8]:
-        raise Refused("the node table does not re-create byte for byte")
     for n in nodes:
         if n["offset"] < base or n["offset"] - base + n["size"] > len(data) or n["size"] < 0:
             raise Refused(f"node {n['name']} lies outside the data")
@@ -242,7 +257,10 @@ def verify_rebuilt(raw, new, fixed):
     """Re-read a rebuilt sav.dat from scratch and check it against the original."""
     old = read_save(raw)
     s = read_save(new)
-    if s.raw[:FZLC_AT] != raw[:FZLC_AT]:
+    rows = max(len(sr.chunk_table(raw)), len(sr.chunk_table(new)))
+    first = sr.chunk_table(raw)[0][0]
+    after = FZLC_AT + 8 + 12 * rows
+    if s.raw[: FZLC_AT + 4] != raw[: FZLC_AT + 4] or s.raw[after:first] != raw[after:first]:
         raise Refused("the written save's header changed")
     verify_data(old, s.nodes, s.data, fixed)
     if s.cc_blob != fixed:
@@ -276,6 +294,8 @@ def _metadata(folder):
         meta = doc["Data"]["metadata"]
     except (OSError, ValueError, KeyError, TypeError) as e:
         raise Refused(f"{files[0].name} does not read as save metadata ({e})") from None
+    if not isinstance(meta, dict):
+        raise Refused(f"{files[0].name} does not read as save metadata (its metadata is not an object)")
     return files[0], doc, meta
 
 
@@ -306,14 +326,18 @@ def _load(folder):
     sav = folder / "sav.dat"
     if not sav.is_file():
         raise Refused(f"{folder.name} has no sav.dat")
+    sub = sorted(p.name for p in folder.iterdir() if p.is_dir())
+    if sub:
+        raise Refused(f"{folder.name} holds a folder ({', '.join(sub)}); the game writes only files there")
     raw = sav.read_bytes()
     mf, doc, meta = _metadata(folder)
-    if meta.get("saveVersion") not in SAVE_VERSIONS:
-        raise Refused(f"the metadata's save version {meta.get('saveVersion')} is not one this tool knows")
+    version = meta.get("saveVersion")
+    if not isinstance(version, int) or version not in SAVE_VERSIONS:
+        raise Refused(f"the metadata's save version {version!r} is not one this tool knows")
     if meta.get("bodyGender") != "Female":
         raise Refused(f"the metadata says V's body is {meta.get('bodyGender')!r}: only female saves are known (not male)")
     if meta.get("fileSize") != len(raw):
-        raise Refused(f"the metadata's fileSize ({meta.get('fileSize')}) does not match sav.dat ({len(raw)} bytes)")
+        raise Refused(f"the metadata's fileSize ({meta.get('fileSize')!r}) does not match sav.dat ({len(raw)} bytes)")
     return raw, mf, doc, read_save(raw)
 
 
@@ -348,6 +372,13 @@ def fix_folder(src, dst=None, game_running=None):
     dst = Path(dst) if dst else next_manual_save(src.parent)
     if dst.exists():
         raise Refused(f"{dst} exists; choose a new folder")
+    if not dst.parent.is_dir():
+        raise Refused(f"the folder {dst.parent} does not exist")
+    if src.resolve() in dst.resolve().parents:
+        raise Refused(f"{dst} is inside the save being fixed; choose a folder outside it")
+    stage = dst.with_name(f".{dst.name}.partial")
+    if stage.exists() or stage.is_symlink():
+        raise Refused(f"{stage} is left from an earlier run that stopped; delete it, then run this again")
     try:
         new = sr.rebuild(raw, save.cc_index, fixed)
         verify_rebuilt(raw, new, fixed)
@@ -355,14 +386,11 @@ def fix_folder(src, dst=None, game_running=None):
         raise
     except Exception as e:  # noqa: BLE001
         raise Refused(f"rebuilding the save failed ({type(e).__name__}: {e})") from None
-    stage = dst.with_name(f".{dst.name}.partial")
-    if stage.exists():
-        shutil.rmtree(stage)
     try:
         stage.mkdir()
         for f in src.iterdir():
             if f.is_file() and f.name != "sav.dat" and f != mf:
-                shutil.copy2(f, stage / f.name)
+                shutil.copyfile(f, stage / f.name)  # contents only: a read-only bit copied along would block the cleanup
         (stage / "sav.dat").write_bytes(new)
         doc["Data"]["metadata"]["name"] = dst.name
         doc["Data"]["metadata"]["fileSize"] = len(new)
