@@ -162,3 +162,26 @@ def test_a_report_of_a_save_refused_as_a_whole_says_why_on_the_verdict_line(tmp_
     got = lines(report.make(f))
     assert got["Tool says"].startswith("refused:") and "fileSize" in got["Tool says"]
     assert "First-person torso" not in got
+
+
+def with_systems(path, blob, **meta):
+    raw = synth.make_save(
+        [b"a" * 40, synth.female_cc(("underpants",)), blob],
+        names=["inventory", save_reader.CC_NODE, "ScriptableSystemsContainer"],
+    )
+    return folder_with(path, raw, **meta)
+
+
+def test_the_report_lists_the_namespaces_of_mod_classes_in_the_scriptable_systems(tmp_path):
+    blob = b"\x00gameScriptable\x00ModAlpha.Outfits.Wardrobe\x00ModAlpha.Other\x00ModBeta.Thing\x00Plain\x00"
+    got = lines(report.make(with_systems(tmp_path / "QuickSave-1", blob, isModded=True)))
+    assert got["Mod classes"] == "ModAlpha, ModBeta"
+
+
+def test_the_report_says_none_when_the_scriptable_systems_hold_no_dotted_class_names(tmp_path):
+    got = lines(report.make(with_systems(tmp_path / "QuickSave-1", b"\x00gameScriptable\x00Plain\x00 version 2.5.1 \x00")))
+    assert got["Mod classes"] == "none"
+
+
+def test_the_report_says_when_the_save_has_no_scriptable_systems_node(tmp_path):
+    assert lines(report.make(broken_save(tmp_path / "QuickSave-1")))["Mod classes"] == "no ScriptableSystemsContainer node"

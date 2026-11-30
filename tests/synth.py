@@ -98,12 +98,24 @@ def make_save(nodes_data, names=None, chunk=64, save_version=277, game_version=2
     return head + body + sr.node_table_bytes(ns) + struct.pack("<I", tpos) + b"ENOD"
 
 
-def save_with_cc(blob, **kw):
-    return make_save([b"a" * 90, blob, b"c" * 130], names=["inventory", sr.CC_NODE, "quests"], **kw)
+def modding_node(flag=0, index=3):
+    """The ModdingSystem node as the game writes it: the node's own index as a u32, then one flag byte (1 = modded)."""
+    return struct.pack("<I", index) + bytes([flag])
 
 
-def write_folder(path, raw, gender="Female", save_version=277, extra_files=True):
-    """A save folder as the game writes it: sav.dat, metadata.9.json (name, fileSize, ...), screenshot.png."""
+def save_with_cc(blob, modding=None, **kw):
+    """A save with inventory, the customization node `blob`, quests, and, when `modding` is a flag byte (0 or 1) or the
+    node's whole bytes, a ModdingSystem node last (node 3)."""
+    nodes, names = [b"a" * 90, blob, b"c" * 130], ["inventory", sr.CC_NODE, "quests"]
+    if modding is not None:
+        nodes.append(modding_node(modding) if isinstance(modding, int) else modding)
+        names.append("ModdingSystem")
+    return make_save(nodes, names=names, **kw)
+
+
+def write_folder(path, raw, gender="Female", save_version=277, extra_files=True, is_modded=False):
+    """A save folder as the game writes it: sav.dat, metadata.9.json (name, fileSize, ...), screenshot.png.
+    `is_modded` is the metadata's isModded: False as an untagged save has it; None leaves the key out."""
     path.mkdir(parents=True)
     (path / "sav.dat").write_bytes(raw)
     meta = {
@@ -117,6 +129,8 @@ def write_folder(path, raw, gender="Female", save_version=277, extra_files=True)
             }
         }
     }
+    if is_modded is not None:
+        meta["Data"]["metadata"]["isModded"] = is_modded
     (path / "metadata.9.json").write_text(json.dumps(meta), encoding="utf-8")
     if extra_files:
         (path / "screenshot.png").write_bytes(b"png")

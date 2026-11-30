@@ -4,8 +4,10 @@ A new fault is a new module here declaring a `Fault`, and one line in this list:
 """
 
 from cp2077_save_fixer.faults.base import Fault
+from cp2077_save_fixer.faults.modded_tag import MODDED_TAG
 from cp2077_save_fixer.faults.torso import TORSO
 
 FAULTS: list[Fault] = [
     TORSO,
+    MODDED_TAG,
 ]

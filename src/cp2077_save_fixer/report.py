@@ -1,9 +1,9 @@
 """A save report: a short, plain block a player pastes into a GitHub issue or the Nexus Bugs tab. Read only.
 
-It holds what the tool decided, the game version, the version V was created on, the body, the save's modded tag, the
-option names of the two torso groups, and any node names the tool has not seen. It leaves out play time, location,
-the playthrough id, quests and items. It is made even for a save the tool refuses or cannot read, and says where
-reading stopped.
+It holds what the tool decided for each fault, the game version, the version V was created on, the body, the save's modded
+tag, the namespaces of mod classes in ScriptableSystemsContainer, the option names of the two torso groups, and any node
+names the tool has not seen. It leaves out play time, location, the playthrough id, quests and items. It is made even for
+a save the tool refuses or cannot read, and says where reading stopped.
 """
 
 import json
@@ -58,6 +58,20 @@ def _modded(meta):
     return {True: "yes", False: "no"}.get(v, "not in the metadata")
 
 
+SYSTEMS_NODE = "ScriptableSystemsContainer"
+DOTTED_CLASS = re.compile(rb"(?<![A-Za-z0-9_.])([A-Za-z_][A-Za-z0-9_]*)\.[A-Za-z_][A-Za-z0-9_]*")
+
+
+def mod_namespaces(nodes):
+    """The first parts of the dotted class names (`Namespace.Class`) in ScriptableSystemsContainer, sorted, or None when the
+    save has no such node. On 83 saves read here, game 2.31 and 2.5, this list was empty exactly on the unmodded ones
+    (docs/research/save-format-2026-11-30/local-saves.md, Q2); it is a hint at which mods ran, not a proof."""
+    blobs = [d for p, d in nodes.items() if p.split("/")[-1].split("#")[0] == SYSTEMS_NODE]
+    if not blobs:
+        return None
+    return sorted({m.group(1).decode("ascii") for d in blobs for m in DOTTED_CLASS.finditer(d)})
+
+
 def _save_lines(folder):
     """The node and torso lines, as far as sav.dat reads."""
     try:
@@ -80,6 +94,8 @@ def _save_lines(folder):
             out.append(_line("Read stopped", f"the customization node does not parse ({type(e).__name__})"))
     unknown = sorted({re.sub(r"#\d+", "", p) for p in nodes} - NODE_NAMES)
     out.append(_line("Nodes", f"{len(nodes)} read"))
+    spaces = mod_namespaces(nodes)
+    out.append(_line("Mod classes", f"no {SYSTEMS_NODE} node" if spaces is None else ", ".join(spaces) or "none"))
     if unknown:
         out.append(_line("Unknown nodes", ", ".join(unknown)))
         out.append("  (Node names the tool has not seen; they may show which mods you ran.)")

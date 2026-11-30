@@ -1,12 +1,14 @@
 """The fault registry: every listed fault meets one contract, and a fault declared only here works end to end, so the
 generic code (check, fix, the verification of the written save) really names no fault."""
 
+import copy
 import json
 
 import pytest
 import synth
 
 from cp2077_save_fixer import cli, fixer
+from cp2077_save_fixer import save_reader as sr
 from cp2077_save_fixer.faults import FAULTS
 from cp2077_save_fixer.faults.base import BROKEN, HEALTHY, NOT_APPLICABLE, REFUSED, Edit, Fault, Verdict
 from cp2077_save_fixer.faults.torso import TORSO
@@ -249,3 +251,50 @@ def test_the_metadata_of_a_written_save_is_checked_against_the_original(tamper):
     tamper(new)
     with pytest.raises(fixer.Refused):
         fixer.verify_metadata(old, new, {"flag": True}, "ManualSave-0", 11)
+
+
+def test_a_changed_byte_outside_every_node_is_caught(tmp_path):
+    # data that no node covers is still compared, as a whole
+    a, c = b"a" * 90, b"c" * 130
+    raw = synth.make_save(
+        [a, b"GAPGAPGAP", synth.female_cc(("underpants",)), c], names=["inventory", "gap", sr.CC_NODE, "quests"]
+    )
+    ns = [dict(n) for n in sr.nodes(raw)]
+    tpos = len(raw) - 8 - len(sr.node_table_bytes(ns))
+    keep = [n for n in ns if n["name"] != "gap"]
+    for k, n in enumerate(keep):
+        n["id"], n["next"] = k, k + 1 if k + 1 < len(keep) else -1
+    raw = raw[:tpos] + sr.node_table_bytes(keep) + raw[-8:]
+    old = fixer.parse_container(raw)
+    cc = locate_cc(old)
+    edits = {cc: TORSO.fix(old, {"bodyGender": "Female"}, TORSO.diagnose(old, {"bodyGender": "Female"})).nodes[cc]}
+    new = fixer._rebuild(raw, edits)
+    fixer.verify_rebuilt(raw, new, edits)
+    s2 = fixer.parse_container(new)
+    bad = bytearray(s2.data)
+    bad[90 + 3] ^= 0xFF  # inside the gap
+    with pytest.raises(fixer.Refused, match="only the edited nodes"):
+        fixer.verify_data(old, s2.nodes, bytes(bad), edits)
+
+
+def locate_cc(save):
+    return next(n["id"] for n in save.nodes if n["name"] == sr.CC_NODE)
+
+
+@pytest.mark.parametrize("what", ["a key in the metadata", "a key beside the metadata"])
+def test_the_metadata_file_as_written_is_checked_after_writing_it(tmp_path, monkeypatch, what):
+    real = json.dump
+
+    def tampered(doc, fh, **kw):
+        doc = copy.deepcopy(doc)
+        if what == "a key in the metadata":
+            doc["Data"]["metadata"]["playTime"] = 12345
+        else:
+            doc["Extra"] = 1
+        real(doc, fh, **kw)
+
+    monkeypatch.setattr(fixer.json, "dump", tampered)
+    src = both(tmp_path)
+    with pytest.raises(fixer.Refused, match="metadata"):
+        fixer.fix_folder(src, game_running=lambda: False, faults=[TORSO])
+    assert [p.name for p in tmp_path.iterdir()] == ["QuickSave-1"]
