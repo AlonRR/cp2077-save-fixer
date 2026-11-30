@@ -10,6 +10,9 @@ The tool is a save fixer, and the invisible torso is its first fault, not its na
 was renamed from "Invisible Torso Save Fixer" the same day. Its description, image and file were replaced with this
 framing; the first file is archived and the first image hidden.
 
+The torso bullet names both reported routes to the fault and links the other author's fix, which came first (D20 (a),
+D21 (a), 30 Nov 2026). The release readme says the same from the next release on; the v0.1.0 zip keeps its old text.
+
 The file is the v0.1.0 release zip, built from tag `v0.1.0` (commit 2ec229c), and the same zip is on the GitHub release:
 https://github.com/AlonRR/cp2077-save-fixer/releases/tag/v0.1.0
 
@@ -22,7 +25,7 @@ link and the build steps. The install steps follow the packaging chosen (D1 (a),
 **Name:** Cyberpunk 2077 Save Fixer
 
 **Summary (one line):** Repairs saves that mods left broken, as a new save; the original is never touched. Fixes today:
-V's invisible first-person torso after a body-replacer mod was removed. Save still broken? Please send it to us.
+V's invisible first-person torso. Save still broken? Please send it to us.
 
 **Description:**
 
@@ -32,9 +35,13 @@ fixed copy as a new manual save. Your original save is never changed, and any sa
 with the reason, so it never guesses on your save.
 
 **Faults it fixes today:**
-- **V's torso invisible in first person** after a body-replacer mod was removed. The save's character-customization data
-  has lost V's first-person torso entries; a mirror, a new skin tone or removing scars and tattoos does not bring them
-  back. The fix puts the two entries back in V's own skin tone. For game version 2.5 saves of a female V.
+- **V's torso invisible in first person.** The save's character-customization data has lost V's first-person torso
+  entries; a mirror, a new skin tone or removing scars and tattoos does not bring them back. The fix puts the two
+  entries back in V's own skin tone. For game version 2.5 saves of a female V. It was seen here after a body-replacer
+  mod was removed, on a V created on 2.5. Another author reports the same fault on characters created before 2.5, with
+  or without mods, and fixed it first: 2.5 Invisible Torso Save Fix and Notes for Body Modders
+  (https://www.nexusmods.com/cyberpunk2077/mods/36271). A save of that kind is fixed here only if its broken shape is
+  one this tool has seen; otherwise it is refused, and please send it.
 
 More faults are added as players send the saves that show them.
 

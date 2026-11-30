@@ -4,7 +4,9 @@ Cyberpunk 2077 save fixer
 Repairs saves that mods left broken: a mod is removed, but the save still carries what it changed.
 It never changes a save: a fix is written as a new ManualSave beside it.
 
-The fault it fixes today: V's torso invisible in first person after a body-replacer mod was removed.
+The fault it fixes today: V's torso invisible in first person. It was seen after a body-replacer mod was
+removed; another author reports it on characters created before game 2.5, and fixed it first:
+https://www.nexusmods.com/cyberpunk2077/mods/36271
 More faults are added as players send the saves that show them (see "Send us your broken saves").
 
 Use

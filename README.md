@@ -5,9 +5,13 @@ reads a save, says whether it holds a fault it knows, and writes a fixed copy as
 changed. It refuses, with the reason, any save it does not fully recognise.
 
 **The faults it fixes today:**
-- **V's torso invisible in first person** after a body-replacer mod was removed: the save's character-customization data
-  lacks V's first-person torso entries (or holds the third-person torso in their place). The fix puts the two first-person
-  torso entries back in V's skin tone.
+- **V's torso invisible in first person**: the save's character-customization data lacks V's first-person torso entries
+  (or holds the third-person torso in their place). The fix puts the two first-person torso entries back in V's skin
+  tone. It was seen here after a body-replacer mod was removed, on a V created on game 2.5. Another author reports the
+  same fault on characters created before 2.5, with or without mods, and fixed it first:
+  [2.5 Invisible Torso Save Fix and Notes for Body Modders](https://www.nexusmods.com/cyberpunk2077/mods/36271). A save
+  of that kind is fixed here only if its broken shape is one this tool has seen; otherwise it is refused, and please
+  send it.
 
 More faults are added as players send the saves that show them (below).
 
