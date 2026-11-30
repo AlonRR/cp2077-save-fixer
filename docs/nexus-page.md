@@ -26,7 +26,8 @@ https://github.com/AlonRR/cp2077-save-fixer/releases/tag/v0.1.0
 (0 of 66 engines). The file stays unavailable until Nexus support reviews it; the request goes by email with the source
 link and the build steps. Sent 30 Nov 2026 (T14); Nexus support's automatic reply opened ticket 283317. It asks that
 the request come from the account's email and name the username (it names DaOcelot); a reply to that email adds to
-the ticket. The install steps follow the packaging chosen (D1 (a), 29 Nov 2026: a one-file exe).
+the ticket. The first came from another address, so the request was sent again from the account's own address the
+same day, naming ticket 283317 (T32). The install steps follow the packaging chosen (D1 (a), 29 Nov 2026: a one-file exe).
 
 ---
 
