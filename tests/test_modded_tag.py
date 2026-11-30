@@ -39,8 +39,9 @@ def flag_of(save):
 
 
 def test_the_modded_tag_is_in_the_registry_after_the_torso():
-    assert [f.name for f in FAULTS] == ["torso", "modded_tag"]
-    assert FAULTS[1] is MODDED_TAG and FAULTS[0] is TORSO
+    names = [f.name for f in FAULTS]  # a list may grow; these two stay in this order
+    assert names.index("torso") < names.index("modded_tag")
+    assert TORSO in FAULTS and MODDED_TAG in FAULTS
     assert MODDED_TAG.meta_keys == ("isModded",)
 
 
@@ -133,11 +134,11 @@ def test_a_metadata_without_isModded_is_refused(tmp_path):
 
 
 def test_the_torso_and_the_tag_are_fixed_into_one_save(tmp_path):
-    src = folder(tmp_path, cc=BROKEN_CC, flag=1, tag=True)
-    r = fixer.check_folder(src)
+    src, both = folder(tmp_path, cc=BROKEN_CC, flag=1, tag=True), [TORSO, MODDED_TAG]
+    r = fixer.check_folder(src, faults=both)
     assert r.state == BROKEN and [v.state for v in r.verdicts] == [BROKEN, BROKEN]
-    done, new, meta = fixed_save(src, tmp_path / "Out")
-    assert fixer.check_folder(tmp_path / "Out").state == HEALTHY
+    done, new, meta = fixed_save(src, tmp_path / "Out", faults=both)
+    assert fixer.check_folder(tmp_path / "Out", faults=both).state == HEALTHY
     assert meta["isModded"] is False and flag_of(new) == synth.modding_node(0)
     assert [t for t, _ in done.rows] == ["first-person torso", "modded tag"]
     assert done.after_fix == ["the torso back", "the modded icon gone"]
@@ -145,9 +146,9 @@ def test_the_torso_and_the_tag_are_fixed_into_one_save(tmp_path):
 
 def test_a_save_the_torso_fault_refuses_can_still_have_its_tag_cleared_and_keeps_its_torso_bytes(tmp_path):
     src = synth.write_folder(tmp_path / "Male", synth.save_with_cc(synth.male_cc(), modding=1), gender="Male", is_modded=True)
-    r = fixer.check_folder(src)
+    r = fixer.check_folder(src, faults=[TORSO, MODDED_TAG])
     assert r.state == BROKEN and [v.state for v in r.verdicts] == [REFUSED, BROKEN]
-    _, new, meta = fixed_save(src, tmp_path / "Out")
+    _, new, meta = fixed_save(src, tmp_path / "Out", faults=[TORSO, MODDED_TAG])
     old = fixer.parse_container((src / "sav.dat").read_bytes())
     cc = next(n["id"] for n in old.nodes if n["name"] == sr.CC_NODE)
     assert new.node_blob(cc) == old.node_blob(cc)
@@ -181,4 +182,6 @@ def test_a_tag_in_a_save_only_the_tag_fault_can_fix_is_fixed_from_the_command_li
 def test_the_guided_run_introduces_both_faults(tmp_path, capsys, monkeypatch):
     monkeypatch.setattr(fixer, "default_saves_folder", lambda: tmp_path / "none")
     cli.main([], ask=lambda prompt="": "")
-    assert "(today: V's invisible first-person torso and the modded tag)" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert f"(today: {cli._blurbs()})" in out
+    assert "V's invisible first-person torso" in out and "the modded tag" in out
