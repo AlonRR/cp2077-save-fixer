@@ -76,6 +76,8 @@ of its own, and its page says a save made during one of them crashes on load wit
 3. Quit. Remove Nova City 2 exactly, with no Uninstall file. Start the game and try to load N2; note what happens (the
    page says it crashes). If it loads, save **N3**.
 4. Quit. Install the "Nova City Uninstall" file alone. Load N2; note the weather. If it loads, save **N4**.
+   Not run for now: the port session found no such file among the mod's 22 files on 1 Dec 2026. The page's text also
+   describes a version 2.5 with a RED4ext plugin while its main file is 2.3.2, so the text may run ahead of the files.
 5. Remove the Uninstall file too. Nova City 2 stays out of every tier.
 
 Read: N1 against N1b (noise), N1 against N2 (where its state goes; WeatherWorldState first), and N2 against N4 (what
