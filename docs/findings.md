@@ -153,7 +153,10 @@ at most. A first pattern without the boundary rules matched a chance "t.T" in 18
 not tag it again on its next save without mods. Both are to be checked before a release carries this fault. For the first,
 two cleared copies were written into the game's saves folder on 1 Dec 2026 (A45): ManualSave-48 (female, from
 ManualSave-47) and ManualSave-49 (male, from AutoSave-4); each differs from its original in the `ModdingSystem` node and in
-`isModded`, `name` and `fileSize` only. The port session loads them in its unattended run (T46).
+`isModded`, `name` and `fileSize` only. The port session loaded both with its mods on and saved once from each (T46,
+1 Dec 2026): both loaded, and both new saves are tagged again (`isModded` true, flag 1), as NMST reports for 2.5 and as the
+fix's output warns. Still open: whether the load menu shows the cleared copies without the icon (T47, the user's), and a
+save made from a cleared copy with no mods installed.
 
 ## Not known yet
 

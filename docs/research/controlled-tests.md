@@ -61,3 +61,32 @@ update, January 2025, targets patch 2.12a, so it is untested on 2.5.
 
 Read: W1 against W1b, W1 against W2, and W2 against W3 if it exists. If W2 does not load, it is the broken save
 itself, and the node that differs between W1 and W2 is the first thing to look at.
+
+## Results (run 1 Dec 2026 by the port session, read here the same day)
+
+All saves were quick saves made by script. Two runs in which V died are kept apart by the port session and not used:
+the game writes no save while V is dead, though the save call raises no error. Read with `node_diff` and a script over
+`node_bytes`; "noise" is the set of nodes differing between the control pair.
+
+**Test 1 (Equipment-EX), from AutoSave-4, a male V.** The outfit took one item, `Items.Glasses_01_basic_03` (V owned
+none of the others asked for); saving and loading the outfit both returned true.
+- E1 and E1b: 1,217 nodes, 26 differing (noise). E2: 1,219 nodes, the two new ones `itemData` entries; E3: the same
+  1,219 node paths as E2.
+- The glasses' TweakDBID (8 bytes as `locate` builds them): once in E1 and E1b (ContainerManager); 21 times in E2, new in
+  `inventory` (8), three `itemData` entries (5), ScriptableSystemsContainer (6) and WardrobeSystem (1); 19 in E3, where
+  ScriptableSystemsContainer holds 4. The outfit's name was found neither as text nor as a CName.
+- The report's "Mod classes" line: E1 and E2 list `EquipmentEx` and `NegotiableAffection`; E3 lists neither, and every
+  other namespace is unchanged. So the line shows which script mods ran on the last save.
+- The game's equipment areas and slots read the same in E2 and E3. No third-person view was taken.
+- **No fault seen:** E3 loads and keeps the item in the game's own nodes; what the mod held goes with its classes.
+
+**Test 2 (Enhanced Weather V6.1), from ManualSave-47, a female V** (AutoSave-4's street killed V in 2 of 4 loads).
+- The clock was moved on in 30-minute steps; after 300 game minutes the state was `q306_rainy_night`, an epilogue
+  weather of the base game that the mod brings into the open-world cycle. W2 was saved there.
+- W1, W1b, W2, W3: 407 nodes each, the same paths. Outside the 24 noise nodes, W2 differs from W1 only in the clock,
+  journal, community, item-counter and quest-fact nodes (9 in all).
+- WeatherWorldState (143 bytes in all four) names `RuntimeSystemWeather` as its source in all four; no state name is
+  stored as text. Which of its fields holds the state is not decoded.
+- With the mod removed, W2 loaded, the game reported `q306_rainy_night` again after 15 s, and W3 was saved.
+- **The wiki's broken save did not reproduce** with this mod on 2.5: a state the base game defines is no fault once
+  the mod is gone. A mod adding a state of its own (Nova City 2) was not tested.
