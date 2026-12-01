@@ -62,6 +62,26 @@ update, January 2025, targets patch 2.12a, so it is untested on 2.5.
 Read: W1 against W1b, W1 against W2, and W2 against W3 if it exists. If W2 does not load, it is the broken save
 itself, and the node that differs between W1 and W2 is the first thing to look at.
 
+## Test 3: Nova City 2 (none installed)
+
+Decided 1 Dec 2026 (D48, "run it"), after Test 2 found no fault: Enhanced Weather only reached a weather the base game
+defines. Nova City 2 (Nexus 12490, version 2.3.2 on the API that day) replaces the game's weather with over 50 states
+of its own, and its page says a save made during one of them crashes on load without the mod; its own remedy is a
+"Nova City Uninstall" file installed in its place, which loads such a save as sunny. Requirements: RED4ext and redscript
+(Mod Settings only to change its settings). It is not compatible with other weather or lighting mods.
+
+1. The port session installs Nova City 2's main file. Load ManualSave-47. Save **N1**, then at once **N1b**.
+2. Move the clock on as in Test 2 until the current weather state is one of Nova City's own (not among the base
+   game's states), within the same cap. Save **N2**.
+3. Quit. Remove Nova City 2 exactly, with no Uninstall file. Start the game and try to load N2; note what happens (the
+   page says it crashes). If it loads, save **N3**.
+4. Quit. Install the "Nova City Uninstall" file alone. Load N2; note the weather. If it loads, save **N4**.
+5. Remove the Uninstall file too. Nova City 2 stays out of every tier.
+
+Read: N1 against N1b (noise), N1 against N2 (where its state goes; WeatherWorldState first), and N2 against N4 (what
+the author's remedy changes when the game writes the save again). If N2 crashes in step 3, it is a broken save that a
+fix to the file may repair: a candidate fault for the registry.
+
 ## Results (run 1 Dec 2026 by the port session, read here the same day)
 
 All saves were quick saves made by script. Two runs in which V died are kept apart by the port session and not used:
