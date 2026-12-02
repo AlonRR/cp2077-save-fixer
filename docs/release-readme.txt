@@ -49,8 +49,9 @@ without mods. So is a save that still crashes after the weather fix.
 
 What it fixes
 -------------
-The invisible torso, in game version 2.5 saves of a female V whose first-person body group lacks the torso, and
-the modded tag and a weather the base game does not have, in game version 2.5 saves. It refuses, saying why, everything else: for the torso, male V (a healthy
+The invisible torso, in game version 2.5 saves of a female V whose first-person body group lacks the torso (game 2.31
+saves are refused for this fault only: it was never seen on one), and the modded tag and a weather the base game does
+not have, in game version 2.5 and 2.31 saves. It refuses, saying why, everything else: for the torso, male V (a healthy
 male save looks like a broken female one, so a fix would damage it) and torso data that differs from what it has seen;
 for any fault, other game versions, saves whose layout differs from what it has seen, and running while the game is
 running.

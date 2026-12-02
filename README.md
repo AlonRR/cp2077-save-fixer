@@ -56,22 +56,25 @@ tool with a test, and the next release fixes saves like it.
 **The torso fault** is fixed only in the three broken shapes seen, each of which has loaded in game with the torso back after
 the fix:
 
-- game version 2.5 saves (save version 277);
+- game version 2.5 saves (save version 277); 2.31 saves (save version 269) are refused for this fault only, since it was
+  never seen on one;
 - a **female** V whose first-person body group lacks the torso, holding only underpants, body scars and underpants, or a copy of
   the third-person body.
 
-**The modded tag** is cleared in any 2.5 save it can read whose `isModded` is true or false and whose `ModdingSystem` node is
+**The modded tag** is cleared in any 2.5 or 2.31 save it can read (a 2.31 save whose flag is 1 while `isModded` is false counts
+as tagged) whose `isModded` is true or false and whose `ModdingSystem` node is
 5 bytes with a flag of 0 or 1. It was checked on this tool's own saves, and the cleared save has not been loaded in game yet
 (`docs/findings.md`, "The modded tag").
 
-**The weather** is fixed in any 2.5 save it can read whose weather node parses and holds a state number of 15 or more. It
+**The weather** is fixed in any 2.5 or 2.31 save it can read whose weather node parses and holds a state number of 15 or
+more (a 2.31 save is judged by the 2.5 list, since 2.5 is the game that loads it today). It
 loaded in game with the number set to 0 (one save, from Nova City 2), and a save still crashing after this fix is wanted
 (below). A save with no weather node, more than one, or one this tool cannot read is refused for this fault only
 (`docs/findings.md`, "The weather from a removed mod").
 
 It refuses, with the reason, everything else: for the torso, male V (a healthy male save looks like a broken female one, so a
 fix would damage it) and torso groups holding entries it does not know; for any fault, saves whose layout differs in any way
-it checks, and other game versions. It refuses to run while the game is running.
+it checks, and game versions other than 2.5 and 2.31. It refuses to run while the game is running.
 
 ## Use
 

@@ -131,7 +131,8 @@ and it is an empty list in all 47 2.5 saves read here, tagged or not, so there i
   could not exist; so the "ORs it back" statement is NMST's report for 2.5 and is not confirmed here. (The older
   measurement, `docs/research/save-format-2026-11-30/local-saves.md` Q2, found no sticky flag in 2.5 and the tag following the
   mod classes in ScriptableSystemsContainer in 2.31.) The tool treats the flag and `isModded` as two independent tags and clears
-  whichever is set, so it does not depend on the statement. 2.31 saves are refused by this tool anyway (save version 269).
+  whichever is set, so it does not depend on the statement. Since 2 Dec 2026 the tool reads 2.31 saves for this fault too
+  ("Game 2.31 saves", below).
 - **The tag comes back** if the game saves again with mods still installed: NMST reports it for 2.5 (its companion plugin exists to
   stop new saves being tagged), and the 2.31 saves here follow the mod classes. The fix line says so.
 
@@ -167,13 +168,13 @@ that u32 set to 0 loaded, sunny, and saved again normally (`docs/research/contro
 mod but in a base state (index 0) loaded fine without it. Over 100 saves read, the index never exceeds 13 except that one.
 The module `faults/weather.py` calls a save broken when the index is 15 or more and the node parses, and its fix sets that u32
 to 0 and nothing else; it refuses (this fault only) a save with no such node, several, one with children, or one that does
-not parse. The list was read from game 2.5's files; 2.31 saves read here never exceeded 13, and the list's version history is
-in `weather-states.md`.
+not parse. The list was read from game 2.5's files, and it judges 2.31 saves too (the game that loads a 2.31 save today is 2.5);
+2.31 saves read here never exceeded 8, and the list's version history is in `weather-states.md`.
 
 **Check over every save at hand (read only, 2 Dec 2026, the tool's own `check`):**
-- the game's saves folder, 82 saves: weather healthy 46; the other 36 are refused whole by the tool's save-version gate (save
-  version 269, game 2.31), before any fault runs, so they have no weather verdict from the tool (their index was read by the
-  research parser: none above 13);
+- the game's saves folder, 82 saves: weather healthy 46; the other 36 were refused whole by the tool's save-version gate (save
+  version 269, game 2.31) before any fault ran, so they had no weather verdict from the tool; since 2 Dec 2026 they have one
+  ("Game 2.31 saves", below);
 - the port session's controlled tests, 21 saves: weather healthy 20, broken 1 (N2, state 44, as expected).
 
 **N2 fixed with the tool compared with `N2w`** (the copy that loaded in game, made with only the weather edit). Compared node by
@@ -185,12 +186,59 @@ same too.
 **Not tested in game:** the tool's own fixed copy of N2 (the weather node matches the one that loaded; the modded tag part
 matches the earlier modded-tag fix, itself loaded with mods on); a save from another weather mod.
 
+## Game 2.31 saves (save version 269)
+
+Measured 2 Dec 2026 on the 36 real saves of save version 269 in the game's saves folder (read only), against the 47 of 277 there.
+The tool refused all 36 whole before any fault ran, because its container gate knew only 277. With a scratch copy of the game
+list holding 269, every one of the 36 passed `parse_container` (header, chunk table, 4ZLX chunks, node table re-created byte for
+byte, every node inside the data). What differs from 277, field by field:
+
+| Part | 2.31 (269) | 2.5 (277) |
+|---|---|---|
+| `sav.dat` start | `VASC`, save version 269, game version 2310 | `VASC`, 277, 2500 |
+| bytes 12 to 24 | 13 bytes, different in every save | the same |
+| chunk table | `FZLC` at byte 25, first chunk at 6177, chunks of 262144 bytes, each `4ZLX` | the same |
+| end | node table, offset, `ENOD` | the same |
+| nodes | 162 to 1153 per save, 134 distinct names; adds `StreamingPrefetchParamsNew` | 181 to 1217, 135 names; adds `PhotoMode_BugFixing`, `PhotoMode_PresetsBugFixing` |
+| metadata keys | the 2.5 keys without `enabledModioInfo` | has `enabledModioInfo` |
+| `ModdingSystem` | one node, 5 bytes, flag 0 or 1 (36 of 36) | the same |
+| `WorldStateSystem/WeatherWorldState` | one node, no children, parses, state index at byte 53 (36 of 36; seen 0, 1, 2, 4, 6, 7, 8) | the same |
+
+So the container and the two nodes the modded tag and the weather read are the same in 2.31, and the one change to the tool is the
+entry `Game(269, "2.31")` in `known.py` (the trial of 30 Nov 2026 found the same). Three of the 36 are still refused whole,
+for a metadata `fileSize` that does not match their `sav.dat` (renamed copies, 81 KB to 87 KB smaller than the size they
+claim; the conservative refusal stays).
+
+- **The modded tag** reads the same. Of all 36 (the three refused ones parse too), 19 hold flag 1 and `isModded` true, 7 flag 1
+  and `isModded` false, 10 neither, as the table under "The modded tag" above says. The 7 count as tagged ("flag or
+  `isModded`"). Of the 33 the tool reads, 24 are tagged and 9 are not.
+- **The weather** is judged by 2.5's list of 15 (the game that loads a 2.31 save today is 2.5): none of the 36 is past it (highest 8).
+- **The torso** is refused for 2.31 as that fault alone (`Game.refuse` in `known.py`): it was only measured on 2.5 female
+  saves, so the other two faults still run on a 2.31 save. The user's 2.31 saves are 6 healthy female and 30 male (30 Nov 2026),
+  none broken.
+
+**Check over the saves folder, before and after (read only, 2 Dec 2026, 83 saves: 36 of 269, 47 of 277):**
+
+| | before | after |
+|---|---|---|
+| 269, overall | 36 refused whole | 24 broken, 12 refused (9 only because the torso refuses 2.31, 3 the fileSize) |
+| 269, modded tag | no verdict | 24 broken, 9 healthy |
+| 269, weather | no verdict | 33 healthy |
+| 269, torso | no verdict | 33 refused (2.31) |
+| 277 | 44 broken, 2 healthy, 1 refused | unchanged |
+
+**Fix round trip of the 24 broken 2.31 saves** (into a temporary folder, not the saves folder): 24 written, 24 read back, each
+with the modded tag healthy, weather healthy, torso refused as before; the innermost differing node against the original is
+`ModdingSystem` in all 24 (`node_diff --innermost`), and the metadata differs in `fileSize` and `name` in all 24 and in
+`isModded` in 17 (the other 7 had it false already). Nothing else. None of these copies has been loaded in game.
+
 ## Not known yet
 
 Leads for other faults, from the web search of 30 Nov 2026, are in `docs/research/save-break-search-2026-11-30/README.md`.
 It also records another author's fix for the torso fault (Nexus 36271), which gives a second route to it: a character
 created before 2.5. The broken saves here are of a V created on 2.5 after its body mod was removed (`initialBuildID`).
 
-- A broken male save; other body mods than the one this was found with; other game versions than 2.5.
+- A broken male save; other body mods than the one this was found with; the torso fault on game 2.31 (refused until one is seen);
+  game versions other than 2.5 and 2.31; a modded-tag or weather fix of a 2.31 save loaded in game.
 - Whether a mismatched metadata `fileSize` matters to the game: such saves are refused, conservatively. Three seen, all renamed
   copies from elsewhere.

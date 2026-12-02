@@ -52,8 +52,10 @@ a new layout, not an entry: `fixer.read_save` and `save_reader.rebuild` need the
 
 Trial, 30 Nov 2026: adding `Game(269, "2.31")` was the only code change needed for game 2.31 saves to read, diagnose and
 fix (36 real 2.31 saves read: 6 healthy female, 30 male; none broken). One test had listed 269 as unknown by hand; it now
-takes the unknown versions from the list. The line was removed again: no broken 2.31 save has been seen or loaded, and 2.31 waits for one (D12 (a),
-30 Nov 2026).
+takes the unknown versions from the list. The line was removed again then (D12 (a), 30 Nov 2026), and put back on 2 Dec 2026
+(D55 (a)) with a `refuse` entry: a game can list faults it is not known for (`Game.refuse`, fault name to reason), and
+`fixer.diagnose_all` refuses just those, per fault, for its saves. 2.31 refuses the torso fault that way and runs the
+others. A new version whose container reads but whose faults are only partly measured is added the same way.
 
 ## A new body
 

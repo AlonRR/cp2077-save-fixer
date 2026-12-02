@@ -54,12 +54,14 @@ with the reason, so it never guesses on your save.
 **Faults it fixes today:**
 - **V's torso invisible in first person.** The save's character-customization data has lost V's first-person torso
   entries; a mirror, a new skin tone or removing scars and tattoos does not bring them back. The fix puts the two
-  entries back in V's own skin tone. For game version 2.5 saves of a female V. It was seen here after a body-replacer
+  entries back in V's own skin tone. For game version 2.5 saves of a female V (a game 2.31 save is refused for this
+  fault alone, since it was never seen on one). It was seen here after a body-replacer
   mod was removed, on a V created on 2.5. Another author reports the same fault on characters created before 2.5, with
   or without mods, and fixed it first: 2.5 Invisible Torso Save Fix and Notes for Body Modders
   (https://www.nexusmods.com/cyberpunk2077/mods/36271). A save of that kind is fixed here only if its broken shape is
   one this tool has seen; otherwise it is refused, and please send it.
-- **The "modded" tag.** Game 2.5 marks a save as modded, with an icon and a warning, when it was made with mods, and the
+- **The "modded" tag.** Works on game 2.5 and 2.31 saves (a 2.31 save whose flag is set while `isModded` is false counts as
+  tagged). Game 2.5 marks a save as modded, with an icon and a warning, when it was made with mods, and the
   mark stays after the mods are gone. A save carries it in two places: `isModded` in its metadata and a one-byte flag in
   its `ModdingSystem` data, which the game uses to tag the save again. The fix clears both and nothing else, the way
   NMST Modded Save Cleaner does (https://www.nexusmods.com/cyberpunk2077/mods/36665). The tag comes back if the game saves
@@ -67,7 +69,9 @@ with the reason, so it never guesses on your save.
   author's own saves and not yet loaded in game.
 - **A weather left by a removed weather mod.** A weather mod adds weather states of its own, and a save made in one of
   them can crash on load once the mod is removed (seen with Nova City 2). A save holds its current weather as a number,
-  a position in the base game's list of 15 weather states. The fix sets a number past that list to 0, sunny, and nothing
+  a position in the base game's list of 15 weather states (game 2.5's, which also judges a 2.31 save: 2.5 is the game that loads
+  it today, and a 2.31 save left in a removed mod's weather cannot be re-saved as 2.5). The fix sets a number past that
+  list to 0, sunny, and nothing
   else, so the save loads in sunny weather. If you still have the weather mod installed you do not need this fix, since
   the save loads with the mod; a save made with the mod but in one of the game's own weathers loads without it and is left
   alone. Loaded in game on one save (from Nova City 2). Still crashing after this fix? Please send that save.
@@ -93,7 +97,7 @@ it in game). A tool working on the file could.
 What it refuses, saying why:
 - male V, for the torso fault (the modded tag is cleared in a male V's save all the same): a healthy male save stores its body in a way that looks like a broken female one, and no
   broken male save has been seen yet. If you have one, please send it (above);
-- other game versions;
+- game versions other than 2.5 and 2.31;
 - any save whose layout or data differs from what it has seen;
 - running while the game is running.
 
