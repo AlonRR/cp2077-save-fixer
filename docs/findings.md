@@ -156,8 +156,9 @@ two cleared copies were written into the game's saves folder on 1 Dec 2026 (A45)
 ManualSave-47) and ManualSave-49 (male, from AutoSave-4); each differs from its original in the `ModdingSystem` node and in
 `isModded`, `name` and `fileSize` only. The port session loaded both with its mods on and saved once from each (T46,
 1 Dec 2026): both loaded, and both new saves are tagged again (`isModded` true, flag 1), as NMST reports for 2.5 and as the
-fix's output warns. Still open: whether the load menu shows the cleared copies without the icon (T47, the user's), and a
-save made from a cleared copy with no mods installed.
+fix's output warns. The load menu (T47, 2 Dec 2026, screenshots by the port session): ManualSave-48, ManualSave-49 and the
+tool's fix of N2 show no modded icon; ManualSave-47, AutoSave-2 and AutoSave-4, still tagged, show it. Still open: a save
+made from a cleared copy with no mods installed.
 
 ## The weather from a removed mod (measured and written 2 Dec 2026)
 
@@ -183,8 +184,9 @@ flag at 1, the tool also cleared N2's modded tag, as N2 is tagged modded). `Worl
 byte for byte the same as `N2w`'s, and differs from N2's in byte 53 to 56 alone; `WorldStateSystem`, which encloses it, is the
 same too.
 
-**Not tested in game:** the tool's own fixed copy of N2 (the weather node matches the one that loaded; the modded tag part
-matches the earlier modded-tag fix, itself loaded with mods on); a save from another weather mod.
+**Loaded in game (2 Dec 2026, by the port session):** the tool's own fix of N2 (weather 44 -> 0 and the modded tag cleared),
+with Nova City 2 removed: it loaded, the game reported `24h_weather_sunny`, it saved again, and its load-menu entry shows
+no modded icon. **Not tested:** a save from another weather mod.
 
 ## Game 2.31 saves (save version 269)
 
