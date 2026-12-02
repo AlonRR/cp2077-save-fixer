@@ -207,9 +207,9 @@ byte, every node inside the data). What differs from 277, field by field:
 | `WorldStateSystem/WeatherWorldState` | one node, no children, parses, state index at byte 53 (36 of 36; seen 0, 1, 2, 4, 6, 7, 8) | the same |
 
 So the container and the two nodes the modded tag and the weather read are the same in 2.31, and the one change to the tool is the
-entry `Game(269, "2.31")` in `known.py` (the trial of 30 Nov 2026 found the same). Three of the 36 are still refused whole,
-for a metadata `fileSize` that does not match their `sav.dat` (renamed copies, 81 KB to 87 KB smaller than the size they
-claim; the conservative refusal stays).
+entry `Game(269, "2.31")` in `known.py` (the trial of 30 Nov 2026 found the same). Three of the 36 were refused whole
+at the time, for a metadata `fileSize` that does not match their `sav.dat` (renamed copies, 81 KB to 87 KB smaller than the
+size they claim). They are edited copies and are read now, with a note (see "Saves edited outside the game").
 
 - **The modded tag** reads the same. Of all 36 (the three refused ones parse too), 19 hold flag 1 and `isModded` true, 7 flag 1
   and `isModded` false, 10 neither, as the table under "The modded tag" above says. The 7 count as tagged ("flag or
@@ -252,6 +252,15 @@ wrote. The user named them with a mod that gives saves better names (Q56, 2 Dec 
 
 So the size mismatch marks a save rewritten by another tool, not a damaged one. Whether the game minds it is not known.
 
+Decided D60 (a), 2 Dec 2026: such a save is no longer refused. When the metadata's `fileSize` is a whole number that
+differs from `sav.dat`, the save is read and diagnosed as usual and carries a note, `edited outside the game: its
+metadata's fileSize (X) does not match sav.dat (Y bytes)`, shown under its line in `check` and as a `Note` line in `report`.
+It is not a verdict state. A `fileSize` that is missing or not a whole number is still refused (an unknown metadata shape),
+and the container parser still refuses a damaged `sav.dat`. `fix` of such a save writes a new save whose metadata
+`fileSize` is the true size of the new `sav.dat`, and `fix` of one with nothing to fix exits 3 like any healthy save. Read
+now, Corpo-1 is healthy (torso not checked) and the other two are broken (tagged as modded). A fixed copy of one of these
+loading in game is still pending.
+
 ## Not known yet
 
 Leads for other faults, from the web search of 30 Nov 2026, are in `docs/research/save-break-search-2026-11-30/README.md`.
@@ -260,5 +269,6 @@ created before 2.5. The broken saves here are of a V created on 2.5 after its bo
 
 - A broken male save; other body mods than the one this was found with; the torso fault on game 2.31 (refused until one is seen);
   game versions other than 2.5 and 2.31; a weather fix of a 2.31 save loaded in game (no 2.31 save with a mod's weather seen).
-- Whether a mismatched metadata `fileSize` matters to the game: such saves are refused, conservatively. Three seen, all
-  edited copies of the user's own saves (above).
+- Whether a mismatched metadata `fileSize` matters to the game: such saves are read with a note and fixed with the true
+  size (D60 (a), 2 Dec 2026), but no fixed copy of one has been loaded in game yet. Three seen, all edited copies of the
+  user's own saves (above).
