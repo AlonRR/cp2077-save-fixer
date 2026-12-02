@@ -136,6 +136,15 @@ none of the others asked for); saving and loading the outfit both returned true.
   fault through `fix_folder` into the git-ignored `out/experiments/N2w`; it differs from N2 in WeatherWorldState
   alone (and the metadata `name`, `fileSize`).
 
+**The lead tested in game (2 Dec 2026, by the port session, Nova City 2 removed, the same install as the crash):**
+- N1 (made with the mod, sunny, index 0) loaded, reported `24h_weather_sunny`, and saved again.
+- `N2w` (N2 with byte 53 set from 44 to 0; its metadata `name` set back to N2's before copying in, so only `fileSize`
+  differed) loaded, reported `24h_weather_sunny` at load and 15 s later, and saved again.
+- So the crash needs a save made in one of the mod's states, not just a save made with the mod, and setting that one
+  u32 to 0 cures it, with the weather sunny, as the mod author's Uninstall file is said to do. Index 0 is sunny.
+- Not yet known: how long the base game's list is, so where "past its end" starts. Values up to 13 load in a game
+  without weather mods (W3); 44 does not.
+
 **T47, in the load menu (2 Dec 2026, by the port session):** ManualSave-49 (tag cleared) shows no modded icon;
 AutoSave-4 (tagged) shows it. ManualSave-47 and -48 were not captured (they sit below about 70 entries, and other
 windows took the keyboard focus while scrolling). The menu shows 61 h 42 min of play for both, though their metadata
