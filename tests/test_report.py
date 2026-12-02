@@ -160,7 +160,7 @@ def test_a_report_of_a_save_refused_as_a_whole_says_why_on_the_verdict_line(tmp_
     f = broken_save(tmp_path / "QuickSave-1")
     (f / "sav.dat").write_bytes(b"PNG" + b"\x00" * 100)
     got = lines(report.make(f))
-    assert got["Tool says"].startswith("refused:") and "fileSize" in got["Tool says"]
+    assert got["Tool says"].startswith("refused:")
     assert "First-person torso" not in got
 
 

@@ -112,6 +112,8 @@ def make(folder):
     says = verdict.get(r.state, f"refused: {r.reason}" if not r.rows else "refused")
     out = [f"Cyberpunk 2077 Save Fixer {__version__}: save report", _line("Save", folder.name)]
     out.append(_line("Tool says", says))
+    if r.note:
+        out.append(_line("Note", r.note))
     out += [_line(title[:1].upper() + title[1:], what) for title, what in r.rows]
     meta, why = _metadata(folder)
     if meta is None:

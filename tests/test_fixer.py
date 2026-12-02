@@ -237,13 +237,13 @@ def test_metadata_saying_male_is_refused_even_if_the_entries_look_female(tmp_pat
         fixer.fix_folder(src, game_running=lambda: False)
 
 
-def test_metadata_whose_file_size_does_not_match_is_refused(tmp_path):
+def test_metadata_whose_file_size_does_not_match_is_not_refused_for_that_alone(tmp_path):
+    # D60 (a), 2 Dec 2026: such a save was edited outside the game; tests/test_stale_filesize.py covers it
     src = synth.write_folder(tmp_path / "QuickSave-3", broken_raw())
     meta = json.loads((src / "metadata.9.json").read_text(encoding="utf-8"))
     meta["Data"]["metadata"]["fileSize"] += 1
     (src / "metadata.9.json").write_text(json.dumps(meta), encoding="utf-8")
-    with pytest.raises(fixer.Refused, match="fileSize"):
-        fixer.fix_folder(src, game_running=lambda: False)
+    assert fixer.check_folder(src).state == "broken"
 
 
 @pytest.mark.parametrize(

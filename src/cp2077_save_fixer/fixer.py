@@ -227,6 +227,7 @@ class Report:
     verdicts: list = field(default_factory=list)  # one Verdict per fault, empty when the save was refused whole
     rows: list = field(default_factory=list)  # (fault title, what it found or did), one per fault, in list order
     after_fix: list = field(default_factory=list)  # for a fixed save, what to look for in game
+    note: str = ""  # extra information about the save as a whole, not a verdict (a stale metadata fileSize)
 
     def verdict_text(self):
         """The state as a player reads it: healthy says which faults did not cover the save."""
@@ -244,7 +245,8 @@ class Report:
             "fixed": f"{name}: fixed into {self.destination.name if self.destination else '?'}. {name} is unchanged.",
             "broken": f"{name}: broken; fixable",
         }.get(self.state, f"{name}: {self.verdict_text()}")
-        return "\n".join([head] + [f"  {title}: {what}" for title, what in self.rows])
+        note = [f"  {self.note}"] if self.note else []
+        return "\n".join([head, *note] + [f"  {title}: {what}" for title, what in self.rows])
 
 
 def _rows(verdicts, faults, done=None):
@@ -269,9 +271,18 @@ def _load(folder):
     version = meta.get("saveVersion")
     if not isinstance(version, int) or version not in _games():
         raise Refused(f"the metadata's save version {version!r} is not one this tool knows")
-    if meta.get("fileSize") != len(raw):
-        raise Refused(f"the metadata's fileSize ({meta.get('fileSize')!r}) does not match sav.dat ({len(raw)} bytes)")
+    size = meta.get("fileSize")
+    if not isinstance(size, int) or isinstance(size, bool):
+        raise Refused(f"the metadata's fileSize ({size!r}) is not a whole number")
     return raw, mf, doc, parse_container(raw)
+
+
+def _stale_size_note(meta, raw):
+    """A note when the metadata's fileSize differs from sav.dat: such a save was edited outside the game (its metadata
+    copied from the source save, only sav.dat rewritten; docs/findings.md). Not a verdict: the save is read as usual."""
+    if meta["fileSize"] == len(raw):
+        return ""
+    return f"edited outside the game: its metadata's fileSize ({meta['fileSize']}) does not match sav.dat ({len(raw)} bytes)"
 
 
 def diagnose_all(save, meta, faults=None):
@@ -322,9 +333,17 @@ def check_folder(folder, faults=None):
         _, _, doc, save = _load(folder)
     except Refused as e:
         return Report(folder, REFUSED, str(e))
-    verdicts = diagnose_all(save, doc["Data"]["metadata"], faults)
+    meta = doc["Data"]["metadata"]
+    verdicts = diagnose_all(save, meta, faults)
     state = _overall(verdicts)
-    return Report(folder, state, _summary(verdicts, state, faults), verdicts=verdicts, rows=_rows(verdicts, faults))
+    return Report(
+        folder,
+        state,
+        _summary(verdicts, state, faults),
+        verdicts=verdicts,
+        rows=_rows(verdicts, faults),
+        note=_stale_size_note(meta, save.raw),
+    )
 
 
 def next_manual_save(saves):
