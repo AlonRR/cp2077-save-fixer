@@ -11,7 +11,7 @@ import synth
 from cp2077_save_fixer import fixer, known
 from cp2077_save_fixer import save_reader as sr
 from cp2077_save_fixer.faults import FAULTS
-from cp2077_save_fixer.faults.base import BROKEN, HEALTHY, REFUSED
+from cp2077_save_fixer.faults.base import BROKEN, HEALTHY, NOT_CHECKED, REFUSED
 
 V231 = 269
 BROKEN_CC = synth.female_cc(("underpants",))  # a torso fault, which a 2.5 save would have fixed
@@ -39,19 +39,19 @@ def test_a_2_31_container_parses(tmp_path):
 
 def test_a_2_31_save_is_checked_by_the_other_faults_not_refused_whole(tmp_path):
     report = fixer.check_folder(folder(tmp_path, modding=0, weather=0))
-    # the torso's refusal makes the overall state refused, as for a male V (the existing rule), but the save is read
-    assert report.state == REFUSED and report.verdicts
+    # the torso fault does not cover a 2.31 save (not checked), which does not count against the save
+    assert report.state == HEALTHY and report.verdicts
     assert [v.fault for v in report.verdicts] == [f.name for f in FAULTS]
     assert by_fault(report)["modded_tag"].state == HEALTHY
     assert by_fault(report)["weather"].state == HEALTHY
 
 
-def test_the_torso_fault_refuses_a_2_31_save_with_its_own_reason_even_when_the_shape_is_a_broken_one(tmp_path):
+def test_the_torso_fault_does_not_check_a_2_31_save_and_says_why_even_when_the_shape_is_a_broken_one(tmp_path):
     report = fixer.check_folder(folder(tmp_path, cc=BROKEN_CC, modding=0, weather=0))
     torso = by_fault(report)["torso"]
-    assert torso.state == REFUSED
+    assert torso.state == NOT_CHECKED
     assert "2.31" in torso.reason and "2.5" in torso.reason
-    assert report.state == REFUSED  # nothing else broken: the save as a whole is not fixable
+    assert report.state == HEALTHY  # nothing else broken: nothing to fix
     assert any("2.31" in what for title, what in report.rows if "torso" in title)
 
 
@@ -64,7 +64,7 @@ def test_the_torso_refusal_does_not_stop_the_tag_and_the_weather_being_fixed(tmp
     src = folder(tmp_path, cc=BROKEN_CC, tag=True, modding=1, weather=44)
     before = fixer.check_folder(src)
     assert before.state == BROKEN
-    assert {k: v.state for k, v in by_fault(before).items()} == {"torso": REFUSED, "modded_tag": BROKEN, "weather": BROKEN}
+    assert {k: v.state for k, v in by_fault(before).items()} == {"torso": NOT_CHECKED, "modded_tag": BROKEN, "weather": BROKEN}
     done = fixer.fix_folder(src, tmp_path / "Out", game_running=lambda: False)
     old = fixer.parse_container((src / "sav.dat").read_bytes())
     new = fixer.parse_container((done.destination / "sav.dat").read_bytes())
@@ -74,7 +74,7 @@ def test_the_torso_refusal_does_not_stop_the_tag_and_the_weather_being_fixed(tmp
     assert meta["isModded"] is False and meta["saveVersion"] == V231
     after = fixer.check_folder(done.destination)
     states = {k: v.state for k, v in by_fault(after).items()}
-    assert states["modded_tag"] == HEALTHY and states["weather"] == HEALTHY and states["torso"] == REFUSED
+    assert states["modded_tag"] == HEALTHY and states["weather"] == HEALTHY and states["torso"] == NOT_CHECKED
 
 
 def test_a_2_31_save_with_the_flag_set_and_isModded_false_counts_as_tagged(tmp_path):

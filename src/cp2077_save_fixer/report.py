@@ -108,7 +108,7 @@ def _save_lines(folder):
 def make(folder):
     folder = Path(folder)
     r = fixer.check_folder(folder)
-    verdict = {"broken": "broken (fixable)", "healthy": "healthy"}
+    verdict = {"broken": "broken (fixable)", "healthy": r.verdict_text(), "not checked": "not checked"}
     says = verdict.get(r.state, f"refused: {r.reason}" if not r.rows else "refused")
     out = [f"Cyberpunk 2077 Save Fixer {__version__}: save report", _line("Save", folder.name)]
     out.append(_line("Tool says", says))

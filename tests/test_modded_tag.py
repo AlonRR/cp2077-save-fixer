@@ -10,7 +10,7 @@ import synth
 from cp2077_save_fixer import cli, fixer
 from cp2077_save_fixer import save_reader as sr
 from cp2077_save_fixer.faults import FAULTS
-from cp2077_save_fixer.faults.base import BROKEN, HEALTHY, NOT_APPLICABLE, REFUSED
+from cp2077_save_fixer.faults.base import BROKEN, HEALTHY, NOT_APPLICABLE, NOT_CHECKED, REFUSED
 from cp2077_save_fixer.faults.modded_tag import MODDED_TAG
 from cp2077_save_fixer.faults.torso import TORSO
 
@@ -147,7 +147,7 @@ def test_the_torso_and_the_tag_are_fixed_into_one_save(tmp_path):
 def test_a_save_the_torso_fault_refuses_can_still_have_its_tag_cleared_and_keeps_its_torso_bytes(tmp_path):
     src = synth.write_folder(tmp_path / "Male", synth.save_with_cc(synth.male_cc(), modding=1), gender="Male", is_modded=True)
     r = fixer.check_folder(src, faults=[TORSO, MODDED_TAG])
-    assert r.state == BROKEN and [v.state for v in r.verdicts] == [REFUSED, BROKEN]
+    assert r.state == BROKEN and [v.state for v in r.verdicts] == [NOT_CHECKED, BROKEN]
     _, new, meta = fixed_save(src, tmp_path / "Out", faults=[TORSO, MODDED_TAG])
     old = fixer.parse_container((src / "sav.dat").read_bytes())
     cc = next(n["id"] for n in old.nodes if n["name"] == sr.CC_NODE)

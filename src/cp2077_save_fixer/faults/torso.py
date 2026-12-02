@@ -5,7 +5,9 @@ The fault (measured on game 2.5 saves of a female V, 28 Nov 2026), for a body in
 - a broken one lacks that pair, and holds instead nothing, or other options, or a copy of TPP_Body's third-person torso;
 - the fix puts the pair first, in TPP_Body's skin tone, drops any third-person torso entries and keeps the rest.
   Adding the pair beside a third-person torso gave a save the game crashed on.
-A body marked `refuse` (male: its healthy FPP_Body holds the names a broken female one does) is refused outright.
+A save whose metadata names a body marked `refuse` (male: its healthy FPP_Body holds the names a broken female one does) is
+not checked: the fault does not cover it. Any other refusal, including such a body's entries under another body's
+metadata, is a refusal.
 
 Anything else is refused, with the reason. The bodies this module knows are declared in known.py, and read from there.
 """
@@ -16,7 +18,7 @@ from dataclasses import dataclass, field
 
 from cp2077_save_fixer import known
 from cp2077_save_fixer import save_reader as sr
-from cp2077_save_fixer.faults.base import REFUSED, Edit, Fault, Refused, Verdict
+from cp2077_save_fixer.faults.base import NOT_CHECKED, REFUSED, Edit, Fault, Refused, Verdict
 
 # --- the customization node ---
 
@@ -205,6 +207,9 @@ def _diagnose(save, meta):
 
 
 def diagnose_save(save, meta):
+    for b in known.BODIES:  # the metadata names a body marked `refuse`: this fault does not cover the save
+        if b.refuse and meta.get("bodyGender") == b.gender:
+            return Verdict("torso", NOT_CHECKED, b.refuse)
     try:
         _, d = _diagnose(save, meta)
     except Refused as e:

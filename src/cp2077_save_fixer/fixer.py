@@ -22,7 +22,16 @@ from pathlib import Path
 from cp2077_save_fixer import known
 from cp2077_save_fixer import save_reader as sr
 from cp2077_save_fixer.faults import FAULTS
-from cp2077_save_fixer.faults.base import BROKEN, HEALTHY, NOT_APPLICABLE, REFUSED, Refused, Save, Verdict
+from cp2077_save_fixer.faults.base import (
+    BROKEN,
+    HEALTHY,
+    NOT_APPLICABLE,
+    NOT_CHECKED,
+    REFUSED,
+    Refused,
+    Save,
+    Verdict,
+)
 from cp2077_save_fixer.faults.torso import Diagnosis, diagnose, fix_blob, locate  # noqa: F401 - kept public here
 
 FZLC_AT = 25  # VASC, save version, game version, 13 bytes
@@ -212,12 +221,19 @@ def _metadata(folder):
 @dataclass
 class Report:
     folder: Path
-    state: str  # healthy, broken, refused, fixed
+    state: str  # healthy, broken, refused, not checked, fixed
     reason: str = ""
     destination: Path | None = None
     verdicts: list = field(default_factory=list)  # one Verdict per fault, empty when the save was refused whole
     rows: list = field(default_factory=list)  # (fault title, what it found or did), one per fault, in list order
     after_fix: list = field(default_factory=list)  # for a fixed save, what to look for in game
+
+    def verdict_text(self):
+        """The state as a player reads it: healthy says which faults did not cover the save."""
+        skipped = [title for (title, _), v in zip(self.rows, self.verdicts, strict=False) if v.state == NOT_CHECKED]
+        if self.state == HEALTHY and skipped:
+            return f"healthy ({', '.join(skipped)} not checked)"
+        return self.state
 
     def text(self):
         """The save's line, then one indented line per fault; a save refused whole is one line with its reason."""
@@ -227,7 +243,7 @@ class Report:
         head = {
             "fixed": f"{name}: fixed into {self.destination.name if self.destination else '?'}. {name} is unchanged.",
             "broken": f"{name}: broken; fixable",
-        }.get(self.state, f"{name}: {self.state}")
+        }.get(self.state, f"{name}: {self.verdict_text()}")
         return "\n".join([head] + [f"  {title}: {what}" for title, what in self.rows])
 
 
@@ -260,12 +276,12 @@ def _load(folder):
 
 def diagnose_all(save, meta, faults=None):
     """Each fault's Verdict on a parsed save, in list order. A fault the save's game version lists in `refuse`
-    (known.py) is refused for it, with that reason, and does not run."""
+    (known.py) is not checked for it, with that reason, and does not run."""
     out = []
     game = _games().get(struct.unpack_from("<I", save.raw, 4)[0])
     for f in FAULTS if faults is None else faults:
         if game is not None and f.name in game.refuse:
-            out.append(Verdict(f.name, REFUSED, game.refuse[f.name]))
+            out.append(Verdict(f.name, NOT_CHECKED, game.refuse[f.name]))
             continue
         try:
             out.append(f.diagnose(save, meta))
@@ -280,20 +296,26 @@ def _title(faults, name):
 
 def _summary(verdicts, state, faults):
     """The reasons of the verdicts in `state`: bare for a single fault, with the fault's title for several."""
-    said = [v for v in verdicts if v.state == state or (state == HEALTHY and v.state == NOT_APPLICABLE)]
+    extra = {HEALTHY: (NOT_APPLICABLE, NOT_CHECKED), NOT_CHECKED: (NOT_APPLICABLE,)}.get(state, ())
+    said = [v for v in verdicts if v.state == state or v.state in extra]
     if len(verdicts) == 1:
         return said[0].reason
     return "; ".join(f"{_title(faults, v.fault)}: {v.reason}" for v in said)
 
 
 def _overall(verdicts):
-    """broken when any fault is fixable, else refused when any refused, else healthy."""
+    """broken when any fault is fixable, else refused when any refused, else healthy when one fault found it healthy
+    (faults not checked or not applicable do not count against it), else not checked when a fault did not cover it."""
     states = {v.state for v in verdicts}
-    return BROKEN if BROKEN in states else REFUSED if REFUSED in states else HEALTHY
+    if BROKEN in states:
+        return BROKEN
+    if REFUSED in states:
+        return REFUSED
+    return NOT_CHECKED if NOT_CHECKED in states and HEALTHY not in states else HEALTHY
 
 
 def check_folder(folder, faults=None):
-    """Read one save folder and report healthy, broken (fixable) or refused. Writes nothing."""
+    """Read one save folder and report healthy, broken (fixable), refused or not checked. Writes nothing."""
     folder = Path(folder)
     faults = FAULTS if faults is None else faults
     try:
@@ -359,7 +381,7 @@ def fix_folder(src, dst=None, game_running=None, faults=None):
     if state == REFUSED:
         raise Refused(_summary(verdicts, REFUSED, faults))
     if state != BROKEN:
-        raise Refused("nothing to fix: " + _summary(verdicts, HEALTHY, faults))
+        raise Refused("nothing to fix: " + _summary(verdicts, state, faults))
     by_name = {f.name: f for f in faults}
     todo = [v for v in verdicts if v.state == BROKEN]
     edits = [by_name[v.fault].fix(save, meta, v) for v in todo]

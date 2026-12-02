@@ -25,7 +25,8 @@ changed. It refuses, with the reason, any save it does not fully recognise.
   installed you do not need this fix, since the save loads with the mod. A save made with the mod but in one of the
   game's own weathers loads without it and is left alone.
 
-The tool says, for each save, what each fault found (healthy, broken, refused with its reason, or not applicable), and one
+The tool says, for each save, what each fault found (healthy, broken, refused with its reason, not checked with its reason when the fault does not cover that save, or not
+applicable), and one
 fixed copy has every fixable fault fixed. A save one fault refuses can still have another fixed, with the refused part left
 byte for byte as it was.
 
@@ -56,8 +57,8 @@ tool with a test, and the next release fixes saves like it.
 **The torso fault** is fixed only in the three broken shapes seen, each of which has loaded in game with the torso back after
 the fix:
 
-- game version 2.5 saves (save version 277); 2.31 saves (save version 269) are refused for this fault only, since it was
-  never seen on one;
+- game version 2.5 saves (save version 277); 2.31 saves (save version 269) are not checked for this fault (it reads "not checked", not
+  "refused"), since it was never seen on one;
 - a **female** V whose first-person body group lacks the torso, holding only underpants, body scars and underpants, or a copy of
   the third-person body.
 
@@ -72,9 +73,9 @@ loaded in game with the number set to 0 (one save, from Nova City 2), and a save
 (below). A save with no weather node, more than one, or one this tool cannot read is refused for this fault only
 (`docs/findings.md`, "The weather from a removed mod").
 
-It refuses, with the reason, everything else: for the torso, male V (a healthy male save looks like a broken female one, so a
-fix would damage it) and torso groups holding entries it does not know; for any fault, saves whose layout differs in any way
-it checks, and game versions other than 2.5 and 2.31. It refuses to run while the game is running.
+It refuses, with the reason, everything else: for the torso, torso groups holding entries it does not know; for any fault, saves whose layout differs in any way
+it checks, and game versions other than 2.5 and 2.31. For the torso, a male V's save is "not checked" (a healthy male save
+looks like a broken female one, so a fix would damage it), and so reads healthy when the other faults find it healthy. It refuses to run while the game is running.
 
 ## Use
 
@@ -86,8 +87,7 @@ broken ones by number and fixes the one chosen; its `README.txt` says the rest. 
 uv run cp2077-save-fixer check
 ```
 
-lists every save in the game's saves folder (`%USERPROFILE%\Saved Games\CD Projekt Red\Cyberpunk 2077`) as healthy, broken or
-refused. It only reads.
+lists every save in the game's saves folder (`%USERPROFILE%\Saved Games\CD Projekt Red\Cyberpunk 2077`) as healthy, broken, refused or not checked. It only reads.
 
 Close the game, then:
 

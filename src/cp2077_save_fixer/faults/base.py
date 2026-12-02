@@ -9,6 +9,9 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 HEALTHY, BROKEN, REFUSED, NOT_APPLICABLE = "healthy", "broken", "refused", "not applicable"
+# The fault does not cover this save (its game version or body is not one the fault is known for): nothing was looked at,
+# so nothing is wrong. Not REFUSED, which is a fault that covers the save and meets a shape it does not know.
+NOT_CHECKED = "not checked"
 
 
 class Refused(Exception):
@@ -34,7 +37,8 @@ class Save:
 
 @dataclass
 class Verdict:
-    """One fault's finding on one save. `state` is healthy, broken (fixable), refused (with `reason`) or not applicable.
+    """One fault's finding on one save. `state` is healthy, broken (fixable), refused (with `reason`), not checked (the fault does not cover
+    this save, with `reason`) or not applicable.
     `detail` is whatever the fault wants back when it fixes."""
 
     fault: str

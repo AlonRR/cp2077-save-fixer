@@ -63,7 +63,8 @@ def test_fix_of_a_healthy_save_writes_nothing_and_exits_3(tmp_path, capsys, monk
 
 def test_fix_of_a_refused_save_exits_2_with_the_reason(tmp_path, capsys, monkeypatch):
     monkeypatch.setattr(cli.fixer, "is_game_running", lambda: False)
-    synth.write_folder(tmp_path / "AutoSave-0", synth.save_with_cc(synth.male_cc()), gender="Male")
+    # a female V's metadata over a male body's entries: the torso fault covers the save and refuses its shape
+    synth.write_folder(tmp_path / "AutoSave-0", synth.save_with_cc(synth.male_cc()), gender="Female")
     assert cli.main(["fix", str(tmp_path / "AutoSave-0")]) == 2
     out = capsys.readouterr().out
     assert "refused" in out and "male" in out.lower()
@@ -88,7 +89,7 @@ def test_the_request_asks_for_saves_that_hang_on_the_loading_screen(tmp_path, ca
 
 def test_a_refused_fix_says_where_to_send_the_save(tmp_path, capsys, monkeypatch):
     monkeypatch.setattr(cli.fixer, "is_game_running", lambda: False)
-    synth.write_folder(tmp_path / "AutoSave-0", synth.save_with_cc(synth.male_cc()), gender="Male")
+    synth.write_folder(tmp_path / "AutoSave-0", synth.save_with_cc(synth.male_cc()), gender="Female")
     assert cli.main(["fix", str(tmp_path / "AutoSave-0")]) == 2
     assert REPORT in capsys.readouterr().out
 

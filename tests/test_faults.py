@@ -10,10 +10,10 @@ import synth
 from cp2077_save_fixer import cli, fixer
 from cp2077_save_fixer import save_reader as sr
 from cp2077_save_fixer.faults import FAULTS
-from cp2077_save_fixer.faults.base import BROKEN, HEALTHY, NOT_APPLICABLE, REFUSED, Edit, Fault, Verdict
+from cp2077_save_fixer.faults.base import BROKEN, HEALTHY, NOT_APPLICABLE, NOT_CHECKED, REFUSED, Edit, Fault, Verdict
 from cp2077_save_fixer.faults.torso import TORSO
 
-STATES = {HEALTHY, BROKEN, REFUSED, NOT_APPLICABLE}
+STATES = {HEALTHY, BROKEN, REFUSED, NOT_APPLICABLE, NOT_CHECKED}
 
 
 def saves(tmp_path):
@@ -134,11 +134,11 @@ def quests_first_byte(folder):
     return s.node_blob(next(n["id"] for n in s.nodes if n["name"] == "quests"))[:1]
 
 
-def test_a_refusal_about_the_body_refuses_only_the_torso_fault(tmp_path):
+def test_a_male_body_leaves_only_the_torso_fault_not_checked(tmp_path):
     src = male_folder(tmp_path)
     r = fixer.check_folder(src, faults=[TORSO, MARKER])
     assert r.state == BROKEN  # the marker is fixable, whatever the torso fault says
-    assert [(v.fault, v.state) for v in r.verdicts] == [("torso", REFUSED), ("marker", BROKEN)]
+    assert [(v.fault, v.state) for v in r.verdicts] == [("torso", NOT_CHECKED), ("marker", BROKEN)]
     done = fixer.fix_folder(src, game_running=lambda: False, faults=[TORSO, MARKER])
     old, new = (
         fixer.parse_container((src / "sav.dat").read_bytes()),
@@ -149,12 +149,12 @@ def test_a_refusal_about_the_body_refuses_only_the_torso_fault(tmp_path):
     assert quests_first_byte(done.destination) == b"d"
 
 
-def test_a_save_every_fault_refuses_or_finds_healthy_is_refused_and_nothing_is_written(tmp_path):
+def test_a_save_every_fault_leaves_unchecked_or_finds_healthy_has_nothing_to_fix_and_nothing_is_written(tmp_path):
     src = male_folder(tmp_path)
-    assert fixer.check_folder(src, faults=[TORSO]).state == REFUSED
+    assert fixer.check_folder(src, faults=[TORSO]).state == NOT_CHECKED
     healthy_marker = Fault("marker", "test marker", "m", "m", lambda s, m: Verdict("marker", HEALTHY, "fine"), _marker_fix)
-    assert fixer.check_folder(src, faults=[TORSO, healthy_marker]).state == REFUSED
-    with pytest.raises(fixer.Refused, match="first-person torso: .*male"):
+    assert fixer.check_folder(src, faults=[TORSO, healthy_marker]).state == HEALTHY
+    with pytest.raises(fixer.Refused, match="^nothing to fix: first-person torso: .*male"):
         fixer.fix_folder(src, game_running=lambda: False, faults=[TORSO, healthy_marker])
     assert [p.name for p in tmp_path.iterdir()] == ["QuickSave-2"]
 
@@ -185,7 +185,7 @@ def test_the_fix_names_what_each_fault_did_and_what_to_look_for(tmp_path, capsys
     assert cli.main(["fix", str(src)]) == 0
     out = capsys.readouterr().out.splitlines()
     assert out[0] == "QuickSave-2: fixed into ManualSave-0. QuickSave-2 is unchanged."
-    assert out[1].startswith("  first-person torso: refused (") and "male" in out[1]
+    assert out[1].startswith("  first-person torso: not checked (") and "male" in out[1]
     assert out[2] == "  test marker: fixed, quests now starts with d"
     assert "until you have seen the marker." in out[3]
 

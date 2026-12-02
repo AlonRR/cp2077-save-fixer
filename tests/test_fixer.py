@@ -370,7 +370,7 @@ def test_check_folder_reports_each_state_without_writing(tmp_path):
     synth.write_folder(tmp_path / "C", synth.save_with_cc(synth.male_cc()), gender="Male")
     before = sorted(p.relative_to(tmp_path) for p in tmp_path.rglob("*"))
     states = {r.folder.name: r.state for r in map(fixer.check_folder, sorted(tmp_path.iterdir()))}
-    assert states == {"A": "broken", "B": "healthy", "C": "refused"}
+    assert states == {"A": "broken", "B": "healthy", "C": "healthy"}  # C: a male V, its torso not checked
     assert sorted(p.relative_to(tmp_path) for p in tmp_path.rglob("*")) == before
 
 

@@ -54,8 +54,9 @@ Trial, 30 Nov 2026: adding `Game(269, "2.31")` was the only code change needed f
 fix (36 real 2.31 saves read: 6 healthy female, 30 male; none broken). One test had listed 269 as unknown by hand; it now
 takes the unknown versions from the list. The line was removed again then (D12 (a), 30 Nov 2026), and put back on 2 Dec 2026
 (D55 (a)) with a `refuse` entry: a game can list faults it is not known for (`Game.refuse`, fault name to reason), and
-`fixer.diagnose_all` refuses just those, per fault, for its saves. 2.31 refuses the torso fault that way and runs the
-others. A new version whose container reads but whose faults are only partly measured is added the same way.
+`fixer.diagnose_all` gives just those the verdict `not checked`, per fault, for its saves (2 Dec 2026, D57 (a): the fault
+does not cover the save, which is not the same as a save it cannot read). 2.31 leaves the torso fault not checked that way
+and runs the others. A new version whose container reads but whose faults are only partly measured is added the same way.
 
 ## A new body
 
@@ -89,8 +90,12 @@ new module and one entry in the list**:
 1. `src/cp2077_save_fixer/faults/<name>.py` declares a `Fault` (`faults/base.py`): `name` (short, unique), `title` (as a player
    reads it in the output), `blurb` (for the tool's introduction), `after_fix` (what to look for in game), `diagnose`, `fix`
    and `meta_keys`. `diagnose(save, metadata)` returns a `Verdict` with a state of `healthy`, `broken` (fixable), `refused`
-   (with the reason, in a player's words) or `not applicable`; it never raises, and a body-specific or shape-specific refusal
-   is a `refused` verdict, so it refuses only this fault. `fix(save, metadata, verdict)` returns an `Edit`: new bytes for
+   (the fault covers the save but meets a shape it does not know), `not checked` (the fault does not cover this save: a body or
+   game version it is not known for) or `not applicable`, the last three with the reason in a player's words; it never raises, and a
+   shape-specific refusal is a `refused` verdict, so it refuses only this fault. A save's overall state is `broken` if any fault
+   is broken, else `refused` if any is refused, else `healthy` if at least one fault found it healthy (a fault not checked or
+   not applicable does not count against it; the summary names it, "healthy (first-person torso not checked)"), else
+   `not checked`. `fix` treats not checked like healthy for that fault: nothing to fix there. `fix(save, metadata, verdict)` returns an `Edit`: new bytes for
    whole nodes by node index, new values for metadata keys, and the line the tool prints. `meta_keys` lists the metadata keys
    the fix may change; a fix touching another is refused before anything is written.
 2. `src/cp2077_save_fixer/faults/__init__.py`: the import, and the module's fault in `FAULTS`.

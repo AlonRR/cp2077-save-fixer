@@ -1,6 +1,6 @@
 """cp2077-save-fixer: find and fix Cyberpunk 2077 saves that removed mods left broken (see the README for the faults it knows).
 
-  cp2077-save-fixer check [FOLDER ...]   read only: list each save as healthy, broken (fixable) or refused, with why.
+  cp2077-save-fixer check [FOLDER ...]   read only: list each save as healthy, broken (fixable), refused or not checked, with why.
                                          FOLDER is a save folder or the saves folder; default the game's saves folder.
   cp2077-save-fixer fix SAVE [--to NEW]  write a fixed copy of SAVE (a save folder, or a save's name in the game's
                                          saves folder) to a new save, by default the next free ManualSave-N.
@@ -58,8 +58,9 @@ def check(folders):
             r = fixer.check_folder(save)
             reports.append(r)
             print(r.text())
-    n = {s: sum(1 for r in reports if r.state == s) for s in ("broken", "healthy", "refused")}
-    print(f"\n{len(reports)} saves: {n['broken']} broken, {n['healthy']} healthy, {n['refused']} refused")
+    n = {s: sum(1 for r in reports if r.state == s) for s in ("broken", "healthy", "refused", "not checked")}
+    skipped = f", {n['not checked']} not checked" if n["not checked"] else ""
+    print(f"\n{len(reports)} saves: {n['broken']} broken, {n['healthy']} healthy, {n['refused']} refused{skipped}")
     if n["broken"]:
         print("To fix one, close the game and run: cp2077-save-fixer fix <save name>   (it writes a new save beside it)")
     print("\n" + ASK_FOR_SAVES)
