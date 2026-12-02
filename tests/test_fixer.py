@@ -149,7 +149,7 @@ def test_a_known_container_is_read():
 
 @pytest.mark.parametrize("version", [v for v in (269, 278, 0) if v not in {g.save_version for g in known.GAMES}])
 def test_an_unknown_save_version_is_refused(version):
-    # 269 is game 2.31, refused until a broken 2.31 save is seen fixed (docs/extending.md); the list decides
+    # the versions the list does not hold are refused; 269 (game 2.31) is in it since 2 Dec 2026 and so drops out
     with pytest.raises(fixer.Refused, match=str(version)):
         fixer.read_save(broken_raw(save_version=version))
 

@@ -9,6 +9,10 @@ NMST clears exactly those two and nothing else; this module does the same, writt
 The metadata also has `enabledModioInfo`; NMST does not touch it, it is an empty list in every 2.5 save read here (tagged
 or not), and so it is left alone.
 
+Game 2.31 saves hold the same node (5 bytes, one per save) and the same metadata key (36 real saves read, 2 Dec 2026), and
+are handled the same. 7 of them hold the flag at 1 with isModded false: they count as tagged, since the tag is "flag or
+isModded" and the fix clears whichever is set.
+
 Tagged: isModded is true, or the flag is 1. The fix sets the flag to 0 and isModded to false, whichever of the two was set.
 It cannot keep the tag away: NMST reports that a save the game writes with mods installed is tagged again (its companion
 plugin exists to stop that), and the 2.31 saves read here show the tag following the mod classes in ScriptableSystemsContainer.

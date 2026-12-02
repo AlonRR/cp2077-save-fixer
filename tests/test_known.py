@@ -19,6 +19,14 @@ def test_game_versions_and_body_names_are_unique():
     assert len({b.gender for b in known.BODIES}) == len(known.BODIES)
 
 
+def test_a_game_refuses_only_faults_that_exist_and_says_why():
+    from cp2077_save_fixer.faults import FAULTS
+
+    for g in known.GAMES:
+        for fault, why in g.refuse.items():
+            assert fault in {f.name for f in FAULTS} and why.strip()
+
+
 @pytest.mark.parametrize("body", known.BODIES, ids=lambda b: b.name)
 def test_each_body_either_refuses_with_a_reason_or_declares_its_whole_torso(body):
     re.compile(body.marks)

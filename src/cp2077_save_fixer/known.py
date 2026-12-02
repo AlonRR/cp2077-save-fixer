@@ -4,18 +4,31 @@ Everything else in the package reads these two lists when it runs; nothing elsew
 a torso hash. How to add an entry, and what evidence it needs first, is in docs/extending.md.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
 class Game:
     save_version: int  # the uint32 after VASC in sav.dat, and saveVersion in the metadata
     name: str  # as players know it
+    refuse: dict = field(default_factory=dict)  # fault name -> why that fault refuses this game's saves; the others run
 
 
-# Each entry measured on real saves, its container read and its fix loaded in game.
+# Each entry measured on real saves, its container read and its fix loaded in game, except where `refuse` says a fault is
+# not known for it. 2.31: the container and the modded tag's and weather's nodes measured on 36 real saves (2 Dec 2026),
+# no fix of one loaded in game yet. The torso fault was only ever seen on 2.5 saves of a female V.
 GAMES = [
     Game(277, "2.5"),  # 28 Nov 2026
+    Game(
+        269,
+        "2.31",
+        refuse={
+            "torso": (
+                "game 2.31 saves are not known for this fault: it was only seen on game 2.5 saves of a female V, and "
+                "none of the 2.31 saves read so far has it"
+            )
+        },
+    ),  # 2 Dec 2026
 ]
 
 # The game version a build number in the metadata's initialBuildID ("3.0.<build> ...") belongs to: the version V was

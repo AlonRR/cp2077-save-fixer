@@ -10,9 +10,11 @@ game crashes loading it. The same save with only that u32 set to 0 loaded, sunny
 Healthy: the index is below the list's length. Broken: 15 or more, with the node parsing. The fix sets that one u32 to 0
 and changes nothing else, in the metadata or the save.
 
-The list was read from game 2.5's files and has not been compared across versions beyond what the tool already gates on.
-Over 100 saves read here, 2.31 ones among them, the index never exceeded 13 except in the one modded save, so it is judged
-by the 2.5 list. The list's version history is in `weather-states.md`.
+The list was read from game 2.5's files, and it judges saves of every game version this tool reads, 2.31 included: the game
+that loads a 2.31 save today is 2.5, so 2.5's list is what an index is judged against (a 2.31 save left in a removed mod's
+weather crashes on load and cannot be re-saved as 2.5, so only a fix to the 2.31 file saves it). Over 100 saves read here,
+36 of them 2.31, the index never exceeded 13 except in the one modded save. The list's version history is in
+`weather-states.md`.
 
 Refused (this fault only): no WeatherWorldState node under WorldStateSystem, more than one, one with child nodes, or one
 whose bytes do not parse. A save without it is refused, not "not applicable": every save read here (100) has the node.

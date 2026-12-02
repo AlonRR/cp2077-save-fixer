@@ -259,9 +259,14 @@ def _load(folder):
 
 
 def diagnose_all(save, meta, faults=None):
-    """Each fault's Verdict on a parsed save, in list order."""
+    """Each fault's Verdict on a parsed save, in list order. A fault the save's game version lists in `refuse`
+    (known.py) is refused for it, with that reason, and does not run."""
     out = []
+    game = _games().get(struct.unpack_from("<I", save.raw, 4)[0])
     for f in FAULTS if faults is None else faults:
+        if game is not None and f.name in game.refuse:
+            out.append(Verdict(f.name, REFUSED, game.refuse[f.name]))
+            continue
         try:
             out.append(f.diagnose(save, meta))
         except Refused as e:  # a fault reports a refusal as a verdict; this keeps a careless one from refusing the save
