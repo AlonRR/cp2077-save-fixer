@@ -236,6 +236,22 @@ with the modded tag healthy, weather healthy, torso refused as before; the inner
 session, in game 2.5): the tool's fix of ManualSave-31 (2.31, tagged) loaded, reported `24h_weather_fog` (state 2, as
 the save holds), saved again, and its load-menu entry, marked "Version 2.31", shows no modded icon.
 
+## Saves edited outside the game: a stale `fileSize` (read 2 Dec 2026)
+
+The three saves refused for a `fileSize` mismatch (Corpo-1, corpoConvert-1, NomadAllRomance-1; game 2.31, all three
+folders written within the same millisecond each on 2 Mar 2026) are edited copies of ordinary saves, not saves the game
+wrote. The user named them with a mod that gives saves better names (Q56, 2 Dec 2026).
+- Each one's metadata is its source's, unchanged: `name` still reads ManualSave-4 (Corpo-1) or ManualSave-10 (the other
+  two), and `fileSize` is exactly the source's `sav.dat` size (2627175 and 2566432 bytes).
+- Against its source, only 3 of about 460 nodes differ: `PersistencySystem2` (about 85 KB smaller), the quest facts
+  table and one more (`MovingPlatformSystem` or `ScriptableSystemsContainer`). Corpo-1 adds two quest facts set to 1,
+  corpoConvert-1 and NomadAllRomance-1 the same one fact; those two differ from each other in
+  `ScriptableSystemsContainer` alone. A save the game writes differs from an earlier one in hundreds of nodes.
+- Read without the size check, all three parse, and every fault reads as on its source: Corpo-1 healthy, the other two
+  tagged as modded.
+
+So the size mismatch marks a save rewritten by another tool, not a damaged one. Whether the game minds it is not known.
+
 ## Not known yet
 
 Leads for other faults, from the web search of 30 Nov 2026, are in `docs/research/save-break-search-2026-11-30/README.md`.
@@ -244,5 +260,5 @@ created before 2.5. The broken saves here are of a V created on 2.5 after its bo
 
 - A broken male save; other body mods than the one this was found with; the torso fault on game 2.31 (refused until one is seen);
   game versions other than 2.5 and 2.31; a weather fix of a 2.31 save loaded in game (no 2.31 save with a mod's weather seen).
-- Whether a mismatched metadata `fileSize` matters to the game: such saves are refused, conservatively. Three seen, all renamed
-  copies from elsewhere.
+- Whether a mismatched metadata `fileSize` matters to the game: such saves are refused, conservatively. Three seen, all
+  edited copies of the user's own saves (above).
