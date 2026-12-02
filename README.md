@@ -18,6 +18,12 @@ changed. It refuses, with the reason, any save it does not fully recognise.
   [NMST Modded Save Cleaner](https://www.nexusmods.com/cyberpunk2077/mods/36665) does, and nothing else. The tag comes back
   if the game saves again with mods still installed (as NMST reports for 2.5). Unlike the torso fix, this one works on a male
   V's save too.
+- **A weather left by a removed weather mod**: a weather mod adds weather states of its own, and a save made in one of
+  them crashes on load once the mod is removed (seen with Nova City 2: the save crashed with the mod gone and loaded,
+  sunny, with one number changed). A save holds its current weather as a number, a position in the base game's list of 15
+  weather states; the fix sets a number past that list to 0, sunny, and nothing else. If you still have the weather mod
+  installed you do not need this fix, since the save loads with the mod. A save made with the mod but in one of the
+  game's own weathers loads without it and is left alone.
 
 The tool says, for each save, what each fault found (healthy, broken, refused with its reason, or not applicable), and one
 fixed copy has every fixable fault fixed. A save one fault refuses can still have another fixed, with the refused part left
@@ -41,6 +47,7 @@ tool with a test, and the next release fixes saves like it.
   mod can remove from a save that never loads
   ([HackReveal Save Fix](https://www.nexusmods.com/cyberpunk2077/mods/39327) prevents it in game). A tool working on
   the file could.
+- **A save that still crashes on load after the weather fix** is wanted too, with the weather mod's name if you know it.
 - A save holds your playthrough (V's appearance, quests, items, choices); send it only if you are fine with that being
   public.
 
@@ -56,6 +63,11 @@ the fix:
 **The modded tag** is cleared in any 2.5 save it can read whose `isModded` is true or false and whose `ModdingSystem` node is
 5 bytes with a flag of 0 or 1. It was checked on this tool's own saves, and the cleared save has not been loaded in game yet
 (`docs/findings.md`, "The modded tag").
+
+**The weather** is fixed in any 2.5 save it can read whose weather node parses and holds a state number of 15 or more. It
+loaded in game with the number set to 0 (one save, from Nova City 2), and a save still crashing after this fix is wanted
+(below). A save with no weather node, more than one, or one this tool cannot read is refused for this fault only
+(`docs/findings.md`, "The weather from a removed mod").
 
 It refuses, with the reason, everything else: for the torso, male V (a healthy male save looks like a broken female one, so a
 fix would damage it) and torso groups holding entries it does not know; for any fault, saves whose layout differs in any way
@@ -81,7 +93,7 @@ uv run cp2077-save-fixer fix QuickSave-3
 ```
 
 writes the fixed copy as the next free `ManualSave-N` beside it and checks the new file by reading it back. Load that save in
-the game; keep the original until you have seen what was fixed (the torso back, the modded icon gone). `--to <folder>` names the new save folder instead.
+the game; keep the original until you have seen what was fixed (the torso back, the modded icon gone, the save loading in sunny weather). `--to <folder>` names the new save folder instead.
 
 Exit codes for `fix`: 0 fixed, 2 refused, 3 nothing to fix.
 

@@ -15,8 +15,8 @@ D21 (a), 30 Nov 2026). The release readme says the same from the next release on
 The live page took the new summary and bullet the same day (checked through the API, below), and the request for
 saves that hang on the loading screen (D29 (a), 30 Nov 2026).
 
-**Next release (text only, not on the live page):** the description below names the modded tag as the second fault and
-carries a Credits section (D41 (a), 30 Nov 2026: "make sure to attribute them as well as other mods we use"). The live page
+**Next release (text only, not on the live page):** the description below names the modded tag as the second fault and the weather
+left by a removed weather mod as the third, and carries a Credits section (D41 (a), 30 Nov 2026: "make sure to attribute them as well as other mods we use"). The live page
 still shows the 0.2.0 text until the user says to change it.
 
 **Editing the page:** the full description is saved only from the editor's "View source" mode. A text box holding the
@@ -65,6 +65,12 @@ with the reason, so it never guesses on your save.
   NMST Modded Save Cleaner does (https://www.nexusmods.com/cyberpunk2077/mods/36665). The tag comes back if the game saves
   again with mods still installed (as NMST reports for 2.5). This works on a male V's save too. It has been checked on the
   author's own saves and not yet loaded in game.
+- **A weather left by a removed weather mod.** A weather mod adds weather states of its own, and a save made in one of
+  them can crash on load once the mod is removed (seen with Nova City 2). A save holds its current weather as a number,
+  a position in the base game's list of 15 weather states. The fix sets a number past that list to 0, sunny, and nothing
+  else, so the save loads in sunny weather. If you still have the weather mod installed you do not need this fix, since
+  the save loads with the mod; a save made with the mod but in one of the game's own weathers loads without it and is left
+  alone. Loaded in game on one save (from Nova City 2). Still crashing after this fix? Please send that save.
 
 The tool tells you, for each save, what each fault found. One fixed copy has every fixable fault fixed; a fault the tool
 refuses is left byte for byte as it was.
@@ -112,6 +118,8 @@ Source and tests (MIT): https://github.com/AlonRR/cp2077-save-fixer
 - 2.5 Invisible Torso Save Fix and Notes for Body Modders (https://www.nexusmods.com/cyberpunk2077/mods/36271): fixed the
   torso fault first.
 - HackReveal Save Fix (https://www.nexusmods.com/cyberpunk2077/mods/39327): found the cause of the loading-screen freeze.
+- Nova City 2 (https://www.nexusmods.com/cyberpunk2077/mods/12490): its author documented, on the mod's page, that a save
+  made in its weather crashes once the mod is removed, and that loading it into sunny weather is the remedy.
 - The save format was learned from WolvenKit (GPL-3.0), CyberCAT (MIT), RelicWriter's format documents (GPL-3.0),
   cp2077-nativedb (MIT) and CyberpunkPythonHacks (0BSD). No code was copied from any of them.
 - Clean Act 1 - 2 Saves (https://www.nexusmods.com/cyberpunk2077/mods/38517): its unmodded saves were the test baseline.

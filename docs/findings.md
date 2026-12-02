@@ -158,6 +158,33 @@ ManualSave-47) and ManualSave-49 (male, from AutoSave-4); each differs from its 
 fix's output warns. Still open: whether the load menu shows the cleared copies without the icon (T47, the user's), and a
 save made from a cleared copy with no mods installed.
 
+## The weather from a removed mod (measured and written 2 Dec 2026)
+
+**The fault.** `WorldStateSystem/WeatherWorldState` holds a u32 at byte 53, the current state's index into the base game's
+weather list (15 states, 0 = `24h_weather_sunny`; `docs/research/save-format-2026-11-30/weather-node.md`, `weather-states.md`).
+A save made in Nova City 2's own weather held 44 there and crashed on load once the mod was removed; the same save with only
+that u32 set to 0 loaded, sunny, and saved again normally (`docs/research/controlled-tests.md`, Test 3). A save made with the
+mod but in a base state (index 0) loaded fine without it. Over 100 saves read, the index never exceeds 13 except that one.
+The module `faults/weather.py` calls a save broken when the index is 15 or more and the node parses, and its fix sets that u32
+to 0 and nothing else; it refuses (this fault only) a save with no such node, several, one with children, or one that does
+not parse. The list was read from game 2.5's files; 2.31 saves read here never exceeded 13, and the list's version history is
+in `weather-states.md`.
+
+**Check over every save at hand (read only, 2 Dec 2026, the tool's own `check`):**
+- the game's saves folder, 82 saves: weather healthy 46; the other 36 are refused whole by the tool's save-version gate (save
+  version 269, game 2.31), before any fault runs, so they have no weather verdict from the tool (their index was read by the
+  research parser: none above 13);
+- the port session's controlled tests, 21 saves: weather healthy 20, broken 1 (N2, state 44, as expected).
+
+**N2 fixed with the tool compared with `N2w`** (the copy that loaded in game, made with only the weather edit). Compared node by
+node after decompressing, `cp2077-save-fixer fix N2` against `N2w`: of 407 nodes, only `ModdingSystem` differs (N2w keeps the
+flag at 1, the tool also cleared N2's modded tag, as N2 is tagged modded). `WorldStateSystem/WeatherWorldState` (143 bytes) is
+byte for byte the same as `N2w`'s, and differs from N2's in byte 53 to 56 alone; `WorldStateSystem`, which encloses it, is the
+same too.
+
+**Not tested in game:** the tool's own fixed copy of N2 (the weather node matches the one that loaded; the modded tag part
+matches the earlier modded-tag fix, itself loaded with mods on); a save from another weather mod.
+
 ## Not known yet
 
 Leads for other faults, from the web search of 30 Nov 2026, are in `docs/research/save-break-search-2026-11-30/README.md`.

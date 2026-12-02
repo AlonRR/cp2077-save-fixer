@@ -16,6 +16,11 @@ the pages were read for what they say about the fault, not for their permissions
   (Nexus 36665; source: https://github.com/strifehart/2077-nmst-modded-save-cleaner, MIT). It found that a save marks itself
   modded in two places, `isModded` in the metadata and a one-byte flag in sav.dat's `ModdingSystem` node, and that clearing only
   the first does not last. The fix here clears the same two things; we read its source and wrote our own code.
+- **The weather from a removed mod (the third fault):** [Nova City 2](https://www.nexusmods.com/cyberpunk2077/mods/12490)
+  (Nexus 12490). Its author documented on the mod's page that a save made in its weather crashes once the mod is removed,
+  and that loading it into sunny weather is the remedy. We measured where the save keeps its weather (a number in the
+  weather node, byte 53) and that setting it to 0 loads the save, sunny; the fix is written from that, not from the mod.
+  [WolvenKit](https://github.com/WolvenKit/WolvenKit) (below) was read for the base game's weather list.
 - **The loading-screen freeze (reported, not yet fixed here):** [HackReveal Save Fix](https://www.nexusmods.com/cyberpunk2077/mods/39327)
   (Nexus 39327) found its cause, an enemy netrunner's reveal effect left on V, and prevents it in game.
 
