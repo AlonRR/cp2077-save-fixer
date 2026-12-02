@@ -232,7 +232,9 @@ claim; the conservative refusal stays).
 **Fix round trip of the 24 broken 2.31 saves** (into a temporary folder, not the saves folder): 24 written, 24 read back, each
 with the modded tag healthy, weather healthy, torso refused as before; the innermost differing node against the original is
 `ModdingSystem` in all 24 (`node_diff --innermost`), and the metadata differs in `fileSize` and `name` in all 24 and in
-`isModded` in 17 (the other 7 had it false already). Nothing else. None of these copies has been loaded in game.
+`isModded` in 17 (the other 7 had it false already). Nothing else. One was loaded in game (2 Dec 2026, by the port
+session, in game 2.5): the tool's fix of ManualSave-31 (2.31, tagged) loaded, reported `24h_weather_fog` (state 2, as
+the save holds), saved again, and its load-menu entry, marked "Version 2.31", shows no modded icon.
 
 ## Not known yet
 
@@ -241,6 +243,6 @@ It also records another author's fix for the torso fault (Nexus 36271), which gi
 created before 2.5. The broken saves here are of a V created on 2.5 after its body mod was removed (`initialBuildID`).
 
 - A broken male save; other body mods than the one this was found with; the torso fault on game 2.31 (refused until one is seen);
-  game versions other than 2.5 and 2.31; a modded-tag or weather fix of a 2.31 save loaded in game.
+  game versions other than 2.5 and 2.31; a weather fix of a 2.31 save loaded in game (no 2.31 save with a mod's weather seen).
 - Whether a mismatched metadata `fileSize` matters to the game: such saves are refused, conservatively. Three seen, all renamed
   copies from elsewhere.
