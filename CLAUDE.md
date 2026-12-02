@@ -3,6 +3,8 @@
 Read `docs/brief.md` first: it is this repo's goal, scope and the facts so far. The user-level rules apply (open items at the end of
 every reply, question IDs, commits as `type(scope): summary`, Gitea only, test-first).
 
+- **GitHub pushes have standing approval** (the user, A59, 2 Dec 2026): this repo's `main` and its release tags go to
+  the public `github` remote after Gitea, by fast-forward only, never forced, always through the secret gate.
 - **Never commit a save file** (`sav.dat`, metadata, screenshots): saves hold personal play data. Tests build synthetic saves.
 - **Never write into a save folder in place without a backup**, and never while the game is running.
 - **It is a save fixer, not a torso fixer** (the user, 30 Nov 2026): names, pages and the tool's own text present a fixer
