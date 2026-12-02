@@ -73,12 +73,16 @@ def male_cc():
     return cc_node([m[o] for o in opts], [m[o] for o in opts])
 
 
-def make_save(nodes_data, names=None, chunk=64, save_version=277, game_version=2500):
+def make_save(nodes_data, names=None, chunk=64, save_version=277, game_version=2500, nested=None):
     """A sav.dat laid out as a real one: VASC, save and game version, 13 bytes, FZLC at 25, contiguous 4ZLX chunks of
-    `chunk` bytes (the last shorter), then the EDON node table and its offset and ENOD."""
+    `chunk` bytes (the last shorter), then the EDON node table and its offset and ENOD.
+
+    `nested` = {child index: (parent index, byte offset inside the parent)}: that node's bytes are not appended, they lie
+    inside its parent's (which must come earlier and hold them), as a real save's child nodes do; siblings are chained."""
     base = 400
+    nested = nested or {}
     names = names or [f"node{k}" for k in range(len(nodes_data))]
-    data = b"".join(nodes_data)
+    data = b"".join(d for k, d in enumerate(nodes_data) if k not in nested)
     pieces = [data[i : i + chunk] for i in range(0, len(data), chunk)]
     body, table, off = b"", [], base
     for p in pieces:
@@ -92,8 +96,21 @@ def make_save(nodes_data, names=None, chunk=64, save_version=277, game_version=2
     head += b"\x00" * (base - len(head))
     ns, o = [], base
     for k, (nm, nd) in enumerate(zip(names, nodes_data, strict=True)):
-        ns.append({"name": nm, "next": k + 1 if k + 1 < len(nodes_data) else -1, "child": -1, "offset": o, "size": len(nd)})
-        o += len(nd)
+        if k in nested:
+            parent, rel = nested[k]
+            at = ns[parent]["offset"] + rel
+        else:
+            at = o
+            o += len(nd)
+        ns.append({"name": nm, "next": -1, "child": -1, "offset": at, "size": len(nd)})
+    last = {}
+    for k, n in enumerate(ns):
+        parent = nested[k][0] if k in nested else None
+        if parent in last:
+            ns[last[parent]]["next"] = k
+        elif parent is not None:
+            ns[parent]["child"] = k
+        last[parent] = k
     tpos = base + len(body)
     return head + body + sr.node_table_bytes(ns) + struct.pack("<I", tpos) + b"ENOD"
 
@@ -103,14 +120,30 @@ def modding_node(flag=0, index=3):
     return struct.pack("<I", index) + bytes([flag])
 
 
-def save_with_cc(blob, modding=None, **kw):
+def weather_node(state=0, sources=("RuntimeSystemWeather", "RuntimeSystemWeather"), trailer=1, index=331):
+    """The bytes of a WorldStateSystem/WeatherWorldState node as `docs/research/save-format-2026-11-30/weather-node.md`
+    lays them out: 53 fixed bytes, the u32 state index at 53, two sources (current weight 1.0, previous 0.0), a trailer."""
+    out = struct.pack("<IfiB2f8fI", index, 0.5, 12, 1, 0.0, 0.0, *range(8), state)
+    for k, name in enumerate(sources):
+        out += bytes([0x80 | len(name)]) + name.encode("ascii") + struct.pack("<IfffI", 0, 1.0 - k, 2.5, 0.16, 2)
+    return out + struct.pack("<I", trailer)
+
+
+def save_with_cc(blob, modding=None, weather=0, **kw):
     """A save with inventory, the customization node `blob`, quests, and, when `modding` is a flag byte (0 or 1) or the
-    node's whole bytes, a ModdingSystem node last (node 3)."""
+    node's whole bytes, a ModdingSystem node last (node 3). `weather` (default state 0; None for none) adds a WorldStateSystem node (8 bytes of its own)
+    holding a WeatherWorldState child: the child's state index when an int, its whole bytes when bytes."""
     nodes, names = [b"a" * 90, blob, b"c" * 130], ["inventory", sr.CC_NODE, "quests"]
     if modding is not None:
         nodes.append(modding_node(modding) if isinstance(modding, int) else modding)
         names.append("ModdingSystem")
-    return make_save(nodes, names=names, **kw)
+    nested = {}
+    if weather is not None:
+        child = weather_node(weather) if isinstance(weather, int) else weather
+        nodes += [b"w" * 8 + child, child]
+        names += ["WorldStateSystem", "WeatherWorldState"]
+        nested = {len(nodes) - 1: (len(nodes) - 2, 8)}
+    return make_save(nodes, names=names, nested=nested, **kw)
 
 
 def write_folder(path, raw, gender="Female", save_version=277, extra_files=True, is_modded=False):
