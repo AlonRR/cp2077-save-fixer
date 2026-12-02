@@ -127,8 +127,10 @@ none of the others asked for); saving and loading the outfit both returned true.
   byte 57), the u32 at byte 53 is 0 in N1 and every sunny test save, 13 in W2 and W3 (`q306_rainy_night`) and 44 in N2
   (mist). Over 100 saves read on 2 Dec 2026 (the game's saves folder and these tests), the field ranges from 0 to 13
   wherever this layout holds, except N2. So it reads as the index of the current state in the weather list, and an
-  index past the end of the base game's list as the cause of the crash. Not yet shown: the field's meaning, and the
-  other layouts (other sources, 120 to 144 bytes), which this offset does not fit.
+  index past the end of the base game's list as the cause of the crash. Not yet shown: the field's meaning. The
+  other layouts (other sources, 120 to 144 bytes) keep it at byte 53 too: the header is fixed and only the source
+  names vary (`weather_node.py`, `docs/research/save-format-2026-11-30/weather-node.md`, 9f658e7; 101 of 101 saves
+  parse).
 - **Next, to test the lead in game:** load N1 without the mod (a control: a save made with the mod, in a base-game
   state), and load `N2w`, a copy of N2 with only that field set to 0, without the mod. Written 2 Dec 2026 by a scratch
   fault through `fix_folder` into the git-ignored `out/experiments/N2w`; it differs from N2 in WeatherWorldState
