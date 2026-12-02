@@ -112,3 +112,29 @@ none of the others asked for); saving and loading the outfit both returned true.
 - With the mod removed, W2 loaded, the game reported `q306_rainy_night` again after 15 s, and W3 was saved.
 - **The wiki's broken save did not reproduce** with this mod on 2.5: a state the base game defines is no fault once
   the mod is gone. A mod adding a state of its own (Nova City 2) was not tested.
+
+**Test 3 (Nova City 2, 2.3.2), from ManualSave-47, run 1 to 2 Dec 2026 by the port session; steps 1 to 3.**
+- The main file is one archive plus a weather list for another mod (WeatherSwitcher, not installed, so left out); it
+  has no RED4ext or redscript part. Two lighting mods already installed stayed in, as agreed.
+- N1 and N1b were sunny. Moving the clock on, the weather went from sunny to `24h_weather_mist`, one of Nova City's own
+  states, after 300 game minutes. N2 was saved there.
+- **With Nova City 2 removed, N2 crashed on load**: the game reached the world, then an access violation reading
+  address 0xA8 in the game's executable, about 160 s after the load began. The port session keeps the dump. No N3.
+- N1, N1b, N2: 407 nodes each, the same paths; outside the 24 noise nodes, N2 differs from N1 only in the nodes play
+  time moves (clock, journal, community, stats, item counter, quest facts). The weather source is again named
+  `RuntimeSystemWeather`; no state name is stored as text.
+- **A lead in WeatherWorldState:** in the 143-byte layout (source `RuntimeSystemWeather`, a 0x94 string marker at
+  byte 57), the u32 at byte 53 is 0 in N1 and every sunny test save, 13 in W2 and W3 (`q306_rainy_night`) and 44 in N2
+  (mist). Over 100 saves read on 2 Dec 2026 (the game's saves folder and these tests), the field ranges from 0 to 13
+  wherever this layout holds, except N2. So it reads as the index of the current state in the weather list, and an
+  index past the end of the base game's list as the cause of the crash. Not yet shown: the field's meaning, and the
+  other layouts (other sources, 120 to 144 bytes), which this offset does not fit.
+- **Next, to test the lead in game:** load N1 without the mod (a control: a save made with the mod, in a base-game
+  state), and load `N2w`, a copy of N2 with only that field set to 0, without the mod. Written 2 Dec 2026 by a scratch
+  fault through `fix_folder` into the git-ignored `out/experiments/N2w`; it differs from N2 in WeatherWorldState
+  alone (and the metadata `name`, `fileSize`).
+
+**T47, in the load menu (2 Dec 2026, by the port session):** ManualSave-49 (tag cleared) shows no modded icon;
+AutoSave-4 (tagged) shows it. ManualSave-47 and -48 were not captured (they sit below about 70 entries, and other
+windows took the keyboard focus while scrolling). The menu shows 61 h 42 min of play for both, though their metadata
+`playTime` reads 51 h 50 min.
