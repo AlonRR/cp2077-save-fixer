@@ -13,6 +13,8 @@
 - **Game 2.31 saves** are now checked and fixed for the modded tag and the weather. The invisible-torso fix stays for game
   2.5 saves of a female V.
 - The save report names the save's current weather.
+- A fault that does not cover a save (the torso fault on a male V or on game 2.31) now reads "not checked", with the
+  reason, and a save with nothing wrong reads "healthy" instead of "refused".
 - Still never changes a save: the fix is a new ManualSave beside it. Saves it does not fully recognise are refused, with
   the reason. A save that is still broken after the fix (above all one that still crashes on load) is wanted: see the
   readme for where to send it.

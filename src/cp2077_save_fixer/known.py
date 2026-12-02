@@ -16,7 +16,7 @@ class Game:
 
 # Each entry measured on real saves, its container read and its fix loaded in game, except where `refuse` says a fault is
 # not known for it. 2.31: the container and the modded tag's and weather's nodes measured on 36 real saves (2 Dec 2026),
-# no fix of one loaded in game yet. The torso fault was only ever seen on 2.5 saves of a female V.
+# and a modded-tag fix of one loaded in game 2.5 with no modded icon (ManualSave-31, 2 Dec 2026). The torso fault was only ever seen on 2.5 saves of a female V.
 GAMES = [
     Game(277, "2.5"),  # 28 Nov 2026
     Game(
