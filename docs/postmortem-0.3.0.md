@@ -9,9 +9,10 @@ working sessions' transcripts, git and these docs.
 - 0.3.0 (tag v0.3.0, 2 Dec 2026) added two fixes: the modded tag and a removed mod's weather. It went to GitHub and Nexus.
   It had 14 GitHub downloads by 4 Dec; the Nexus file was still in its virus scan.
 - On 4 Dec the user played a save the tool had fixed (ManualSave-50, a fix of an edited 2.31 save). It loaded, showed no
-  modded icon, and crashed about 20 s into play, twice. Its unfixed source played fine.
-- A fix of the unedited ManualSave-10 (ManualSave-51) crashed the same way, by our reading of the user's answer. That
-  reading was not confirmed (`docs/findings.md`, T66), and the scripted runs requested on 4 Dec start with 51 to settle it.
+  modded icon, and crashed about 20 s into play. Its unfixed source played fine.
+- A fix of the unedited ManualSave-10 (ManualSave-51) crashed the same way by hand (T66; Q70 confirmed the save). Under the
+  port session's script, which loads the save and teleports V around, 51 ran 300 s three times without a crash, so the
+  script does not yet reproduce hand play (`docs/findings.md`).
 - Every fixed save gets the same treatment: the container is rebuilt and recompressed, the tag is cleared, `isModded` is
   set false, and the metadata is rewritten. Four saves that take these apart one at a time (ManualSave-52 to -55) are
   being played by script.

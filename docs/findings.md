@@ -270,10 +270,9 @@ suspect, from a single crash. The earlier in-game checks of that fix (ManualSave
 each save and saved once; none was played for minutes. To tell a one-off from a fault: ManualSave-50 played again, and
 ManualSave-51, the tool's fix of the unedited ManualSave-10 (4 Dec 2026), played for a few minutes.
 
-**T66 (4 Dec 2026): "crash after ~20sec".** The answer does not name the save; it was read as ManualSave-51 (the fix
-of the unedited ManualSave-10) and that reading was not confirmed, so "the tool's output crashes and its source does
-not" rests on ManualSave-50 for certain and on ManualSave-51 by that reading. The scripted runs below (51 first, as the
-control) settle it. The fix does three things a player cannot see apart: it rebuilds the container (recompressing
+**T66 (4 Dec 2026): "crash after ~20sec".** The save was ManualSave-51, the fix of the unedited ManualSave-10 (the
+user, Q70, 4 Dec 2026: "I only tested 51"). So by hand each fixed copy crashed once at about 20 s (50 in T63, 51 in T66)
+and each source played fine (T65). The fix does three things a player cannot see apart: it rebuilds the container (recompressing
 it: rebuilt with the `ModdingSystem` node unchanged, ManualSave-10's `sav.dat` goes from 2566432 to 2495359 bytes, so the
 earlier weather test N2w, played about 15 s, went through this too), clears the `ModdingSystem` flag, and sets `isModded`
 false, besides re-writing the metadata (`name`, `fileSize`, JSON layout). Four saves written from ManualSave-10 on 4 Dec
@@ -289,9 +288,9 @@ in play about 180 s with `-Wander` and did not crash (no crash report, 85 freeze
 needs what the harness skipped. Next: 51 again with the popup closed, then ManualSave-50 (the save whose crash is certain).
 Runs a155b-m51 and a155c-m51 (same evening, `out/a155b-m51/`, `out/a155c-m51/`): 300 s in play each with `-Wander`, no
 crash; in run c the first popup was closed about 72 s after the player appeared and the screen stayed clear for at least
-60 s while V moved. So under the harness ManualSave-51 does not crash in 3 runs. Either 51 does not crash and the hand
-crash was ManualSave-50 (a fix of a save edited outside the game), or the crash needs real walking the harness does not
-make. ManualSave-50 under the harness is next.
+60 s while V moved. So under the harness ManualSave-51 does not crash in 3 runs, though it crashed by hand (Q70). The
+harness does not yet reproduce what hand play does: its wander teleports V instead of walking with keys, and it loads by
+CONTINUE from a fresh start, not from the load menu. Next: 51 with walking by key input.
 
 ## Not known yet
 
