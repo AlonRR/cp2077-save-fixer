@@ -290,7 +290,9 @@ Runs a155b-m51 and a155c-m51 (same evening, `out/a155b-m51/`, `out/a155c-m51/`):
 crash; in run c the first popup was closed about 72 s after the player appeared and the screen stayed clear for at least
 60 s while V moved. So under the harness ManualSave-51 does not crash in 3 runs, though it crashed by hand (Q70). The
 harness does not yet reproduce what hand play does: its wander teleports V instead of walking with keys, and it loads by
-CONTINUE from a fresh start, not from the load menu. Next: 51 with walking by key input.
+CONTINUE from a fresh start, not from the load menu. Run a156-m50 (same evening, `out/a156-m50/`): ManualSave-50, which
+crashed by hand in T63, ran 300 s with wander, both popups closed and about 110 s of clear screen, with no crash. So 0 of
+4 scripted runs crashed, against 2 of 2 hand runs; the harness is not yet a stand-in for hand play on this crash.
 
 ## Not known yet
 
