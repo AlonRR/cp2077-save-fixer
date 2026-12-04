@@ -129,3 +129,15 @@ uv run ruff format --check
 Run `scripts/install-hooks.sh` once per clone: it makes `.git/hooks/pre-push` run `scripts/check.sh` (ruff and pytest). An existing
 pre-push hook is kept as `pre-push.gate` and still runs first, with the same arguments and stdin; a refusal from either stops
 the push. Worktrees share the clone's hooks folder, so one install covers them.
+
+### What the read-back checks prove
+
+`fixer.verify_folders(source, fixed)` (also `python scripts/verify_pair.py <source> <fixed>`) re-reads a fixed folder from disk
+with the tool's own reader. It checks that sav.dat parses, that the node count, names and tree equal the source's, that every
+node but the edited ones is byte-identical after decompression, and that the metadata's `fileSize` is the size of sav.dat on
+disk and its `name` and `isModded` are the intended ones. `fix_folder` runs it on its staged output and removes the output and
+raises `Refused` when it fails. `tests/test_round_trip.py` sweeps the same properties over synthetic saves (rebuild with no
+change, one-node edits, every combination of the three faults).
+
+These checks prove that the tool's writer agrees with its own reader. They cannot prove that the game accepts the save: the
+0.3.0 output passed the equivalent checks and still crashed in game (docs/findings.md).

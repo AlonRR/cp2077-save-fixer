@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 out/
-work/
 *.dat
 .venv/
+.hypothesis/
+work/

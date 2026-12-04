@@ -14,7 +14,11 @@ cp2077-save-fixer = "cp2077_save_fixer.cli:main"
 build = [
     "pyinstaller>=6.22.3",
 ]
-dev = ["pytest>=8", "ruff>=0.8"]
+dev = [
+    "hypothesis>=6.170.28",
+    "pytest>=8",
+    "ruff>=0.8",
+]
 
 [build-system]
 requires = ["hatchling"]

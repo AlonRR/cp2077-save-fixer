@@ -8,7 +8,6 @@ Nothing is written in place: a fix goes to a new save folder. The game versions 
 known.py, and read from there when it runs.
 """
 
-import copy
 import json
 import os
 import re
@@ -384,6 +383,53 @@ def _rebuild(raw, nodes):
     return new
 
 
+@dataclass
+class Verified:
+    """What verify_folders found: the nodes whose decompressed bytes differ from the source's, and the metadata keys besides
+    name and fileSize that differ."""
+
+    changed_nodes: list
+    changed_meta: list
+
+
+def verify_folders(src, fixed, node_edits=None, meta_edits=None, name=None):
+    """Re-read a fixed save folder from disk and check it against its source folder; Refused on any mismatch. Reads only.
+
+    Always: the fixed sav.dat parses with the same reader; it has the source's node count, names and tree; its metadata's
+    fileSize is the size of the sav.dat on disk and its name is `name` (default: the folder's name); nothing beside the
+    metadata object changed in the metadata file. With `node_edits` (the fix's edits, as _as_edits reads them) every node
+    but the edited ones must be byte-identical after decompression; with `meta_edits` only those metadata keys may differ.
+    Without them the changes are reported in the result for the caller to judge.
+
+    This proves the tool's writer agrees with its reader, not that the game accepts the save."""
+    src, fixed = Path(src), Path(fixed)
+    name = name or fixed.name
+    raw, _, doc, old = _load(src)
+    sav = fixed / "sav.dat"
+    if not sav.is_file():
+        raise Refused(f"{fixed.name} has no sav.dat")
+    new = sav.read_bytes()
+    s = parse_container(new)
+    _, back, nmeta = _metadata(fixed)
+    meta = doc["Data"]["metadata"]
+    if [(n["name"], n["next"], n["child"]) for n in s.nodes] != [(n["name"], n["next"], n["child"]) for n in old.nodes]:
+        raise Refused("the written save's node count, names or node tree differ from the source's")
+    size = sav.stat().st_size
+    if nmeta.get("fileSize") != size:
+        raise Refused(f"the written metadata's fileSize ({nmeta.get('fileSize')!r}) is not the size of sav.dat ({size})")
+    if nmeta.get("name") != name:
+        raise Refused(f"the written metadata's name ({nmeta.get('name')!r}) is not {name!r}")
+    if _beside_metadata(back) != _beside_metadata(doc):
+        raise Refused("the written metadata file changed outside its metadata")
+    if node_edits is not None:
+        verify_rebuilt(raw, new, node_edits)
+    if meta_edits is not None:
+        verify_metadata(meta, nmeta, meta_edits, name, size)
+    changed = [a["name"] for a, b in zip(old.nodes, s.nodes, strict=True) if old.node_blob(a["id"]) != s.node_blob(b["id"])]
+    keys = sorted(k for k in meta.keys() | nmeta.keys() if k not in ("name", "fileSize") and meta.get(k) != nmeta.get(k))
+    return Verified(changed, keys)
+
+
 def fix_folder(src, dst=None, game_running=None, faults=None):
     """Write a fixed copy of save folder `src` to a new folder `dst` (default: the next free ManualSave-N beside it).
 
@@ -409,7 +455,6 @@ def fix_folder(src, dst=None, game_running=None, faults=None):
         if undeclared:
             raise Refused(f"the fix for {_title(faults, v.fault)} changes metadata it does not declare: {', '.join(undeclared)}")
     node_edits, meta_edits = _merge(edits)
-    old_doc = copy.deepcopy(doc)
     dst = Path(dst) if dst else next_manual_save(src.parent)
     if dst.exists():
         raise Refused(f"{dst} exists; choose a new folder")
@@ -440,12 +485,9 @@ def fix_folder(src, dst=None, game_running=None, faults=None):
             json.dump(doc, fh, indent=2)
         if (stage / "sav.dat").read_bytes() != new:
             raise Refused("the written sav.dat does not read back as written")
-        verify_rebuilt(raw, (stage / "sav.dat").read_bytes(), node_edits)
-        with open(stage / mf.name, encoding="utf-8") as fh:
-            back = json.load(fh)
-        verify_metadata(old_doc["Data"]["metadata"], back["Data"]["metadata"], meta_edits, dst.name, len(new))
-        if _beside_metadata(back) != _beside_metadata(old_doc):
-            raise Refused("the written metadata file changed outside its metadata")
+        verify_folders(src, stage, node_edits=node_edits, meta_edits=meta_edits, name=dst.name)
+        if (src / "sav.dat").read_bytes() != raw:
+            raise Refused("the source save changed while the fix ran; nothing was kept")
         stage.rename(dst)
     except BaseException:
         shutil.rmtree(stage, ignore_errors=True)
