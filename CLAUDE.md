@@ -19,6 +19,10 @@ every reply, question IDs, commits as `type(scope): summary`, Gitea only, test-f
   (`docs/extending.md`); until then it is refused and asked for.
 - **Nexus through its API** (the user, 30 Nov 2026): read and search Nexus with `https://api.nexusmods.com/v3`
   (`https://api-docs.nexusmods.com/`), not the browser, where the API offers it.
+- **A release needs a played fix, not a loaded one** (the user, D69 (a), 4 Dec 2026, after 0.3.0 shipped a fix whose
+  output crashed about 20 s into play): each fix a release carries is played in game for about 10 minutes on a save it
+  wrote, recorded in `docs/findings.md`, and release text says "checked in game" only where such a record exists. The
+  play is driven by script or agent input, never by the user's own play.
 - **A game bug that leaves a save broken is in scope too** when only a fix to the file can repair it (the user, D29 (a),
   30 Nov 2026): first the 2.5 save that hangs on the loading screen with a stuck HackReveal effect, once a player sends
   one (`docs/research/save-break-search-2026-11-30/README.md`).
