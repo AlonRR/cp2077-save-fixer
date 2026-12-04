@@ -270,6 +270,17 @@ suspect, from a single crash. The earlier in-game checks of that fix (ManualSave
 each save and saved once; none was played for minutes. To tell a one-off from a fault: ManualSave-50 played again, and
 ManualSave-51, the tool's fix of the unedited ManualSave-10 (4 Dec 2026), played for a few minutes.
 
+**T66 (4 Dec 2026): it crashed again after about 20 s.** So the tool's output crashes in this install (game 2.5 with mods)
+and its source does not. The fix does three things a player cannot see apart: it rebuilds the container (recompressing
+it: rebuilt with the `ModdingSystem` node unchanged, ManualSave-10's `sav.dat` goes from 2566432 to 2495359 bytes, so the
+earlier weather test N2w, played about 15 s, went through this too), clears the `ModdingSystem` flag, and sets `isModded`
+false, besides re-writing the metadata (`name`, `fileSize`, JSON layout). Four saves written from ManualSave-10 on 4 Dec
+2026 take them one at a time, each checked with `node_diff` and `check`:
+- ManualSave-52: `sav.dat` byte-identical, metadata re-written (`name`, `fileSize`) only.
+- ManualSave-53: container rebuilt with no node changed, metadata as for 52.
+- ManualSave-54: flag cleared (the rebuilt `sav.dat` of ManualSave-51), `isModded` still true.
+- ManualSave-55: `sav.dat` byte-identical, `isModded` false, flag still set.
+
 ## Not known yet
 
 Leads for other faults, from the web search of 30 Nov 2026, are in `docs/research/save-break-search-2026-11-30/README.md`.
