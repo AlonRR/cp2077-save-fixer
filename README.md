@@ -123,6 +123,9 @@ uv run ruff format --check
 
 The tests build synthetic saves; no real save is ever committed.
 
+`scripts/check.sh` runs ruff and pytest, each judged by its own exit code. `scripts/install-hooks.sh` (once per clone) makes
+the pre-push hook run it, and keeps any pre-push hook already there (a secret gate) running first, as `pre-push.gate`.
+
 _Parts of this repository were drafted with the help of an LLM agent; reviewed and verified locally._
 
 ## Credits

@@ -125,3 +125,7 @@ uv run pytest
 uv run ruff check
 uv run ruff format --check
 ```
+
+Run `scripts/install-hooks.sh` once per clone: it makes `.git/hooks/pre-push` run `scripts/check.sh` (ruff and pytest). An existing
+pre-push hook is kept as `pre-push.gate` and still runs first, with the same arguments and stdin; a refusal from either stops
+the push. Worktrees share the clone's hooks folder, so one install covers them.
