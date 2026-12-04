@@ -263,7 +263,12 @@ now, Corpo-1 is healthy (torso not checked) and the other two are broken (tagged
 menu and loads, but the game crashed after about 20 s of play (game 2.5). The cause is not known. Candidates: the outside
 edit itself (`PersistencySystem2` trimmed by about 85 KB), the script mods the source save ran (its "Mod classes":
 EquipmentEx, LizziesBDs, VirtualAtelier), or the fix. Loading the unedited source (ManualSave-10) and the unfixed
-corpoConvert-1 in the same install tells them apart.
+corpoConvert-1 in the same install tells them apart: both played for a while with no crash (T65, 4 Dec 2026). So the copy
+the tool wrote is the one that crashed, and it differs from corpoConvert-1 only in the `ModdingSystem` node (the flag
+cleared) and the metadata's `isModded`, `name` and `fileSize` (`node_diff --innermost`). The modded-tag fix is the
+suspect, from a single crash. The earlier in-game checks of that fix (ManualSave-48, -49, the fix of ManualSave-31) loaded
+each save and saved once; none was played for minutes. To tell a one-off from a fault: ManualSave-50 played again, and
+ManualSave-51, the tool's fix of the unedited ManualSave-10 (4 Dec 2026), played for a few minutes.
 
 ## Not known yet
 
