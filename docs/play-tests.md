@@ -1,0 +1,15 @@
+# Fixed saves played in game
+
+A release carries a fix only once a save that fix wrote has been played in game for at least 600 s with no crash, on the
+version being released (D69 (a), 4 Dec 2026; `CLAUDE.md`). Loading a save, or loading it and saving once, is not enough:
+0.3.0 shipped a modded-tag fix whose output loaded, showed no icon, and crashed about 20 s into play (`docs/findings.md`).
+
+The play is run by script, not by hand: the port session's unattended harness (repo `cp2077-2.5-port`,
+`scripts/controlled-test.py` and `scripts/load-save-test.ps1`, with `-Wander`) loads the save, walks V around, and watches
+for a crash report. `tests/test_play_records.py` reads the table below and fails any version after 0.3.0 that lacks a
+passing row for every fault in `FAULTS`.
+
+One row per run. Result is `no crash` or `crash` (with the faulting module and offset in Run).
+
+| Version | Fault | Save | Played (s) | Result | Date | Run |
+|---|---|---|---|---|---|---|
