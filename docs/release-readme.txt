@@ -11,7 +11,8 @@ The faults it fixes today:
   mods are gone. It sits in two places, `isModded` in the metadata and a flag in the save's `ModdingSystem` data; the fix
   clears both and nothing else, the way NMST Modded Save Cleaner does
   (https://www.nexusmods.com/cyberpunk2077/mods/36665). The tag comes back if the game saves again with mods still
-  installed (as NMST reports for 2.5). This works on a male V's save too; it has not yet been loaded in game.
+  installed (as NMST reports for 2.5). This works on a male V's save too. A save fixed by 0.3.0 crashed
+  about 20 s into play; the cause is being found (see the project page).
 - A weather left by a removed weather mod: a weather mod adds weather states of its own, and a save made in one of them
   can crash on load once the mod is removed (seen with Nova City 2). The save holds its weather as a number, a position
   in the base game's list of 15 weather states; the fix sets a number past that list to 0, sunny, and nothing else.

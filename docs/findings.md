@@ -270,8 +270,10 @@ suspect, from a single crash. The earlier in-game checks of that fix (ManualSave
 each save and saved once; none was played for minutes. To tell a one-off from a fault: ManualSave-50 played again, and
 ManualSave-51, the tool's fix of the unedited ManualSave-10 (4 Dec 2026), played for a few minutes.
 
-**T66 (4 Dec 2026): it crashed again after about 20 s.** So the tool's output crashes in this install (game 2.5 with mods)
-and its source does not. The fix does three things a player cannot see apart: it rebuilds the container (recompressing
+**T66 (4 Dec 2026): "crash after ~20sec".** The answer does not name the save; it was read as ManualSave-51 (the fix
+of the unedited ManualSave-10) and that reading was not confirmed, so "the tool's output crashes and its source does
+not" rests on ManualSave-50 for certain and on ManualSave-51 by that reading. The scripted runs below (51 first, as the
+control) settle it. The fix does three things a player cannot see apart: it rebuilds the container (recompressing
 it: rebuilt with the `ModdingSystem` node unchanged, ManualSave-10's `sav.dat` goes from 2566432 to 2495359 bytes, so the
 earlier weather test N2w, played about 15 s, went through this too), clears the `ModdingSystem` flag, and sets `isModded`
 false, besides re-writing the metadata (`name`, `fileSize`, JSON layout). Four saves written from ManualSave-10 on 4 Dec
