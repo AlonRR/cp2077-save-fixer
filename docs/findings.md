@@ -258,8 +258,9 @@ metadata's fileSize (X) does not match sav.dat (Y bytes)`, shown under its line 
 It is not a verdict state. A `fileSize` that is missing or not a whole number is still refused (an unknown metadata shape),
 and the container parser still refuses a damaged `sav.dat`. `fix` of such a save writes a new save whose metadata
 `fileSize` is the true size of the new `sav.dat`, and `fix` of one with nothing to fix exits 3 like any healthy save. Read
-now, Corpo-1 is healthy (torso not checked) and the other two are broken (tagged as modded). A fixed copy of one of these
-loading in game is still pending.
+now, Corpo-1 is healthy (torso not checked) and the other two are broken (tagged as modded). Checked in game (T63, 4 Dec
+2026): ManualSave-50, the fix of corpoConvert-1 (modded tag cleared, true `fileSize`), shows no modded icon in the load
+menu, loads, and played for about 20 s (game 2.5).
 
 ## Not known yet
 
@@ -269,6 +270,6 @@ created before 2.5. The broken saves here are of a V created on 2.5 after its bo
 
 - A broken male save; other body mods than the one this was found with; the torso fault on game 2.31 (refused until one is seen);
   game versions other than 2.5 and 2.31; a weather fix of a 2.31 save loaded in game (no 2.31 save with a mod's weather seen).
-- Whether a mismatched metadata `fileSize` matters to the game: such saves are read with a note and fixed with the true
-  size (D60 (a), 2 Dec 2026), but no fixed copy of one has been loaded in game yet. Three seen, all edited copies of the
-  user's own saves (above).
+- Whether the game minds a mismatched metadata `fileSize` in a save it loads as is: a fixed copy, which records the true
+  size, loads (above); the edited saves themselves were not loaded here. Three seen, all edited copies of the user's own
+  saves.
