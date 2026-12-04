@@ -287,6 +287,11 @@ false, besides re-writing the metadata (`name`, `fileSize`, JSON layout). Four s
 in play about 180 s with `-Wander` and did not crash (no crash report, 85 freeze checks ok). A mod's welcome popup
 (Immersive Night City Fixes) stayed open the whole run, which hand play closes. So either 51 does not crash, or the crash
 needs what the harness skipped. Next: 51 again with the popup closed, then ManualSave-50 (the save whose crash is certain).
+Runs a155b-m51 and a155c-m51 (same evening, `out/a155b-m51/`, `out/a155c-m51/`): 300 s in play each with `-Wander`, no
+crash; in run c the first popup was closed about 72 s after the player appeared and the screen stayed clear for at least
+60 s while V moved. So under the harness ManualSave-51 does not crash in 3 runs. Either 51 does not crash and the hand
+crash was ManualSave-50 (a fix of a save edited outside the game), or the crash needs real walking the harness does not
+make. ManualSave-50 under the harness is next.
 
 ## Not known yet
 
