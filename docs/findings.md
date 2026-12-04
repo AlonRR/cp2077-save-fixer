@@ -293,6 +293,8 @@ harness does not yet reproduce what hand play does: its wander teleports V inste
 CONTINUE from a fresh start, not from the load menu. Run a156-m50 (same evening, `out/a156-m50/`): ManualSave-50, which
 crashed by hand in T63, ran 300 s with wander, both popups closed and about 110 s of clear screen, with no crash. So 0 of
 4 scripted runs crashed, against 2 of 2 hand runs; the harness is not yet a stand-in for hand play on this crash.
+The hand run of 51 (the user, Q71, 4 Dec 2026): loaded through the main menu's Load Game, then drove straight, and it
+crashed. The harness wanders by teleport and never drove, so the next runs drive (held W through key input).
 
 ## Not known yet
 
