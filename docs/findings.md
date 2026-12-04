@@ -283,6 +283,11 @@ false, besides re-writing the metadata (`name`, `fileSize`, JSON layout). Four s
 - ManualSave-54: flag cleared (the rebuilt `sav.dat` of ManualSave-51), `isModded` still true.
 - ManualSave-55: `sav.dat` byte-identical, `isModded` false, flag still set.
 
+**Scripted run a155-m51 (4 Dec 2026, the port session's harness, `out/a155-m51/` in the port repo):** ManualSave-51 was
+in play about 180 s with `-Wander` and did not crash (no crash report, 85 freeze checks ok). A mod's welcome popup
+(Immersive Night City Fixes) stayed open the whole run, which hand play closes. So either 51 does not crash, or the crash
+needs what the harness skipped. Next: 51 again with the popup closed, then ManualSave-50 (the save whose crash is certain).
+
 ## Not known yet
 
 Leads for other faults, from the web search of 30 Nov 2026, are in `docs/research/save-break-search-2026-11-30/README.md`.
