@@ -260,7 +260,10 @@ and the container parser still refuses a damaged `sav.dat`. `fix` of such a save
 `fileSize` is the true size of the new `sav.dat`, and `fix` of one with nothing to fix exits 3 like any healthy save. Read
 now, Corpo-1 is healthy (torso not checked) and the other two are broken (tagged as modded). Checked in game (T63, 4 Dec
 2026): ManualSave-50, the fix of corpoConvert-1 (modded tag cleared, true `fileSize`), shows no modded icon in the load
-menu, loads, and played for about 20 s (game 2.5).
+menu and loads, but the game crashed after about 20 s of play (game 2.5). The cause is not known. Candidates: the outside
+edit itself (`PersistencySystem2` trimmed by about 85 KB), the script mods the source save ran (its "Mod classes":
+EquipmentEx, LizziesBDs, VirtualAtelier), or the fix. Loading the unedited source (ManualSave-10) and the unfixed
+corpoConvert-1 in the same install tells them apart.
 
 ## Not known yet
 
