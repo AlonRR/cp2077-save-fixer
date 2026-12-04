@@ -1,5 +1,11 @@
 # Cyberpunk 2077 save fixer
 
+> **Warning (4 Dec 2026): a save fixed by 0.3.0 can crash the game about 20 seconds into play.** It was seen on two saves
+> fixed for the "modded" tag (one of them while driving). The cause is being found, and 0.3.1 will fix it. The tool never changes
+> your original save: if a fixed copy (the new ManualSave it wrote) crashes, load the original instead. Until 0.3.1,
+> please don't play on a fixed copy. Versions before 0.3.0 write saves the same way and may be affected too.
+> Details: `docs/postmortem-0.3.0.md`.
+
 Repairs Cyberpunk 2077 saves that mods left broken: a mod is removed, but the save still carries what it changed. The tool
 reads a save, says whether it holds a fault it knows, and writes a fixed copy as a **new** save. The original save is never
 changed. It refuses, with the reason, any save it does not fully recognise.
