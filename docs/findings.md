@@ -307,6 +307,13 @@ The user confirmed from the run's screenshots (5 Dec 2026, in the port session) 
 and was killed just before the crash. So the crash comes at V's death in this save, and "about 20 s" is how long the attack takes to kill V. Not yet known:
 whether the unfixed ManualSave-10 crashes the same way at death (if it does, the crash is not the fixer's), and which of
 52 to 55 crash. Those runs follow in the same harness.
+Runs a157c-m52 and a157c-m53 (5 Dec 2026, same harness, `out/a157c-m52/` and `out/a157c-m53/`):
+- ManualSave-52 (metadata re-written only): V on the bike, not in combat. W held 3 s rode it into a trailer; no death,
+  no crash.
+- ManualSave-53 (container rebuilt, no node changed): V on the bike, in combat as in 51. Autodrive (G held 5 s) moved V
+  about 29 m; health reached 0 and the normal FLATLINED screen came up, and the game stayed up for the rest of the
+  10-minute stay. So the rebuild alone did not crash at death, in one run. Its method differed slightly from 51's (no W
+  hold and no V tap before the death).
 
 ## Not known yet
 
