@@ -314,6 +314,12 @@ Runs a157c-m52 and a157c-m53 (5 Dec 2026, same harness, `out/a157c-m52/` and `ou
   about 29 m; health reached 0 and the normal FLATLINED screen came up, and the game stayed up for the rest of the
   10-minute stay. So the rebuild alone did not crash at death, in one run. Its method differed slightly from 51's (no W
   hold and no V tap before the death).
+- ManualSave-10 (unfixed, run a157c-m10): V not in combat and did not die. W hold, V tap, then autodrive went about
+  1.5 km in 2 min, and the game stayed up for the full 10 minutes. So the control has no death to compare with.
+Whether V is attacked at the spawn differs between runs of saves made from the same source (yes in 51 and 53, no in 52
+and 10), so it may be chance rather than the save. Only 51 and 53 have a death so far: 51 crashed, 53 did not. Next in the
+port session: 54 and 55, driven by the user's hand on a timer (their call, so not scripted inputs), then 51 again with
+53's scripted inputs.
 
 ## Not known yet
 
