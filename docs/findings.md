@@ -296,6 +296,18 @@ crashed by hand in T63, ran 300 s with wander, both popups closed and about 110 
 The hand run of 51 (the user, Q71, 4 Dec 2026): loaded through the main menu's Load Game, then drove straight, and it
 crashed. The harness wanders by teleport and never drove, so the next runs drive (held W through key input).
 
+**Scripted run a157c-m51 (5 Dec 2026, the port session's harness, A157 there; `out/a157c-m51/` in the port repo):
+ManualSave-51 crashed, reproduced on the third driving run.** Loaded by CONTINUE (not Load Game). V spawns on a
+motorbike, in combat (minimap "COMBAT"). W was held 3 s and the bike rolled about 67 m into grass. Health fell from 159
+to 128, 34 and 0 over about 20 s (death effect on screen), and the game crashed one second after health reached 0
+(report Cyberpunk2077-20261205-110927-87656-19548): `EXCEPTION_ACCESS_VIOLATION`, a DEP violation at `0x100000000`,
+Codeware.dll among the stack's modules, no fault module resolved. In run a157b V also lost health on the bike, and
+getting off (F) brought a reload of the save with no crash; the four wander runs teleported V away from the attack.
+The user confirmed from the run's screenshots (5 Dec 2026, in the port session) that V is on the bike when the save loads
+and was killed just before the crash. So the crash comes at V's death in this save, and "about 20 s" is how long the attack takes to kill V. Not yet known:
+whether the unfixed ManualSave-10 crashes the same way at death (if it does, the crash is not the fixer's), and which of
+52 to 55 crash. Those runs follow in the same harness.
+
 ## Not known yet
 
 Leads for other faults, from the web search of 30 Nov 2026, are in `docs/research/save-break-search-2026-11-30/README.md`.
