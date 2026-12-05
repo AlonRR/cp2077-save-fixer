@@ -320,6 +320,14 @@ Whether V is attacked at the spawn differs between runs of saves made from the s
 and 10), so it may be chance rather than the save. Only 51 and 53 have a death so far: 51 crashed, 53 did not. Next in the
 port session: 54 and 55, driven by the user's hand on a timer (their call, so not scripted inputs), then 51 again with
 53's scripted inputs.
+Runs a157c-m54, -m55 and -m51r (5 Dec 2026, all driven by the user's hand, not scripted):
+- ManualSave-54: played about 6 min and closed by the user; no crash report, no combat or death reported.
+- ManualSave-55: driven for the 3.5-min stay; no crash.
+- ManualSave-51 again: driven by hand, not with 53's inputs; the last frame shows V on foot in combat at 190 health.
+  Full 3.5-min stay, no crash, but V did not die, so it does not test the death. From this run the game was started
+  through Steam instead of its exe.
+So by 5 Dec the only scripted crash is 51's first run, 1 s after V's death; 53 died without a crash. Whether 51 crashes
+at every death, and whether an unfixed save crashes at death, are not yet measured.
 
 ## Not known yet
 
