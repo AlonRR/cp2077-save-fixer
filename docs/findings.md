@@ -330,6 +330,11 @@ So by 5 Dec the only scripted crash is 51's first run, 1 s after V's death; 53 d
 at every death, and whether an unfixed save crashes at death, are not yet measured. Next (the user, D72, 5 Dec 2026):
 the user gets V killed by hand the same way each time, while the harness loads the save and closes the game on a timer;
 ManualSave-51 three times, then 53, then the unfixed 10.
+Whether V died before the two hand crashes of 4 Dec (Q73, 5 Dec 2026) is not known; the user does not remember, and
+the port session holds no health or screenshot for those times. Its crash reports (Cyberpunk2077-20261204-172917-132532-120632
+and -20261204-181410-93448-69040) are both DEP violations at `0x0`, not at `0x100000000` as in a157c-m51. Its position
+log shows V just moving off the 51/52 spawn in the last 2 s before the first, and driving at about 80 km/h before the
+second.
 
 ## Not known yet
 
