@@ -336,6 +336,18 @@ and -20261204-181410-93448-69040) are both DEP violations at `0x0`, not at `0x10
 log shows V just moving off the 51/52 spawn in the last 2 s before the first, and driving at about 80 km/h before the
 second.
 
+**Death runs (D72, the port session's A164, 5 Dec 2026, `out/a164-*/` in the port repo):** the user got V killed by
+hand; the game was started through Steam and closed on a timer. The time is the first FLATLINED frame; "up" is how long
+the game kept running after it.
+- ManualSave-51, three runs: up 108 s, 37 s and 52 s; no crash.
+- ManualSave-53: up 51 s; no crash.
+- ManualSave-10 (unfixed): up 50 s; no crash.
+No new crash report since a157c-m51's. So V's death is not a sure trigger: 6 deaths without a crash (with 53's earlier),
+against one crash at a death (a157c-m51, the game started from its exe, not through Steam). The crash is now rare under
+the harness. Tally on 5 Dec 2026: fixed saves crashed 3 times (50 and 51 by hand on 4 Dec, 51 scripted once); the
+unfixed sources have not crashed, but in fewer runs. These counts are too small to tell a fault of the fix from a crash
+that comes and goes in the modded game.
+
 ## Not known yet
 
 Leads for other faults, from the web search of 30 Nov 2026, are in `docs/research/save-break-search-2026-11-30/README.md`.
