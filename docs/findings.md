@@ -327,7 +327,9 @@ Runs a157c-m54, -m55 and -m51r (5 Dec 2026, all driven by the user's hand, not s
   Full 3.5-min stay, no crash, but V did not die, so it does not test the death. From this run the game was started
   through Steam instead of its exe.
 So by 5 Dec the only scripted crash is 51's first run, 1 s after V's death; 53 died without a crash. Whether 51 crashes
-at every death, and whether an unfixed save crashes at death, are not yet measured.
+at every death, and whether an unfixed save crashes at death, are not yet measured. Next (the user, D72, 5 Dec 2026):
+the user gets V killed by hand the same way each time, while the harness loads the save and closes the game on a timer;
+ManualSave-51 three times, then 53, then the unfixed 10.
 
 ## Not known yet
 
