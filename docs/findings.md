@@ -347,6 +347,8 @@ against one crash at a death (a157c-m51, the game started from its exe, not thro
 the harness. Tally on 5 Dec 2026: fixed saves crashed 3 times (50 and 51 by hand on 4 Dec, 51 scripted once); the
 unfixed sources have not crashed, but in fewer runs. These counts are too small to tell a fault of the fix from a crash
 that comes and goes in the modded game.
+Testing stopped there (the user, 5 Dec 2026: "i think weve tested enuph"). The cause is not found. How the game was
+started on 4 Dec (Steam or exe) was not asked further.
 
 ## Not known yet
 
