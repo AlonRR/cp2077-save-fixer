@@ -72,5 +72,7 @@ I recommended each release step. The gates were mine to propose, and I proposed 
 ## Still to do
 
 - Find the cause from the scripted runs, fix it test first, and play the fixed output for 600 s before 0.3.1.
-- Decide what to do about the public 0.3.0 (D67).
+- The public 0.3.0: a warning went up on 4 Dec (D67 (a)) and came down on 5 Dec (D76 (c)), after 6 later deaths and
+  longer runs, the unfixed source's included, did not crash. Testing stopped with the cause not found
+  (`docs/findings.md`).
 - Correct the stale "not loaded in game yet" lines in `README.md` and `docs/release-readme.txt` in 0.3.1.

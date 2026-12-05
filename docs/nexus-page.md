@@ -44,7 +44,8 @@ the ticket. The first came from another address, so the request was sent again f
 same day, naming ticket 283317 (T32). The install steps follow the packaging chosen (D1 (a), 29 Nov 2026: a one-file exe).
 
 **Warning added (D67 (a), 4 Dec 2026):** the paragraph opening the description below, on the live page, the GitHub
-v0.3.0 release and the README, after saves fixed by 0.3.0 crashed in play (`docs/postmortem-0.3.0.md`).
+v0.3.0 release and the README, after saves fixed by 0.3.0 crashed in play (`docs/postmortem-0.3.0.md`). Removed
+from all three (D76 (c), 5 Dec 2026), after later runs did not reproduce the crash (`docs/findings.md`).
 
 ---
 
@@ -54,11 +55,6 @@ v0.3.0 release and the README, after saves fixed by 0.3.0 crashed in play (`docs
 V's invisible torso, the "modded" tag, and a removed weather mod's crash. Save still broken? Please send it.
 
 **Description:**
-
-[b]Warning (4 Dec 2026): a save fixed by 0.3.0 can crash the game about 20 seconds into play.[/b] It was seen on two
-saves fixed for the "modded" tag (one of them while driving). The cause is being found, and 0.3.1 will fix it. The tool
-never changes your original save: if a fixed copy (the new ManualSave it wrote) crashes, load the original instead.
-Until 0.3.1, please don't play on a fixed copy. Versions before 0.3.0 write saves the same way and may be affected too.
 
 Removed a mod, and the save still shows what it changed? A mod can leave its changes inside your save, so they stay after
 the mod is gone, even with every mod off. This tool reads a save, says whether it holds a fault it knows, and writes a
