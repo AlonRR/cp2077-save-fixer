@@ -132,41 +132,48 @@ def verify_data(old, new_nodes, new_data, fixed):
     delta = {i: len(blob) - old.nodes[i]["size"] for i, blob in edits.items()}
     if len(new_nodes) != len(old.nodes):
         raise Refused("the written save has a different number of nodes")
-
-    def moved(a_lo, skip):  # how far a node starting at a_lo moved: the length changes of the edits before it
-        return sum(delta[i] for i in edits if i != skip and spans[i][1] <= a_lo)
-
     for a, b in zip(old.nodes, new_nodes, strict=True):
         if (a["name"], a["next"], a["child"]) != (b["name"], b["next"], b["child"]):
             raise Refused(f"node {a['name']} changed its place in the node tree")
-        a_lo, a_hi = a["offset"] - old.base, a["offset"] - old.base + a["size"]
+        want = _node_want(old, a, b, edits, spans, delta)
         b_lo, b_hi = b["offset"] - old.base, b["offset"] - old.base + b["size"]
-        if a["id"] in edits:
-            if b_lo != a_lo + moved(a_lo, a["id"]) or b_hi - b_lo != len(edits[a["id"]]):
-                raise Refused(f"node {a['name']} moved or changed size unexpectedly")
-            continue
-        inside = [i for i in edits if a_lo <= spans[i][0] and a_hi >= spans[i][1]]  # edited nodes this one encloses
-        if inside:
-            outside = sum(delta[i] for i in edits if i not in inside and spans[i][1] <= a_lo)
-            if b_lo != a_lo + outside or b_hi - b_lo != a["size"] + sum(delta[i] for i in inside):
-                raise Refused(f"node {a['name']}, around an edited node, was not resized as expected")
-            want, at = b"", a_lo
-            for i in sorted(inside, key=lambda i: spans[i][0]):
-                want += old.data[at : spans[i][0]] + edits[i]
-                at = spans[i][1]
-            want += old.data[at:a_hi]
-        else:
-            if b_lo != a_lo + moved(a_lo, None) or b_hi - b_lo != a["size"]:
-                raise Refused(f"node {a['name']} moved or changed size unexpectedly")
-            want = old.data[a_lo:a_hi]
-        if new_data[b_lo:b_hi] != want:
+        if want is not None and new_data[b_lo:b_hi] != want:
             raise Refused(f"node {a['name']} changed; only the nodes a fix edits may")
-    expect, at = b"", 0
-    for i in sorted(edits, key=lambda i: spans[i][0]):
-        expect += old.data[at : spans[i][0]] + edits[i]
-        at = spans[i][1]
-    if new_data != expect + old.data[at:]:
+    if new_data != _splice(old.data, edits, spans, edits, 0, len(old.data)):
         raise Refused("the written save's data is not the original with only the edited nodes replaced")
+
+
+def _splice(data, edits, spans, ids, lo, hi):
+    """data[lo:hi] with each edited node in `ids` (all inside that range) replaced by its new bytes."""
+    out, at = b"", lo
+    for i in sorted(ids, key=lambda i: spans[i][0]):
+        out += data[at : spans[i][0]] + edits[i]
+        at = spans[i][1]
+    return out + data[at:hi]
+
+
+def _node_want(old, a, b, edits, spans, delta):
+    """Check where rebuilt node `b` (the original `a`) sits and how long it is; return the bytes it must hold, or None
+    for an edited node, whose bytes are the edit itself."""
+    a_lo, a_hi = a["offset"] - old.base, a["offset"] - old.base + a["size"]
+    b_lo, b_hi = b["offset"] - old.base, b["offset"] - old.base + b["size"]
+
+    def moved(skip):  # how far the node moved: the length changes of the edits before it
+        return sum(delta[i] for i in edits if i != skip and spans[i][1] <= a_lo)
+
+    if a["id"] in edits:
+        if b_lo != a_lo + moved(a["id"]) or b_hi - b_lo != len(edits[a["id"]]):
+            raise Refused(f"node {a['name']} moved or changed size unexpectedly")
+        return None
+    inside = [i for i in edits if a_lo <= spans[i][0] and a_hi >= spans[i][1]]  # edited nodes this one encloses
+    if inside:
+        outside = sum(delta[i] for i in edits if i not in inside and spans[i][1] <= a_lo)
+        if b_lo != a_lo + outside or b_hi - b_lo != a["size"] + sum(delta[i] for i in inside):
+            raise Refused(f"node {a['name']}, around an edited node, was not resized as expected")
+        return _splice(old.data, edits, spans, inside, a_lo, a_hi)
+    if b_lo != a_lo + moved(None) or b_hi - b_lo != a["size"]:
+        raise Refused(f"node {a['name']} moved or changed size unexpectedly")
+    return old.data[a_lo:a_hi]
 
 
 def verify_rebuilt(raw, new, fixed):
@@ -442,49 +449,13 @@ def fix_folder(src, dst=None, game_running=None, faults=None):
     raw, mf, doc, save = _load(src)
     meta = doc["Data"]["metadata"]
     verdicts = diagnose_all(save, meta, faults)
-    state = _overall(verdicts)
-    if state == REFUSED:
-        raise Refused(_summary(verdicts, REFUSED, faults))
-    if state != BROKEN:
-        raise Refused("nothing to fix: " + _summary(verdicts, state, faults))
-    by_name = {f.name: f for f in faults}
-    todo = [v for v in verdicts if v.state == BROKEN]
-    edits = [by_name[v.fault].fix(save, meta, v) for v in todo]
-    for v, e in zip(todo, edits, strict=True):
-        undeclared = sorted(set(e.meta) - set(by_name[v.fault].meta_keys))
-        if undeclared:
-            raise Refused(f"the fix for {_title(faults, v.fault)} changes metadata it does not declare: {', '.join(undeclared)}")
+    by_name, todo, edits = _plan_fixes(verdicts, faults, save, meta)
     node_edits, meta_edits = _merge(edits)
     dst = Path(dst) if dst else next_manual_save(src.parent)
-    if dst.exists():
-        raise Refused(f"{dst} exists; choose a new folder")
-    if not dst.parent.is_dir():
-        raise Refused(f"the folder {dst.parent} does not exist")
-    if src.resolve() in dst.resolve().parents:
-        raise Refused(f"{dst} is inside the save being fixed; choose a folder outside it")
-    stage = dst.with_name(f".{dst.name}.partial")
-    if stage.exists() or stage.is_symlink():
-        raise Refused(f"{stage} is left from an earlier run that stopped; delete it, then run this again")
+    stage = _check_destination(src, dst)
+    new = _build(raw, node_edits)
     try:
-        new = _rebuild(raw, node_edits)
-        verify_rebuilt(raw, new, node_edits)
-    except Refused:
-        raise
-    except Exception as e:  # noqa: BLE001
-        raise Refused(f"rebuilding the save failed ({type(e).__name__}: {e})") from None
-    try:
-        stage.mkdir()
-        for f in src.iterdir():
-            if f.is_file() and f.name != "sav.dat" and f != mf:
-                shutil.copyfile(f, stage / f.name)  # contents only: a read-only bit copied along would block the cleanup
-        (stage / "sav.dat").write_bytes(new)
-        doc["Data"]["metadata"].update(meta_edits)
-        doc["Data"]["metadata"]["name"] = dst.name
-        doc["Data"]["metadata"]["fileSize"] = len(new)
-        with open(stage / mf.name, "w", encoding="utf-8") as fh:
-            json.dump(doc, fh, indent=2)
-        if (stage / "sav.dat").read_bytes() != new:
-            raise Refused("the written sav.dat does not read back as written")
+        _write_stage(src, stage, mf, doc, new, meta_edits, dst.name)
         verify_folders(src, stage, node_edits=node_edits, meta_edits=meta_edits, name=dst.name)
         if (src / "sav.dat").read_bytes() != raw:
             raise Refused("the source save changed while the fix ran; nothing was kept")
@@ -501,3 +472,63 @@ def fix_folder(src, dst=None, game_running=None, faults=None):
         rows=_rows(verdicts, faults, {v.fault: e.line for v, e in zip(todo, edits, strict=True)}),
         after_fix=[by_name[v.fault].after_fix for v in todo],
     )
+
+
+def _plan_fixes(verdicts, faults, save, meta):
+    """Refuse unless some fault is broken and none refused; return the faults by name, the broken verdicts and their
+    edits, each edit checked to change only the metadata its fault declares."""
+    state = _overall(verdicts)
+    if state == REFUSED:
+        raise Refused(_summary(verdicts, REFUSED, faults))
+    if state != BROKEN:
+        raise Refused("nothing to fix: " + _summary(verdicts, state, faults))
+    by_name = {f.name: f for f in faults}
+    todo = [v for v in verdicts if v.state == BROKEN]
+    edits = [by_name[v.fault].fix(save, meta, v) for v in todo]
+    for v, e in zip(todo, edits, strict=True):
+        undeclared = sorted(set(e.meta) - set(by_name[v.fault].meta_keys))
+        if undeclared:
+            raise Refused(f"the fix for {_title(faults, v.fault)} changes metadata it does not declare: {', '.join(undeclared)}")
+    return by_name, todo, edits
+
+
+def _check_destination(src, dst):
+    """Refuse a destination that exists, has no parent folder or lies inside `src`; return its staging folder."""
+    if dst.exists():
+        raise Refused(f"{dst} exists; choose a new folder")
+    if not dst.parent.is_dir():
+        raise Refused(f"the folder {dst.parent} does not exist")
+    if src.resolve() in dst.resolve().parents:
+        raise Refused(f"{dst} is inside the save being fixed; choose a folder outside it")
+    stage = dst.with_name(f".{dst.name}.partial")
+    if stage.exists() or stage.is_symlink():
+        raise Refused(f"{stage} is left from an earlier run that stopped; delete it, then run this again")
+    return stage
+
+
+def _build(raw, node_edits):
+    """Rebuild sav.dat with the node edits and check it; any failure but a refusal is reported as one."""
+    try:
+        new = _rebuild(raw, node_edits)
+        verify_rebuilt(raw, new, node_edits)
+    except Refused:
+        raise
+    except Exception as e:  # noqa: BLE001
+        raise Refused(f"rebuilding the save failed ({type(e).__name__}: {e})") from None
+    return new
+
+
+def _write_stage(src, stage, mf, doc, new, meta_edits, name):
+    """Write the fixed save into the new folder `stage`: the source's other files, the new sav.dat and the metadata."""
+    stage.mkdir()
+    for f in src.iterdir():
+        if f.is_file() and f.name != "sav.dat" and f != mf:
+            shutil.copyfile(f, stage / f.name)  # contents only: a read-only bit copied along would block the cleanup
+    (stage / "sav.dat").write_bytes(new)
+    doc["Data"]["metadata"].update(meta_edits)
+    doc["Data"]["metadata"]["name"] = name
+    doc["Data"]["metadata"]["fileSize"] = len(new)
+    with open(stage / mf.name, "w", encoding="utf-8") as fh:
+        json.dump(doc, fh, indent=2)
+    if (stage / "sav.dat").read_bytes() != new:
+        raise Refused("the written sav.dat does not read back as written")
