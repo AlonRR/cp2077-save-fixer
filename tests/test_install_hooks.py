@@ -1,6 +1,7 @@
 """scripts/install-hooks.sh: the pre-push wrapper runs the existing gate (same args, same stdin, its refusal still stops the
 push) and the repo's checks. Built on a throwaway repo with a dummy gate; the live hooks are never touched."""
 
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -20,11 +21,14 @@ def _bash():
 
 
 BASH = _bash()
+# without git's own variables: run from a hook (a push from a worktree sets GIT_DIR), they would point every git
+# call here at the repo being pushed instead of the throwaway one
+ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
 pytestmark = pytest.mark.skipif(not GIT, reason="git is missing")
 
 
 def sh(*args, cwd=None, stdin=None):
-    return subprocess.run([BASH, *args], cwd=cwd, input=stdin, capture_output=True, text=True, check=False)
+    return subprocess.run([BASH, *args], cwd=cwd, input=stdin, capture_output=True, text=True, check=False, env=ENV)
 
 
 @pytest.fixture
@@ -32,7 +36,7 @@ def repo(tmp_path):
     if not BASH:
         pytest.skip("bash is missing")
     r = tmp_path / "r"
-    subprocess.run([GIT, "init", "-q", str(r)], check=True)
+    subprocess.run([GIT, "init", "-q", str(r)], check=True, env=ENV)
     hooks = r / ".git" / "hooks"
     # a dummy gate: records its args and stdin, refuses when the stdin says so
     (hooks / "pre-push").write_text(
