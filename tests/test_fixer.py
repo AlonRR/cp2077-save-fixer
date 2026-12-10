@@ -2,6 +2,7 @@
 
 import json
 import os
+import pathlib
 import stat
 import struct
 
@@ -380,3 +381,88 @@ def test_bytes_between_the_last_chunk_and_the_node_table_are_refused():
     bad = raw[:tpos] + b"JUNK" + raw[tpos:-8] + struct.pack("<I", tpos + 4) + b"ENOD"
     with pytest.raises(fixer.Refused, match="node table"):
         fixer.read_save(bad)
+
+
+def test_a_source_that_changes_while_the_fix_runs_is_refused_and_nothing_is_kept(tmp_path, monkeypatch):
+    src = synth.write_folder(tmp_path / "QuickSave-3", broken_raw())
+    verify = fixer.verify_folders
+
+    def verify_then_touch_the_source(*a, **kw):
+        result = verify(*a, **kw)
+        with open(src / "sav.dat", "ab") as fh:  # as the game would, saving over the source mid-run
+            fh.write(b"\0")
+        return result
+
+    monkeypatch.setattr(fixer, "verify_folders", verify_then_touch_the_source)
+    with pytest.raises(fixer.Refused, match="source save changed while the fix ran"):
+        fixer.fix_folder(src, tmp_path / "ManualSave-1", game_running=lambda: False)
+    assert [p.name for p in tmp_path.iterdir()] == ["QuickSave-3"]
+
+
+def test_an_interrupt_while_writing_leaves_no_partial_folder(tmp_path, monkeypatch):
+    src = synth.write_folder(tmp_path / "QuickSave-3", broken_raw())
+
+    def interrupted(*a, **kw):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(fixer, "verify_folders", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        fixer.fix_folder(src, tmp_path / "ManualSave-1", game_running=lambda: False)
+    assert [p.name for p in tmp_path.iterdir()] == ["QuickSave-3"]
+
+
+def test_a_stale_staging_link_to_nowhere_is_refused_and_left_alone(tmp_path):
+    src = synth.write_folder(tmp_path / "QuickSave-3", broken_raw())
+    stage = tmp_path / ".ManualSave-1.partial"
+    os.symlink(tmp_path / "nowhere", stage, target_is_directory=True)
+    assert stage.is_symlink() and not stage.exists()
+    with pytest.raises(fixer.Refused, match="left from an earlier run"):
+        fixer.fix_folder(src, tmp_path / "ManualSave-1", game_running=lambda: False)
+    assert stage.is_symlink() and not (tmp_path / "ManualSave-1").exists()
+
+
+def test_a_refusal_from_the_rebuild_check_reaches_the_caller_unwrapped(tmp_path, monkeypatch):
+    src = synth.write_folder(tmp_path / "QuickSave-3", broken_raw())
+
+    def refuse(*a, **kw):
+        raise fixer.Refused("the written node X is not the fixed one")
+
+    monkeypatch.setattr(fixer, "verify_rebuilt", refuse)
+    with pytest.raises(fixer.Refused) as e:
+        fixer.fix_folder(src, tmp_path / "ManualSave-1", game_running=lambda: False)
+    assert str(e.value) == "the written node X is not the fixed one"
+
+
+def test_a_rebuild_that_fails_is_one_refusal_without_the_internal_traceback(tmp_path, monkeypatch):
+    src = synth.write_folder(tmp_path / "QuickSave-3", broken_raw())
+
+    def fail(*a, **kw):
+        raise ValueError("boom")
+
+    monkeypatch.setattr(fixer, "_rebuild", fail)
+    with pytest.raises(fixer.Refused, match=r"rebuilding the save failed \(ValueError: boom\)") as e:
+        fixer.fix_folder(src, tmp_path / "ManualSave-1", game_running=lambda: False)
+    assert e.value.__suppress_context__ and e.value.__cause__ is None
+
+
+def test_a_sav_dat_that_does_not_read_back_as_written_is_refused(tmp_path, monkeypatch):
+    src = synth.write_folder(tmp_path / "QuickSave-3", broken_raw())
+    write = pathlib.Path.write_bytes
+
+    def short_write(self, data):  # a disk that drops the last byte of the staged sav.dat
+        if self.name == "sav.dat" and self.parent.name.endswith(".partial"):
+            data = data[:-1]
+        return write(self, data)
+
+    monkeypatch.setattr(pathlib.Path, "write_bytes", short_write)
+    with pytest.raises(fixer.Refused, match="does not read back as written"):
+        fixer.fix_folder(src, tmp_path / "ManualSave-1", game_running=lambda: False)
+    monkeypatch.undo()
+    assert [p.name for p in tmp_path.iterdir()] == ["QuickSave-3"]
+
+
+def test_the_written_metadata_is_indented_as_the_reader_writes_it(tmp_path):
+    src = synth.write_folder(tmp_path / "QuickSave-3", broken_raw())
+    fixer.fix_folder(src, tmp_path / "ManualSave-1", game_running=lambda: False)
+    text = (tmp_path / "ManualSave-1" / "metadata.9.json").read_text(encoding="utf-8")
+    assert text == json.dumps(json.loads(text), indent=2)
