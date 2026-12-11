@@ -15,7 +15,9 @@ an entry needs **before** it ships: a save of that kind measured, and a fixed on
 
 New save breaks are found from players' reports: GitHub issues opened with the `broken save` form, and the Nexus page's
 Bugs tab. The tool asks for them in its own output, and the README, the Nexus page and the release readme ask too.
-A reported save is fixed by making its fix part of the tool, never by editing that one save:
+GitHub issues arrive as notifications. Nexus offers no way to be told of a mod's bug reports from outside the site: no
+notification email, and no API route to the bug reports or to the account's site notifications (checked 11 Dec 2026).
+So the Bugs tab is checked by hand. A reported save is fixed by making its fix part of the tool, never by editing that one save:
 
 1. Read it from a scratch copy, read only: `cp2077-save-fixer check <copy>` gives the tool's view; the customization
    node's sections and entries say what differs from a known shape.
