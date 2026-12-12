@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Read a Cyberpunk 2077 save (sav.dat): list its nodes and dump one node's bytes. Read only.
 
 The layout, as read from 2.x saves (Nov 2026):
