@@ -1,0 +1,20 @@
+# Mutation testing of whole modules, run weekly by a job outside this repository on a fresh clone
+# (report only). Only the two small modules, so a run fits the job's hours: node_diff.py (the
+# node comparison behind `diff`) and known.py (the fault table), 207 mutants (12 Dec 2026). The
+# tests that reach them take about 5 s unmutated. fixer.py and save_reader.py (2,800 mutants
+# together, about 35 s each when one survives) are tested on their changed lines only, by
+# mutation-changed.toml.
+# --basetemp: pytest's tmp_path needs a writable folder whose parent exists; the repo root does.
+[cosmic-ray]
+module-path = ["src/cp2077_save_fixer/node_diff.py", "src/cp2077_save_fixer/known.py"]
+timeout = 60.0
+excluded-modules = []
+test-command = "uv run --frozen --with pytest-timeout pytest --timeout=10 -x -q -p no:cacheprovider --basetemp=.mutation-tmp tests/test_node_diff.py tests/test_known.py tests/test_fixer.py tests/test_game_231.py tests/test_report.py tests/test_verify_folders.py"
+
+[cosmic-ray.distributor]
+name = "local"
+
+# `==` made `is` (and `!=` made `is not`) on a small number or a short string is the same under
+# CPython, which caches both: an equivalent mutant no test can kill.
+[cosmic-ray.filters.operators-filter]
+exclude-operators = ["core/ReplaceComparisonOperator_Eq_Is$", "core/ReplaceComparisonOperator_NotEq_IsNot$"]

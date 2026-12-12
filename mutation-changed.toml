@@ -1,0 +1,17 @@
+# Mutation testing of changed lines only, run weekly by a job outside this repository on a fresh
+# clone (report only): the job keeps only the mutants on lines changed since the commit it last
+# tested. The whole package, and the whole suite but the hook installer's tests (which only run
+# git): 292 tests in about 35 s unmutated (12 Dec 2026), so cosmic-ray's own limit is 120 s.
+# --basetemp: pytest's tmp_path needs a writable folder whose parent exists; the repo root does.
+[cosmic-ray]
+module-path = ["src/cp2077_save_fixer"]
+timeout = 120.0
+excluded-modules = []
+test-command = "uv run --frozen --with pytest-timeout pytest --timeout=10 -x -q -p no:cacheprovider --basetemp=.mutation-tmp --ignore=tests/test_install_hooks.py"
+
+[cosmic-ray.distributor]
+name = "local"
+
+# The same equivalent mutants as in mutation.toml.
+[cosmic-ray.filters.operators-filter]
+exclude-operators = ["core/ReplaceComparisonOperator_Eq_Is$", "core/ReplaceComparisonOperator_NotEq_IsNot$"]

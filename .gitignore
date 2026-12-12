@@ -5,3 +5,4 @@ out/
 .venv/
 .hypothesis/
 work/
+.mutation-tmp/
