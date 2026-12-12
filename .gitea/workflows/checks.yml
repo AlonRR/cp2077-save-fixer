@@ -1,0 +1,12 @@
+# Runs the repo's checks (scripts/check.sh: ruff and pytest) on every push to Gitea, on the
+# owner's shared runner (label `checks`, 09:00-21:30, one job at a time; a push outside those
+# hours waits). It detects a problem after the push; the pre-push hook is what stops one.
+# In .gitea/workflows so GitHub, which has no `checks` runner, never queues it.
+name: checks
+on: [push]
+jobs:
+  checks:
+    runs-on: checks
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/check.sh
