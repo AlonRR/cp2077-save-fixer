@@ -88,6 +88,8 @@ uv run cp2077-save-fixer check
 ```
 
 lists every save in the game's saves folder (`%USERPROFILE%\Saved Games\CD Projekt Red\Cyberpunk 2077`) as healthy, broken, refused or not checked. It only reads.
+Saves kept somewhere else: give that folder, `check "<folder>"`, and give `fix` and `report` the save's full path. The
+double-click run asks for a folder when the game's own is missing or holds no saves, and takes another at each question.
 
 Close the game, then:
 

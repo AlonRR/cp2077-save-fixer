@@ -167,3 +167,76 @@ def test_with_no_arguments_a_missing_saves_folder_is_reported(tmp_path, capsys, 
     monkeypatch.setattr(cli.fixer, "default_saves_folder", lambda: tmp_path / "none")
     assert cli.main([], ask=answers("")) == 2
     assert "saves folder" in capsys.readouterr().out
+
+
+# the double-click run with saves kept somewhere else (D85 (a), 20 Dec 2026, from a player's request)
+
+
+def listening(asked, *replies):
+    it = iter(replies)
+    return lambda prompt="": asked.append(prompt) or next(it)
+
+
+def test_a_missing_saves_folder_asks_for_another_and_fixes_there(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cli.fixer, "is_game_running", lambda: False)
+    monkeypatch.setattr(cli.fixer, "default_saves_folder", lambda: tmp_path / "none")
+    broken(tmp_path / "else where" / "QuickSave-1")
+    asked = []
+    # quoted, as Explorer's "Copy as path" gives it
+    assert cli.main([], ask=listening(asked, f'"{tmp_path / "else where"}"', "1", "")) == 0
+    assert "folder" in asked[0].lower()
+    assert "QuickSave-1: fixed into ManualSave-0" in capsys.readouterr().out
+    assert (tmp_path / "else where" / "ManualSave-0").is_dir()
+
+
+def test_a_saves_folder_holding_no_saves_asks_for_another(tmp_path, capsys, monkeypatch):
+    (tmp_path / "empty").mkdir()
+    monkeypatch.setattr(cli.fixer, "default_saves_folder", lambda: tmp_path / "empty")
+    healthy(tmp_path / "other" / "AutoSave-0")
+    assert cli.main([], ask=answers(str(tmp_path / "other"), "")) == 0
+    out = capsys.readouterr().out
+    assert f"No saves in {tmp_path / 'empty'}" in out and "AutoSave-0" in out
+
+
+def test_a_typed_folder_without_saves_is_said_and_asked_again(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cli.fixer, "default_saves_folder", lambda: tmp_path / "none")
+    (tmp_path / "empty").mkdir()
+    assert cli.main([], ask=answers(str(tmp_path / "empty"), "not a folder", "")) == 2
+    out = capsys.readouterr().out
+    assert f"No saves in {tmp_path / 'empty'}" in out and "not a folder" in out
+
+
+def test_another_folder_can_be_typed_at_the_number_prompt(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cli.fixer, "is_game_running", lambda: False)
+    monkeypatch.setattr(cli.fixer, "default_saves_folder", lambda: tmp_path / "a")
+    broken(tmp_path / "a" / "QuickSave-1")
+    broken(tmp_path / "b" / "QuickSave-7")
+    assert cli.main([], ask=answers(str(tmp_path / "b"), "1", "")) == 0
+    assert "QuickSave-7: fixed into ManualSave-0" in capsys.readouterr().out
+    assert [p.name for p in (tmp_path / "a").iterdir()] == ["QuickSave-1"]
+
+
+def test_another_folder_can_be_typed_at_the_last_prompt(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cli.fixer, "default_saves_folder", lambda: tmp_path / "a")
+    healthy(tmp_path / "a" / "AutoSave-0")
+    healthy(tmp_path / "b" / "AutoSave-9")
+    assert cli.main([], ask=answers(str(tmp_path / "b"), "")) == 0
+    assert "AutoSave-9" in capsys.readouterr().out
+
+
+def test_an_empty_folder_typed_over_a_list_keeps_the_list(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cli.fixer, "default_saves_folder", lambda: tmp_path / "a")
+    broken(tmp_path / "a" / "QuickSave-1")
+    (tmp_path / "empty").mkdir()
+    assert cli.main([], ask=answers(str(tmp_path / "empty"), "", "")) == 0
+    out = capsys.readouterr().out
+    assert f"No saves in {tmp_path / 'empty'}" in out and out.count("1) QuickSave-1") == 2
+
+
+def test_a_report_by_name_looks_in_the_folder_in_use(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cli.fixer, "default_saves_folder", lambda: tmp_path / "none")
+    monkeypatch.setattr(cli, "copy_to_clipboard", lambda text: True)
+    healthy(tmp_path / "b" / "AutoSave-9")
+    assert cli.main([], ask=answers(str(tmp_path / "b"), "AutoSave-9", "n", "")) == 0
+    out = capsys.readouterr().out
+    assert "The report is copied" in out and "no save folder there" not in out

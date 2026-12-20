@@ -26,11 +26,13 @@ Use
 1. Close the game.
 2. Double-click cp2077-save-fixer.exe. It lists your saves (from
    %USERPROFILE%\Saved Games\CD Projekt Red\Cyberpunk 2077) as healthy, broken or refused.
+   Saves kept somewhere else? Type or paste that folder's full path when it asks.
 3. Type the number of a broken save and press Enter. The fixed copy is written as the next free ManualSave-N.
 4. Start the game and load that ManualSave. Keep the original until you have seen the fault gone.
 
 From a command prompt:
   cp2077-save-fixer.exe check                  list the saves; reads only
+  cp2077-save-fixer.exe check "<folder>"       the same for saves kept in another folder
   cp2077-save-fixer.exe fix QuickSave-3        write a fixed copy of QuickSave-3 as a new save
   cp2077-save-fixer.exe fix QuickSave-3 --to "<full path to a new save folder>"
   cp2077-save-fixer.exe report QuickSave-3     a short report on that save to paste into a bug report; copies it

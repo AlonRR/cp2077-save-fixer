@@ -9,12 +9,14 @@
                                          the links to send it to. SAVE is a folder or a save's name, as for fix.
 
 Run with no arguments (as when the exe is double-clicked) it checks the game's saves folder, lists the broken saves,
-fixes the one chosen, and at the end offers a report on any save.
+fixes the one chosen, and at the end offers a report on any save. When that folder is missing or holds no saves it asks
+for another, and another can be typed at each of its questions.
 
 Exit codes for fix: 0 fixed, 2 refused, 3 nothing to fix. For report: 0 made, 2 no such save.
 """
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -67,11 +69,12 @@ def check(folders):
     return 0
 
 
-def _resolve(save):
-    """A save folder from a folder path or a save's name in the game's saves folder; None (said) when there is none."""
+def _resolve(save, saves=None):
+    """A save folder from a folder path or a save's name in `saves` (default: the game's saves folder); None (said) when
+    there is none."""
     path = Path(save)
     if not path.is_dir() and not path.is_absolute() and len(path.parts) == 1:
-        path = fixer.default_saves_folder() / save
+        path = (saves or fixer.default_saves_folder()) / save
     if not (path / "sav.dat").is_file():
         print(f"{save}: no save folder there (expected a folder holding sav.dat)")
         return None
@@ -138,9 +141,9 @@ def open_link(url):
     webbrowser.open(url)
 
 
-def make_report(save):
+def make_report(save, saves=None):
     """Print the report for SAVE, copy it, show both links. Returns the GitHub link worth opening, or None."""
-    path = _resolve(save)
+    path = _resolve(save, saves)
     if path is None:
         return None
     text = report.make(path)
@@ -178,52 +181,113 @@ def fix(save, to=None):
     return 0
 
 
-def _offer_report(ask):
-    """The last prompt of the guided run: a save's name makes a report; Enter closes."""
-    name = ask("\nType a save's name for a report to paste into a bug report, or press Enter to close: ").strip()
-    if name:
-        link = make_report(name)
-        if link and ask("Open the GitHub form in your browser now? (y/N): ").strip().lower() in ("y", "yes"):
-            open_link(link)
-        ask("Press Enter to close.")
+def _typed_folder(text):
+    """The folder a player typed or pasted by its full path (Explorer's "Copy as path" adds quotes), or None."""
+    path = Path(os.path.expandvars(text.strip().strip('"').strip()))
+    return path if path.is_absolute() and path.is_dir() else None
 
 
-def guided(ask=input):
-    """No arguments: check the game's saves folder, offer the broken saves by number, fix the one chosen."""
-    folder = fixer.default_saves_folder()
-    print(
-        f"Cyberpunk 2077 save fixer: repairs saves that removed mods left broken (today: {_blurbs()}).\n"
-        "It never changes a save; a fix is written as a new one.\n"
-    )
-    if not folder.is_dir():
-        print(f"No saves folder at {folder}.")
-        ask("Press Enter to close.")
-        return 2
-    reports = [fixer.check_folder(s) for s in _saves_in(folder)]
+def _has_saves(folder):
+    """True when folder holds saves, or is one; when not, says so."""
+    try:
+        found = folder.is_dir() and bool(_saves_in(folder))
+    except OSError as e:
+        print(f"{folder} could not be read ({e.strerror}).")
+        return False
+    if not found:
+        print(f"No saves in {folder}.")
+    return found
+
+
+def _ask_folder(ask):
+    """Ask where the saves are until a folder holding some is given; None when the player gives up."""
+    while True:
+        reply = ask(
+            "\nAre your saves somewhere else? Type or paste the full path of the folder they are in, or press Enter to close: "
+        ).strip()
+        if not reply:
+            return None
+        folder = _typed_folder(reply)
+        if folder is None:
+            print(f"{reply!r} is not a folder's full path.")
+        elif _has_saves(folder):
+            return folder
+
+
+def _offer_report(ask, saves):
+    """The last prompt of the guided run: a save's name makes a report, Enter closes, and another saves folder is returned."""
+    name = ask(
+        "\nType a save's name for a report to paste into a bug report, the full path of another saves folder to check it,"
+        " or press Enter to close: "
+    ).strip()
+    if not name:
+        return None
+    folder = _typed_folder(name)
+    if folder and not (folder / "sav.dat").is_file():
+        return folder if _has_saves(folder) else saves
+    link = make_report(str(folder or name), saves)
+    if link and ask("Open the GitHub form in your browser now? (y/N): ").strip().lower() in ("y", "yes"):
+        open_link(link)
+    ask("Press Enter to close.")
+    return None
+
+
+def _choose(broken, saves, ask):
+    """Offer the broken saves by number and fix the one chosen: (exit code, the other saves folder typed instead or None)."""
+    print("\nBroken saves (fixable):")
+    for k, r in enumerate(broken, 1):
+        print(f"  {k}) " + "\n     ".join(r.text().splitlines()))
+    reply = ask(
+        "\nClose the game first. Number of the save to fix, or the full path of another saves folder (Enter for none): "
+    ).strip()
+    if not reply:
+        print("Nothing fixed; nothing written.")
+        return 0, None
+    if reply.isascii() and reply.isdecimal() and 1 <= int(reply) <= len(broken):
+        code = fix(str(broken[int(reply) - 1].folder))
+        if code == 0:
+            print("\n" + ASK_FOR_SAVES)
+        return code, None
+    folder = _typed_folder(reply)
+    if folder:
+        return 0, folder if _has_saves(folder) else saves
+    print(f"{reply!r} is not one of the numbers; nothing written.")
+    return 2, None
+
+
+def _guided_in(saves, ask):
+    """Check one saves folder and offer its broken saves: (exit code, the next folder to check or None to close)."""
+    reports = [fixer.check_folder(s) for s in _saves_in(saves)]
     for r in reports:
         if r.state != "broken":
             print(r.text())
     broken = [r for r in reports if r.state == "broken"]
-    if not broken:
-        print(f"\nNo broken saves among the {len(reports)} in {folder}.")
-        print("\n" + ASK_FOR_SAVES)
-        _offer_report(ask)
-        return 0
-    print("\nBroken saves (fixable):")
-    for k, r in enumerate(broken, 1):
-        print(f"  {k}) " + "\n     ".join(r.text().splitlines()))
-    reply = ask("\nClose the game first. Number of the save to fix (Enter for none): ").strip()
     code = 0
-    if not reply:
-        print("Nothing fixed; nothing written.")
-    elif reply.isascii() and reply.isdecimal() and 1 <= int(reply) <= len(broken):
-        code = fix(str(broken[int(reply) - 1].folder))
-        if code == 0:
-            print("\n" + ASK_FOR_SAVES)
+    if broken:
+        code, other = _choose(broken, saves, ask)
+        if other:
+            return code, other
     else:
-        print(f"{reply!r} is not one of the numbers; nothing written.")
-        code = 2
-    _offer_report(ask)
+        print(f"\nNo broken saves among the {len(reports)} in {saves}.")
+        print("\n" + ASK_FOR_SAVES)
+    return code, _offer_report(ask, saves)
+
+
+def guided(ask=input):
+    """No arguments: check the game's saves folder, or another the player gives, and fix the broken save chosen."""
+    print(
+        f"Cyberpunk 2077 save fixer: repairs saves that removed mods left broken (today: {_blurbs()}).\n"
+        "It never changes a save; a fix is written as a new one.\n"
+    )
+    saves = fixer.default_saves_folder()
+    if not saves.is_dir():
+        print(f"No saves folder at {saves}.")
+        saves = _ask_folder(ask)
+    elif not _has_saves(saves):
+        saves = _ask_folder(ask)
+    code = 2
+    while saves:
+        code, saves = _guided_in(saves, ask)
     return code
 
 
