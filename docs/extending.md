@@ -85,6 +85,9 @@ An option a broken save holds besides the torso (a new tattoo kind, say) goes in
 Evidence: a real save holding it, with the fix loaded in game. Tattoo and scars numbers never seen are kept already
 (D2 (a), 29 Nov 2026).
 
+An option seen only in a healthy save goes into `healthy_extras` instead: the save is then called healthy when its whole
+first-person torso is there, and a broken save holding the option is still refused until one is measured.
+
 ## A new fault
 
 A fault is a different kind of break (the invisible torso, the modded tag), not a new shape of one that exists. It is **one

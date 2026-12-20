@@ -31,6 +31,7 @@ Their metadata says `isModded` false; the modded saves here say true.
 | Save | `FPP_Body` options | Seen |
 |---|---|---|
 | healthy female | `fpp_body_color`, `fpp_body_color_censored`, then optional `body_tattoo_NN`, `body_scars_NN`, then `underpants` | 28 local saves (24 of version 277); most were patched by the earlier script or written by the game after loading a patched save; the ones the game wrote untouched are `01_ca_pale` with no tattoo or scars |
+| healthy female, with a body option | `fpp_body_color`, `fpp_body_color_censored`, `fpp_nipples_03`, `underpants`; `TPP_Body` holds `nipples_03` in the same place | 1 (a player's, GitHub issue 1, read 20 Dec 2026) |
 | broken female, shape 1 | `underpants` | 1 |
 | broken female, shape 2 | `body_scars_02`, `underpants` | 3 |
 | broken female, shape 3 | a copy of `TPP_Body`: `body_color`, `body_color_censored`, `body_tattoo_06`, `body_scars_02`, `underpants` | 12 |
@@ -45,6 +46,10 @@ Their metadata says `isModded` false; the modded saves here say true.
   `0100000001000000` and `0100000000000000`, the same in the three skin tones seen (`01_ca_pale`, `01_ca_pale_00_warm_ivory`,
   `04_ca_almond_00_umber`). Only `01_ca_pale` was seen in a save the game wrote untouched; the other two rest on patched saves that
   loaded with the torso back.
+- `fpp_nipples_03` is `female_i0_002_fpp__nipple__<tone>`, hash 745895ecd3d7e6c6, beside TPP_Body's `nipples_03`
+  (`female_i0_002_base__nipple__<tone>`, hash f9195a5cf3852c4b). So the first-person form has its own name, and a broken save may
+  hold the third-person one instead. None was seen, so the option is accepted only beside a whole first-person pair
+  (`healthy_extras`) and refused otherwise.
 - Adding the pair beside a third-person torso (both in `FPP_Body`) gave a save that crashed the game on load
   (`Cyberpunk2077.exe+0x328c1c`): the fix replaces the third-person entries, and that doubled shape is refused.
 

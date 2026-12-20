@@ -85,7 +85,9 @@ def _fpp_options(fpp, b):
     if twice:
         raise Refused(f"FPP_Body holds an option twice: {', '.join(twice)}")
     under_app, under_opt = b.underpants
-    unknown = [o for o in opts if o not in torso and not re.fullmatch(b.extras, o) and o != under_opt]
+    whole = all(p.option in opts for p in b.fpp_torso)
+    extras = f"{b.extras}|{b.healthy_extras}" if whole and b.healthy_extras else b.extras
+    unknown = [o for o in opts if o not in torso and not re.fullmatch(extras, o) and o != under_opt]
     if unknown:
         raise Refused(f"FPP_Body holds options this tool has not seen: {', '.join(unknown)}")
     under = [e for e in fpp["entries"] if e[2] == under_opt]

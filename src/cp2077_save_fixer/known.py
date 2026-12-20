@@ -59,6 +59,7 @@ class Body:
     fpp_torso: tuple = ()  # the first-person pair a healthy FPP_Body starts with
     underpants: tuple = ()  # (appearance, option) of the entry FPP_Body ends with
     extras: str = ""  # a regex of other FPP_Body options, kept as they are
+    healthy_extras: str = ""  # a regex of options known only beside a whole first-person pair: healthy there, else refused
 
 
 FEMALE = Body(
@@ -75,6 +76,7 @@ FEMALE = Body(
     ),
     underpants=("female_001", "underpants"),
     extras=r"body_(tattoo|scars)_\d+",  # tattoo 06 and scars 02 seen; any number kept (D2 (a), 29 Nov 2026)
+    healthy_extras=r"fpp_nipples_03",  # one healthy save (GitHub issue 1, 20 Dec 2026); never seen in a broken one
 )
 
 MALE = Body(
