@@ -13,7 +13,7 @@
 - **Saves edited by another tool** are now read. When the size written in a save's metadata does not match the save, the
   tool says so in a note instead of refusing it.
 - **Each fixed copy is read back and compared with your original** right after it is written. If anything but the fix
-  differs, the tool reports it.
+  differs, the tool keeps nothing and says why.
 - Still never changes a save: the fix is a new ManualSave beside it. A save that is still broken after the fix is wanted:
   see the readme for where to send it.
 
