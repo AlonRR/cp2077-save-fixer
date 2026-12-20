@@ -36,6 +36,9 @@ from `docs/release-notes-0.3.0.md`; the mod's version reads 0.3.0. Right after u
 progress. The same zip is the GitHub release v0.3.0 (SHA-256
 c7a613f317d34f21704621133e3c59126282f52e9111c4fc92bbe987010d90e7, 8336294 bytes).
 
+**Release 0.4.0 text (prepared 20 Dec 2026, not yet on the live page):** the modded-tag bullet, step 2 and the release link
+below are changed for 0.4.0.
+
 **Quarantine:** Nexus quarantines executables until a person reviews them. VirusTotal found nothing in the zip
 (0 of 66 engines). The file stays unavailable until Nexus support reviews it; the request goes by email with the source
 link and the build steps. Sent 30 Nov 2026 (T14); Nexus support's automatic reply opened ticket 283317. It asks that
@@ -76,7 +79,9 @@ with the reason, so it never guesses on your save.
   its `ModdingSystem` data, which the game uses to tag the save again. The fix clears both and nothing else, the way
   NMST Modded Save Cleaner does (https://www.nexusmods.com/cyberpunk2077/mods/36665). The tag comes back if the game saves
   again with mods still installed (as NMST reports for 2.5). This works on a male V's save too. Checked in game: fixed saves
-  (game 2.5 and 2.31) load and show no modded icon in the load menu.
+  (game 2.5 and 2.31) load and show no modded icon in the load menu, and a save fixed by 0.4.0 was played for 11 minutes
+  on game 2.51 with no crash. Saves fixed by 0.3.0 crashed in play three times; the cause was not found and it has not
+  come back in later runs, so keep your original save.
 - **A weather left by a removed weather mod.** A weather mod adds weather states of its own, and a save made in one of
   them can crash on load once the mod is removed (seen with Nova City 2). A save holds its current weather as a number,
   a position in the base game's list of 15 weather states (game 2.5's, which also judges a 2.31 save: 2.5 is the game that loads
@@ -116,12 +121,13 @@ What it refuses, saying why:
 How to use:
 1. Download and unpack the zip anywhere (not into the game folder; it is not a mod and installs nothing).
 2. Close the game, then double-click cp2077-save-fixer.exe. It lists your saves as healthy, broken or refused.
+   Saves kept somewhere else? Type or paste that folder's full path when it asks.
 3. Type the number of the broken save to fix. The fix is written as a new ManualSave; the original is not touched.
 4. Load the new ManualSave it names. Keep the original until you have seen the fault gone.
 
 Some antivirus tools flag one-file Python exes by reflex. The source and tests are public (link below) if you would rather
 run it from source with uv. The same zip is also on the GitHub release page:
-https://github.com/AlonRR/cp2077-save-fixer/releases/tag/v0.3.0
+https://github.com/AlonRR/cp2077-save-fixer/releases/tag/v0.4.0
 
 Known limits: tested on the saves of one female playthrough (16 broken saves of three shapes; each shape seen loading with
 the torso back after the fix), after removing one body mod, and against 247 adversarial save variants built the way mods
