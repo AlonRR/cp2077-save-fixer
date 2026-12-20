@@ -357,9 +357,9 @@ started on 4 Dec (Steam or exe) was not asked further.
 
 ## Fixed saves played for 0.4.0 (20 Dec 2026)
 
-Three copies written by the tool at commit 67f4817, one per fault, run by the port session's harness (`out/fixer040-*/` in
-the port repo) on game 2.51 with the full mod set. Four launches, no crash and no new crash report. Each run checked that
-the save it loaded had the copy's play time, and the three `sav.dat` files were unchanged afterwards.
+Four copies written by the tool at commit 67f4817, at least one per fault, run by the port session's harness (`out/fixer040-*/` in
+the port repo) on game 2.51 with the full mod set. Five launches, no crash and no new crash report. Each run checked that
+the save it loaded had the copy's play time, and the four `sav.dat` files were unchanged afterwards.
 - **Torso** (ManualSave-91, run fixer040-91): 663 s, V alive, 238 m on foot in the opening mission, nothing driven. The
   verdict file says `exited` because the game was closed once the ten minutes were done.
 - **Weather** (ManualSave-93, run fixer040-93): 662 s, V alive, 55 m on foot, indoors, so no outdoor weather was seen.
@@ -367,6 +367,10 @@ the save it loaded had the copy's play time, and the three `sav.dat` files were 
   goes in the first launch; in the second about 2 minutes, then 518 s after a reload, 288 m on the motorcycle. V died four
   times: three within about 10 m of hostile people and a burning car down the road from where the save starts, one in a
   crash at speed. The game stayed up after each death.
+
+- **Modded tag, a second save** (ManualSave-94, the fix of a game 2.5 save, run fixer040-94; D90 (a), 20 Dec 2026): 661 s
+  unbroken, V alive, 192 m on foot in V's building, no crash and no new crash report. Chosen because it starts in a quiet
+  place. This is the row that passes the gate for the modded tag.
 
 What this does not show: that the crash of 4 and 5 Dec is gone because of the tool (the game went from 2.5 to 2.51 and many
 mods changed since, and the unfixed save was not run beside it), or how the body, the load-menu tag and the weather look,
