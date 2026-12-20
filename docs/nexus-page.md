@@ -36,8 +36,12 @@ from `docs/release-notes-0.3.0.md`; the mod's version reads 0.3.0. Right after u
 progress. The same zip is the GitHub release v0.3.0 (SHA-256
 c7a613f317d34f21704621133e3c59126282f52e9111c4fc92bbe987010d90e7, 8336294 bytes).
 
-**Release 0.4.0 text (prepared 20 Dec 2026, not yet on the live page):** the modded-tag bullet, step 2 and the release link
-below are changed for 0.4.0.
+**v0.4.0 (20 Dec 2026, A92):** uploaded as an update of the 0.3.0 file, which is archived, with a five-line changelog from
+`docs/release-notes-0.4.0.md`. Right after upload the page said virus scanning is in progress. The same zip is the GitHub
+release v0.4.0 (A91; SHA-256 4dd552abd1bca5063b611b97ab464210f812bb6e0e8242e5588e71d59987f82b, 8341966 bytes). The live page
+took the version, the modded-tag bullet, step 2 and the release link below the same day, checked through the API.
+On the edit page's Files tab, the zip goes to the hidden file input that belongs to the row's "Update" button; the form
+it opens guesses the next version (0.3.1 here) and leaves "Archive existing file" unticked, so set both.
 
 **Quarantine:** Nexus quarantines executables until a person reviews them. VirusTotal found nothing in the zip
 (0 of 66 engines). The file stays unavailable until Nexus support reviews it; the request goes by email with the source
