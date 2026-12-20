@@ -13,3 +13,6 @@ One row per run. Result is `no crash` or `crash` (with the faulting module and o
 
 | Version | Fault | Save | Played (s) | Result | Date | Run |
 |---|---|---|---|---|---|---|
+| 0.4.0 | modded_tag | ManualSave-92 | 518 | no crash | 2026-12-20 | fixer040-92b: longest unbroken play; V died in the game world |
+| 0.4.0 | weather | ManualSave-93 | 662 | no crash | 2026-12-20 | fixer040-93 |
+| 0.4.0 | torso | ManualSave-91 | 663 | no crash | 2026-12-20 | fixer040-91 |

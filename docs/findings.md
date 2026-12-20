@@ -355,6 +355,23 @@ that comes and goes in the modded game.
 Testing stopped there (the user, 5 Dec 2026: "i think weve tested enuph"). The cause is not found. How the game was
 started on 4 Dec (Steam or exe) was not asked further.
 
+## Fixed saves played for 0.4.0 (20 Dec 2026)
+
+Three copies written by the tool at commit 67f4817, one per fault, run by the port session's harness (`out/fixer040-*/` in
+the port repo) on game 2.51 with the full mod set. Four launches, no crash and no new crash report. Each run checked that
+the save it loaded had the copy's play time, and the three `sav.dat` files were unchanged afterwards.
+- **Torso** (ManualSave-91, run fixer040-91): 663 s, V alive, 238 m on foot in the opening mission, nothing driven. The
+  verdict file says `exited` because the game was closed once the ten minutes were done.
+- **Weather** (ManualSave-93, run fixer040-93): 662 s, V alive, 55 m on foot, indoors, so no outdoor weather was seen.
+- **Modded tag** (ManualSave-92, runs fixer040-92 and -92b): no unbroken ten minutes. V was alive about 5 minutes over two
+  goes in the first launch; in the second about 2 minutes, then 518 s after a reload, 288 m on the motorcycle. V died four
+  times: three within about 10 m of hostile people and a burning car down the road from where the save starts, one in a
+  crash at speed. The game stayed up after each death.
+
+What this does not show: that the crash of 4 and 5 Dec is gone because of the tool (the game went from 2.5 to 2.51 and many
+mods changed since, and the unfixed save was not run beside it), or how the body, the load-menu tag and the weather look,
+which nobody inspected.
+
 ## Not known yet
 
 Leads for other faults, from the web search of 30 Nov 2026, are in `docs/research/save-break-search-2026-11-30/README.md`.
