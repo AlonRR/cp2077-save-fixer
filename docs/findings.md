@@ -35,7 +35,7 @@ Their metadata says `isModded` false; the modded saves here say true.
 | broken female, shape 1 | `underpants` | 1 |
 | broken female, shape 2 | `body_scars_02`, `underpants` | 3 |
 | broken female, shape 3 | a copy of `TPP_Body`: `body_color`, `body_color_censored`, `body_tattoo_06`, `body_scars_02`, `underpants` | 12 |
-| broken female, shape 4 | `fpp_nipples_02`, `underpants`; `TPP_Body` holds its torso pair, `nipples_02`, `body_tattoo_06`, `underpants` | 2 (one player's, GitHub issue 3, read 29 Dec 2026); a fixed copy of one played 665 s with no crash on 29 Dec 2026, torso not in view (below) |
+| broken female, shape 4 | `fpp_nipples_02`, `underpants`; `TPP_Body` holds its torso pair, `nipples_02`, `body_tattoo_06`, `underpants` | 2 (one player's, GitHub issue 3, read 29 Dec 2026); a fixed copy of one played 665 s with no crash and shows its torso (29 Dec 2026, below) |
 | healthy male | a copy of `TPP_Body`: `body_color`, `body_color_censored`, `body_scars_01`, `underpants` | 47 |
 
 - **A healthy male V looks like broken female shape 3.** Its `FPP_Body` holds `body_color` (`t0_000_pma_base__<tone>`, hash
@@ -385,9 +385,12 @@ ManualSave-90, the copy the tool at commit f408b4c wrote from one of the two sav
 run by the port session's harness (`out/fixer-issue3-90/` in the port repo) on game 2.51 with the full mod set.
 - It loaded with no error, and the play time in the save list matched the copy's. Then 665 s in play, V alive, 74 m on
   foot; the car was called but never entered. No crash and no new crash report.
-- **Whether the torso is back was not seen.** V was crouching with a pistol out; looking down showed a leg, a shoe and the
-  right arm, with no hole, but not the chest or belly.
-- Not shown either: the player's second save, or a game without mods.
+- The torso was not in view in that run: V was crouching with a pistol out.
+- **The torso is back** (A103, 29 Dec 2026; runs fixer-torso-90 and fixer-torso-89, one short launch each, no crash). The
+  fixed copy and the unfixed save were loaded in turn and pictured from the same spot, V standing, weapon away, looking
+  straight down, in the same open jacket. The fixed one shows chest and belly in the jacket's opening; the unfixed one
+  shows only the dark inside of the jacket.
+- Not shown: the player's second save, the body from outside, or a game without mods.
 
 ## Not known yet
 
