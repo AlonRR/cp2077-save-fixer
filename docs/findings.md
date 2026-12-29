@@ -48,10 +48,11 @@ Their metadata says `isModded` false; the modded saves here say true.
   `04_ca_almond_00_umber`). Only `01_ca_pale` was seen in a save the game wrote untouched; the other two rest on patched saves that
   loaded with the torso back.
 - `fpp_nipples_03` is `female_i0_002_fpp__nipple__<tone>`, hash 745895ecd3d7e6c6, beside TPP_Body's `nipples_03`
-- `fpp_nipples_02` is `female_i0_001_fpp__nipple__<tone>`, the same hash and flags, beside TPP_Body's `nipples_02`
   (`female_i0_002_base__nipple__<tone>`, hash f9195a5cf3852c4b). So the first-person form has its own name, and a broken save may
   hold the third-person one instead. None was seen, so the option is accepted only beside a whole first-person pair
   (`healthy_extras`) and refused otherwise.
+- `fpp_nipples_02` is `female_i0_001_fpp__nipple__<tone>`, the same hash and flags, beside TPP_Body's `nipples_02`. Two
+  broken saves held it in its first-person form with the torso pair gone, so it is kept like a tattoo (`extras`).
 - Adding the pair beside a third-person torso (both in `FPP_Body`) gave a save that crashed the game on load
   (`Cyberpunk2077.exe+0x328c1c`): the fix replaces the third-person entries, and that doubled shape is refused.
 
