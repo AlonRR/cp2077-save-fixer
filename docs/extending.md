@@ -136,6 +136,9 @@ Run `scripts/install-hooks.sh` once per clone: it makes `.git/hooks/pre-push` ru
 pre-push hook is kept as `pre-push.gate` and still runs first, with the same arguments and stdin; a refusal from either stops
 the push. Worktrees share the clone's hooks folder, so one install covers them.
 
+Where a secret-scan kit is configured (`git config hooks.secretScanDir`), the script installs that kit's current gate as the
+hook instead, with no copy beside it, and the gate runs `scripts/check.sh` through `git config hooks.extraprepush`.
+
 Two checks also run outside the clone, and report rather than stop anything. Every push to Gitea runs `scripts/check.sh` on a
 shared runner (`.gitea/workflows/checks.yml`; GitHub ignores that folder). A weekly job seeds faults with cosmic-ray and reports
 each one no test caught: in `node_diff.py` and `known.py` whole (`mutation.toml`), and in the rest of the package on the lines
