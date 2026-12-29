@@ -390,7 +390,17 @@ run by the port session's harness (`out/fixer-issue3-90/` in the port repo) on g
   fixed copy and the unfixed save were loaded in turn and pictured from the same spot, V standing, weapon away, looking
   straight down, in the same open jacket. The fixed one shows chest and belly in the jacket's opening; the unfixed one
   shows only the dark inside of the jacket.
-- Not shown: the player's second save, the body from outside, or a game without mods.
+- Not shown: the body from outside, or a game without mods.
+
+## Fixed saves played for 0.4.1 (29 Dec 2026)
+
+- **Torso, counted run** (D105 (a), the user, 29 Dec 2026): fixer-issue3-90 above. The copy played was written at f408b4c. The
+  0.4.1 exe, given the same source save, wrote `sav.dat`, metadata and screenshot byte for byte the same (`sav.dat` SHA-256
+  starts c8264a9adb08), so the run is counted for 0.4.1.
+- **Torso, the player's second save** (ManualSave-91, written by the 0.4.1 exe, run fixer041-91): no crash and no new crash
+  report, and the torso is there looking down, V standing. Not a passing run: the save starts in a parked car, the script
+  drove it into a bin, and V died in a fight after about 4 minutes. After a reload V stayed alive, but windows held the
+  game for part of the time, so ten unbroken minutes are not shown.
 
 ## Not known yet
 
