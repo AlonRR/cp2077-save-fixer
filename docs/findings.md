@@ -401,6 +401,14 @@ run by the port session's harness (`out/fixer-issue3-90/` in the port repo) on g
   report, and the torso is there looking down, V standing. Not a passing run: the save starts in a parked car, the script
   drove it into a bin, and V died in a fight after about 4 minutes. After a reload V stayed alive, but windows held the
   game for part of the time, so ten unbroken minutes are not shown.
+- **Weather** (ManualSave-93, the fix of the Nova City 2 save, run fixer041-93): 664 s, V alive, 174 m on foot indoors, so no
+  outdoor weather was seen. The tool cleared the modded tag in the same copy.
+- **Modded tag** (ManualSave-92, the fix of a game 2.31 save of a male V, run fixer041-92): V alive, 118 m on foot in V's
+  building. A window opened over the game and the game clock stopped for about 70 s of it, so of 662 s about 585 s were
+  played: just short of the 600 s.
+- Neither run crashed, left a new crash report, drove, fought or saved the game.
+- **Check play time on the game clock, not the wall clock.** It runs 8 game minutes to 1 real one (87 game minutes in 653 s in
+  fixer041-93), so two pictures with their times show whether a run was paused.
 
 ## Not known yet
 

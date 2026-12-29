@@ -20,3 +20,5 @@ One row per run. Result is `no crash` or `crash` (with the faulting module and o
 | main f408b4c | torso | ManualSave-90 | 665 | no crash | 2026-12-29 | fixer-issue3-90: the `fpp_nipples_02` shape; torso seen in run fixer-torso-90 |
 | 0.4.1 | torso | ManualSave-90 | 665 | no crash | 2026-12-29 | fixer-issue3-90, the run above: 0.4.1 writes the same bytes (D105 (a)) |
 | 0.4.1 | torso | ManualSave-91 | 240 | no crash | 2026-12-29 | fixer041-91: does not pass; about 4 min, then V died in the game world; torso seen after a reload |
+| 0.4.1 | modded_tag | ManualSave-92 | 585 | no crash | 2026-12-29 | fixer041-92: does not pass; 662 s by the wall clock, 585 s by the game clock |
+| 0.4.1 | weather | ManualSave-93 | 664 | no crash | 2026-12-29 | fixer041-93 |
