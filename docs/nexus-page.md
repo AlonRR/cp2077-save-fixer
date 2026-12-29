@@ -43,6 +43,12 @@ took the version, the modded-tag bullet, step 2 and the release link below the s
 On the edit page's Files tab, the zip goes to the hidden file input that belongs to the row's "Update" button; the form
 it opens guesses the next version (0.3.1 here) and leaves "Archive existing file" unticked, so set both.
 
+**v0.4.1 (29 Dec 2026, A108):** uploaded as an update of the 0.4.0 file, which is archived, with a three-line changelog from
+`docs/release-notes-0.4.1.md`. The same zip is the GitHub release v0.4.1 (A107; SHA-256
+7663bc2d96fdc5154f98ce6b1ac53dd5c140555a5e50e846609b82cfafecf864, 8342036 bytes). The live page took the version, the
+modded-tag bullet, the release link and the known limits below the same day, checked through the API. The form guessed 0.4.1
+by itself; "Archive existing file" still has to be ticked.
+
 **Quarantine:** Nexus quarantines executables until a person reviews them. VirusTotal found nothing in the zip
 (0 of 66 engines). The file stays unavailable until Nexus support reviews it; the request goes by email with the source
 link and the build steps. Sent 30 Nov 2026 (T14); Nexus support's automatic reply opened ticket 283317. It asks that
