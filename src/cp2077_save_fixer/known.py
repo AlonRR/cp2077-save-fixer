@@ -75,7 +75,9 @@ FEMALE = Body(
         Part("fpp_body_color_censored", 0xFA87785195E2E894, "t0_000_pwa_fpp__", "0100000000000000"),
     ),
     underpants=("female_001", "underpants"),
-    extras=r"body_(tattoo|scars)_\d+",  # tattoo 06 and scars 02 seen; any number kept (D2 (a), 29 Nov 2026)
+    # tattoo 06 and scars 02 seen, any number kept (D2 (a), 29 Nov 2026); fpp_nipples_02 seen in two broken saves of one
+    # player (GitHub issue 3, 29 Dec 2026)
+    extras=r"body_(tattoo|scars)_\d+|fpp_nipples_02",
     healthy_extras=r"fpp_nipples_03",  # one healthy save (GitHub issue 1, 20 Dec 2026); never seen in a broken one
 )
 

@@ -35,6 +35,7 @@ Their metadata says `isModded` false; the modded saves here say true.
 | broken female, shape 1 | `underpants` | 1 |
 | broken female, shape 2 | `body_scars_02`, `underpants` | 3 |
 | broken female, shape 3 | a copy of `TPP_Body`: `body_color`, `body_color_censored`, `body_tattoo_06`, `body_scars_02`, `underpants` | 12 |
+| broken female, shape 4 | `fpp_nipples_02`, `underpants`; `TPP_Body` holds its torso pair, `nipples_02`, `body_tattoo_06`, `underpants` | 2 (one player's, GitHub issue 3, read 29 Dec 2026); fixed copies verified on disk, not yet loaded in game |
 | healthy male | a copy of `TPP_Body`: `body_color`, `body_color_censored`, `body_scars_01`, `underpants` | 47 |
 
 - **A healthy male V looks like broken female shape 3.** Its `FPP_Body` holds `body_color` (`t0_000_pma_base__<tone>`, hash
@@ -47,6 +48,7 @@ Their metadata says `isModded` false; the modded saves here say true.
   `04_ca_almond_00_umber`). Only `01_ca_pale` was seen in a save the game wrote untouched; the other two rest on patched saves that
   loaded with the torso back.
 - `fpp_nipples_03` is `female_i0_002_fpp__nipple__<tone>`, hash 745895ecd3d7e6c6, beside TPP_Body's `nipples_03`
+- `fpp_nipples_02` is `female_i0_001_fpp__nipple__<tone>`, the same hash and flags, beside TPP_Body's `nipples_02`
   (`female_i0_002_base__nipple__<tone>`, hash f9195a5cf3852c4b). So the first-person form has its own name, and a broken save may
   hold the third-person one instead. None was seen, so the option is accepted only beside a whole first-person pair
   (`healthy_extras`) and refused otherwise.
