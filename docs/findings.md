@@ -405,7 +405,8 @@ run by the port session's harness (`out/fixer-issue3-90/` in the port repo) on g
   outdoor weather was seen. The tool cleared the modded tag in the same copy.
 - **Modded tag** (ManualSave-92, the fix of a game 2.31 save of a male V, run fixer041-92): V alive, 118 m on foot in V's
   building. A window opened over the game and the game clock stopped for about 70 s of it, so of 662 s about 585 s were
-  played: just short of the 600 s.
+  played: just short of the 600 s. The tag's counted run is fixer041-93, whose copy had its tag cleared too (D106 (a), the
+  user, 29 Dec 2026); a crash there could not have been pinned on one of the two fixes, but there was none.
 - Neither run crashed, left a new crash report, drove, fought or saved the game.
 - **Check play time on the game clock, not the wall clock.** It runs 8 game minutes to 1 real one (87 game minutes in 653 s in
   fixer041-93), so two pictures with their times show whether a run was paused.

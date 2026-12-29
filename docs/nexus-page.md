@@ -83,7 +83,7 @@ with the reason, so it never guesses on your save.
   its `ModdingSystem` data, which the game uses to tag the save again. The fix clears both and nothing else, the way
   NMST Modded Save Cleaner does (https://www.nexusmods.com/cyberpunk2077/mods/36665). The tag comes back if the game saves
   again with mods still installed (as NMST reports for 2.5). This works on a male V's save too. Checked in game: fixed saves
-  (game 2.5 and 2.31) load and show no modded icon in the load menu, and a save fixed by 0.4.0 was played for 11 minutes
+  (game 2.5 and 2.31) load and show no modded icon in the load menu, and a save fixed by 0.4.1 was played for 11 minutes
   on game 2.51 with no crash. Saves fixed by 0.3.0 crashed in play three times; the cause was not found and it has not
   come back in later runs, so keep your original save.
 - **A weather left by a removed weather mod.** A weather mod adds weather states of its own, and a save made in one of

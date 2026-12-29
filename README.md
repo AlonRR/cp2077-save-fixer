@@ -66,7 +66,7 @@ the fix:
 as tagged) whose `isModded` is true or false and whose `ModdingSystem` node is
 5 bytes with a flag of 0 or 1. It was checked on this tool's own saves, and cleared saves load in game, but a
 save fixed by 0.3.0 crashed about 20 s into play (`docs/postmortem-0.3.0.md`; `docs/findings.md`, "The modded tag"). The
-cause was not found. A save fixed by 0.4.0 was played for 11 minutes with no crash (`docs/play-tests.md`).
+cause was not found. A save fixed by 0.4.1 was played for 11 minutes with no crash (`docs/play-tests.md`).
 
 **The weather** is fixed in any 2.5 or 2.31 save it can read whose weather node parses and holds a state number of 15 or
 more (a 2.31 save is judged by the 2.5 list, since 2.5 is the game that loads it today). It
