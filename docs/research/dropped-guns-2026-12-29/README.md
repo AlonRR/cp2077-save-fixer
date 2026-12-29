@@ -26,6 +26,12 @@ Cut both nodes, lower the count, delete two node-table rows, renumber every late
 `StatsSystem` record would be left behind. This tool cannot do it today: `rebuild` refuses nodes with children, and
 `verify_folders` needs the same node tree. It would be its first change to the tree, so a medium risk.
 
+## How far play style explains this
+- **The HMG count: possibly all of it.** 106 of the 109 saves are one player's, who may seldom drop HMGs. So "at most 2" says little about
+  a player who drops them all the time (the user's point, 29 Dec 2026).
+- **The limit of 40: unlikely.** In play order, all 3 local playthroughs climb to between 25 and 40 and then stay there, up and down,
+  for the rest of the playthrough. The two other players' saves hold 38, 40 and 40. Three people's saves stop at the same number.
+
 ## Not settled
 - No save with many HMGs was seen; one from a player who has them would confirm or refute the cap.
 - Whether a gun can also stay in the world outside this store.
