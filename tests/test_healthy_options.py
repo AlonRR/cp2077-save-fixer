@@ -34,7 +34,6 @@ def test_an_option_never_seen_is_refused_beside_a_whole_torso():
         torso.diagnose(synth.cc_node(fpp, [e["body_color"], e["body_color_censored"], e["underpants"]]))
 
 
-
 # --- fpp_nipples_02: measured beside a missing torso (GitHub issue 3, 29 Dec 2026), so it is kept like a tattoo ---
 
 NIPPLE_02 = synth.entry(0x745895ECD3D7E6C6, "female_i0_001_fpp__nipple__" + synth.TONE, "fpp_nipples_02", "0100000001000000")

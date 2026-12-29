@@ -49,7 +49,9 @@ def repo(tmp_path):
     (hooks / "pre-push").chmod(0o755)  # a real gate is executable; Linux refuses one that is not, Windows never checks
     scripts = r / "scripts"
     scripts.mkdir()
-    (scripts / "check.sh").write_text("#!/usr/bin/env bash\ntouch \"$(dirname \"$0\")/ran\"\n[ -e \"$(dirname \"$0\")/fail\" ] && exit 1\nexit 0\n", newline="\n")
+    (scripts / "check.sh").write_text(
+        '#!/usr/bin/env bash\ntouch "$(dirname "$0")/ran"\n[ -e "$(dirname "$0")/fail" ] && exit 1\nexit 0\n', newline="\n"
+    )
     (scripts / "check.sh").chmod(0o755)
     return r
 
