@@ -17,3 +17,4 @@ One row per run. Result is `no crash` or `crash` (with the faulting module and o
 | 0.4.0 | modded_tag | ManualSave-94 | 661 | no crash | 2026-12-20 | fixer040-94 |
 | 0.4.0 | weather | ManualSave-93 | 662 | no crash | 2026-12-20 | fixer040-93 |
 | 0.4.0 | torso | ManualSave-91 | 663 | no crash | 2026-12-20 | fixer040-91 |
+| main f408b4c | torso | ManualSave-90 | 665 | no crash | 2026-12-29 | fixer-issue3-90: the `fpp_nipples_02` shape; torso not in view |
