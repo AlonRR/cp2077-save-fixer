@@ -131,11 +131,11 @@ How to use:
 
 Some antivirus tools flag one-file Python exes by reflex. The source and tests are public (link below) if you would rather
 run it from source with uv. The same zip is also on the GitHub release page:
-https://github.com/AlonRR/cp2077-save-fixer/releases/tag/v0.4.0
+https://github.com/AlonRR/cp2077-save-fixer/releases/tag/v0.4.1
 
 Known limits: tested on the saves of one female playthrough (16 broken saves of three shapes; each shape seen loading with
-the torso back after the fix), after removing one body mod, and against 247 adversarial save variants built the way mods
-and save tools change saves. Reports of other saves are welcome.
+the torso back after the fix), after removing one body mod, on a player's save of a fourth shape (torso back too), and
+against 247 adversarial save variants built the way mods and save tools change saves. Reports of other saves are welcome.
 
 Source and tests (MIT): https://github.com/AlonRR/cp2077-save-fixer
 

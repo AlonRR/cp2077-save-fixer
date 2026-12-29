@@ -54,13 +54,13 @@ tool with a test, and the next release fixes saves like it.
 
 ## What it fixes, and what it refuses
 
-**The torso fault** is fixed only in the three broken shapes seen, each of which has loaded in game with the torso back after
+**The torso fault** is fixed only in the four broken shapes seen, each of which has loaded in game with the torso back after
 the fix:
 
 - game version 2.5 saves (save version 277); 2.31 saves (save version 269) are not checked for this fault (it reads "not checked", not
   "refused"), since it was never seen on one;
-- a **female** V whose first-person body group lacks the torso, holding only underpants, body scars and underpants, or a copy of
-  the third-person body.
+- a **female** V whose first-person body group lacks the torso, holding only underpants, body scars and underpants, the body
+  option `fpp_nipples_02` and underpants, or a copy of the third-person body.
 
 **The modded tag** is cleared in any 2.5 or 2.31 save it can read (a 2.31 save whose flag is 1 while `isModded` is false counts
 as tagged) whose `isModded` is true or false and whose `ModdingSystem` node is
